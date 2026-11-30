@@ -1,0 +1,3 @@
+task_id,seed,init_state,success,steps
+6,11000,12,0,520
+6,11018,12,1,231
