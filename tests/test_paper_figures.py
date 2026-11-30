@@ -35,3 +35,10 @@ def test_step9_points_are_the_report_rates():
     assert rows[0]["library"][0] == pytest.approx(8 / 20) and rows[0]["random"][0] == pytest.approx(4 / 50)
     assert rows[6]["library"][0] == 0.0 and rows[6]["random"][0] == pytest.approx(7 / 50)
     assert [r["library_n"] for r in rows] == [20, 20, 6, 6, 20, 20, 25, 25]
+
+
+def test_style_sets_latex_times_unless_turned_off():
+    on, off = pf.style(), pf.style(usetex=False, spines=False)
+    assert on["text.usetex"] and on["font.serif"] == ["Times"] and "mathptmx" in on["text.latex.preamble"]
+    assert "text.usetex" not in off and "axes.spines.top" not in off and off["font.size"] == on["font.size"] == 8
+    assert pf.success_label(True) == r"success (\%)" and pf.success_label(False) == "success (%)"

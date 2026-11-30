@@ -186,7 +186,8 @@ def test_overview_counts_every_experiment_from_its_files():
             "E14": ("1,256", "neither test passes"),    # 8 harness + 864 check + 384 searched
             "E15": ("1,618", "both tests pass"),        # 14 harness + 800 test A + 800 test B + 4 replays
             "E16": ("6,012", "both tests pass"),        # 12 harness + 6,000 map (4 tasks x 30 states x 50 ids)
-            "E17": ("124", "beats the null, not the ticket")}  # 120 states x id 10000 + 4 duplicates (id 10001)
+            "E17": ("124", "beats the null, not the ticket"),  # 120 states x id 10000 + 4 duplicates (id 10001)
+            "E18": ("2,928", "persistence")}            # 2 sessions x 16 harness + 2,896 (8 states x 362)
     rows = {c[0]: (c[2], c[3]) for c in ([x.strip() for x in l.strip("|").split("|")] for l in t.splitlines()[2:])}
     assert rows == want
 
@@ -206,6 +207,14 @@ def test_overview_leaves_out_merged_copies_pilots_and_summaries():
     assert len(files["E16"]) == 1 + 4 * 5 * 30                                          # harness + every map part file
     assert not any("table_parts" in f for f in files["E16"])                           # session summaries, not episodes
     assert len(files["E17"]) == 4 * 30                                                 # one file per state, 4 hold 2 rows
+    assert len(files["E18"]) == 2 * 8 + 296                                            # harness per session + one per job
+    assert not any("step18_table" in f for f in files["E18"])                          # the summary table, not episodes
+
+
+def test_step18_outcome_is_the_reading_word():
+    read = {"rule": {"read": True, "reading": "persistence: lower-temperature sampling succeeds less, but ..."}}
+    assert pt.step18_outcome(read) == "persistence"
+    assert pt.step18_outcome({"rule": {"read": False, "reading": "not read: constant noise succeeded 3 times"}}) == "not read"
 
 
 def test_count_rows_and_readings(tmp_path):

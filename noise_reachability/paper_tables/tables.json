@@ -1,6 +1,6 @@
 {
  "command": "python -S noise_reachability/paper_tables.py --out_dir noise_reachability/paper_tables --tex_dir /home/swagat/GIT/efficient_vla_notes/rss2027_paper/tables_v3 --note_size scriptsize",
- "git_commit": "dd65495479279f6edeff463ab159619663e69c9b",
+ "git_commit": "ad6c5ac07485afac3fa4bf6f35ce11ab03e4b4b2",
  "inputs_dirty": false,
  "tables": [
   "1_overview.md",
@@ -34,6 +34,7 @@
   "week6/noise_reachability_step15_kaggle/run/step15_report.txt.json": "6cc79efe8faefae163b00e52e21f39de881ffdcb4fe407d16a8f96aecd075723",
   "week6/noise_reachability_step16_kaggle/run/step16_g1_report.txt.json": "6c20f3f003a07baa6e9af3450af43be38bfffc626f175167a78c12079f4600e9",
   "week6/noise_reachability_step17_kaggle/u1/step17_u1.txt.json": "7dcb3620b3185d8f5600e93f319abf81bab12acbb9fce7dc0eae8612c2a249ed",
+  "week6/noise_reachability_step18_kaggle/run/step18_report.txt.json": "3bbe95d59c7e868e67dc84ecf14b52c2b47944bac9ab626acef3cf6d6e977ae0",
   "week6/noise_reachability_step12_kaggle/run/step12_report.txt.json": "09164e7267b262e40ef8bdb0afe64c4d1d44199f163aae91b82c36fb89070888"
  },
  "optional_inputs_missing": [],
@@ -109,6 +110,10 @@
   "E17": {
    "files": 120,
    "sha256": "a5ce548b6e62fa021db8cb1b95cd935056bc7a1f1804497c31a934a2ac6160a3"
+  },
+  "E18": {
+   "files": 312,
+   "sha256": "2dc87bcbb7c312b8becf49338b5baf0311d7d974ca3bba6d77f1f485e65e2c00"
   }
  }
 }

@@ -41,6 +41,7 @@ INPUTS = {
     "step15": f"{W6}/noise_reachability_step15_kaggle/run/step15_report.txt.json",
     "step16": f"{W6}/noise_reachability_step16_kaggle/run/step16_g1_report.txt.json",
     "step17": f"{W6}/noise_reachability_step17_kaggle/u1/step17_u1.txt.json",
+    "step18": f"{W6}/noise_reachability_step18_kaggle/run/step18_report.txt.json",
 }
 # Results not yet produced: a table is made only when its file exists, and tables.json records which were used.
 OPTIONAL_INPUTS = {
@@ -107,6 +108,8 @@ OVERVIEW = (
     ("E16", "Is a good noise shared, or set by the scene?", (f"{S}16_kaggle/run/harness/*/*.csv",
                                                              f"{S}16_kaggle/run/task_*/map/part*/*.csv")),
     ("E17", "Do the policy's features beat the per-task noise?", (f"{S}17_kaggle/run/task_*/features/*.csv",)),
+    ("E18", "Constant noise, or only less diverse noise?", (f"{S}18_kaggle/run/harness/*/*/*.csv",
+                                                           f"{S}18_kaggle/run/task_*/*/*/*.csv")),
 )
 # Readings that are words in the experiment's README, not numbers; the others are read from the reports below.
 READINGS = {"E2": "negative", "E3": "not read", "E4": "negative", "E5b": "did not learn",
@@ -318,6 +321,7 @@ def outcomes(data) -> dict[str, str]:
     out["E15"] = step15_outcome(data["step15"])
     out["E16"] = passes(data["step16"]["T1"], data["step16"]["T2"])
     out["E17"] = step17_outcome(data["step17"])
+    out["E18"] = step18_outcome(data["step18"])
     return out
 
 
@@ -327,6 +331,14 @@ def step17_outcome(u1) -> str:
     if u1["passes"]:
         return "test passes"
     return "beats the null, not the ticket" if u1["p"] <= 0.05 else "test does not pass"
+
+
+def step18_outcome(report) -> str:
+    """E18: the reading fixed in advance (analyze_step18.overall_reading) is a word before its explanation, e.g.
+    "persistence: ..."; an unread run (failed harness or gate) is "not read"."""
+    if not report["rule"].get("read"):
+        return "not read"
+    return report["rule"]["reading"].split(":")[0]
 
 
 def step13_outcome(tests) -> str:
