@@ -2,7 +2,7 @@
 | --- | --- | --- | --- |
 | E1 | Per-state success over 16 seeds | 700 | 8 of 50 states at 0 |
 | E2 | Training-free chunk selection | 900 | negative |
-| E3 | Learned noise critics | 4,120 | not read |
+| E3 | Learned noise policy (SAC) and critic | 4,120 | not a test; not read |
 | E4 | LoRA on the policy's own successes | 1,430 | negative |
 | E5a | Fixed noise on task 0's systematic states | 1,249 | all 5 reached |
 | E5b | Learned per-episode noise | 5,280 | did not learn |

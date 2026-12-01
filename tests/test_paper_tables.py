@@ -188,7 +188,7 @@ def test_step12_table_is_built_only_when_the_report_exists(tmp_path, monkeypatch
 
 def test_overview_counts_every_experiment_from_its_files():
     t = pt.build(ROOT)["1_overview.md"]
-    want = {"E1": ("700", "8 of 50 states at 0"), "E2": ("900", "negative"), "E3": ("4,120", "not read"),
+    want = {"E1": ("700", "8 of 50 states at 0"), "E2": ("900", "negative"), "E3": ("4,120", "not a test; not read"),
             "E4": ("1,430", "negative"), "E5a": ("1,249", "all 5 reached"), "E5b": ("5,280", "did not learn"),
             "E6": ("1,280", "yes, 1 of 48"), "E7": ("1,095", "failed; labels too coarse"),
             "E8": ("3,172", "both tests pass"), "E9": ("662", "not shown"), "E10": ("2,940", "both tests pass"),

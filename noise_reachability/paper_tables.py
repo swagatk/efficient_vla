@@ -70,7 +70,7 @@ OVERVIEW = (
     ("E1", "Per-state success over 16 seeds", (f"{S}1_kaggle/nas10_step1/per_episode.csv",
                                                f"{S}1_kaggle/nas10_step1_repeat/per_episode.csv")),
     ("E2", "Training-free chunk selection", (f"{S}2_colab/*/task_*/per_episode_*.csv",)),
-    ("E3", "Learned noise critics", (f"{S}3_colab/run/task_*/train_log.csv", f"{S}3_colab/run/task_*/eval/per_episode_*.csv",
+    ("E3", "Learned noise policy (SAC) and critic", (f"{S}3_colab/run/task_*/train_log.csv", f"{S}3_colab/run/task_*/eval/per_episode_*.csv",
                                      f"{S}3b_kaggle/run/seed_*/task_*/train_log.csv")),
     ("E4", "LoRA on the policy's own successes", (f"{S}4_kaggle/run/data/part*/collection.csv",
                                                  f"{S}4_kaggle/run/eval/*/part*/per_episode_*.csv",
@@ -112,7 +112,7 @@ OVERVIEW = (
                                                            f"{S}18_kaggle/run/task_*/*/*/*.csv")),
 )
 # Readings that are words in the experiment's README, not numbers; the others are read from the reports below.
-READINGS = {"E2": "negative", "E3": "not read", "E4": "negative", "E5b": "did not learn",
+READINGS = {"E2": "negative", "E3": "not a test; not read", "E4": "negative", "E5b": "did not learn",
             "E7": "failed; labels too coarse", "E9": "not shown"}
 
 
