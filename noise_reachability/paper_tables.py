@@ -131,7 +131,7 @@ def table(header, rows):
 
 
 # A number in Python's e-notation (4.1e-11, 7.6e-06), as the Markdown tables print p-values.
-E_NUMBER = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)e([-+]?)0*(\d+)(?![\w.])")
+E_NUMBER = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)e([-+]?)0*(\d+)(?!\w|\.\d)")
 
 
 def tex_number(m: re.Match) -> str:

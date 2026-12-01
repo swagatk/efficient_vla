@@ -51,6 +51,7 @@ def test_tex_writes_e_notation_as_the_text_does():
     assert pt.tex_cell("p 1e-23, 2e-20") == "p $1\\times10^{-23}$, $2\\times10^{-20}$"
     assert pt.tex_cell("0.0038, 7.6e-06, 0.017") == "0.0038, $7.6\\times10^{-6}$, 0.017"
     assert pt.tex_cell("3e+05") == "$3\\times10^{5}$"
+    assert pt.tex_cell("p 4e-24. Test 2") == "p $4\\times10^{-24}$. Test 2"     # sentence end
     # not numbers: state names, words with an e, identifiers in \texttt
     assert pt.tex_cell("0/2, see 6e") == "0/2, see 6e"
     assert pt.tex_cell("`a1e-3`") == "\\texttt{a1e-3}"
