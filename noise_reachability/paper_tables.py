@@ -130,10 +130,20 @@ def table(header, rows):
     return "\n".join(out) + "\n"
 
 
+# A number in Python's e-notation (4.1e-11, 7.6e-06), as the Markdown tables print p-values.
+E_NUMBER = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)e([-+]?)0*(\d+)(?![\w.])")
+
+
+def tex_number(m: re.Match) -> str:
+    """4.1e-11 -> $4.1\\times10^{-11}$, the form the paper's text uses."""
+    sign = "-" if m.group(2) == "-" else ""
+    return f"${m.group(1)}\\times10^{{{sign}{m.group(3)}}}$"
+
+
 def tex_cell(c) -> str:
     s = str(c)
     parts = s.split("`")
-    s = "".join(f"\\texttt{{{p}}}" if i % 2 else p for i, p in enumerate(parts))
+    s = "".join(f"\\texttt{{{p}}}" if i % 2 else E_NUMBER.sub(tex_number, p) for i, p in enumerate(parts))
     # Text-mode < and > print as inverted punctuation in the paper's OT1 font encoding, so they go into math mode.
     return s.replace("%", "\\%").replace("<", "$<$").replace(">", "$>$")
 

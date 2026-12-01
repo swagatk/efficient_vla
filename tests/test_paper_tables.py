@@ -46,6 +46,16 @@ def test_tex_escapes_comparisons_and_sets_the_note_size():
     assert "{\\footnotesize passes" in pt.to_tex(md)
 
 
+def test_tex_writes_e_notation_as_the_text_does():
+    assert pt.tex_cell("4.1e-11") == "$4.1\\times10^{-11}$"
+    assert pt.tex_cell("p 1e-23, 2e-20") == "p $1\\times10^{-23}$, $2\\times10^{-20}$"
+    assert pt.tex_cell("0.0038, 7.6e-06, 0.017") == "0.0038, $7.6\\times10^{-6}$, 0.017"
+    assert pt.tex_cell("3e+05") == "$3\\times10^{5}$"
+    # not numbers: state names, words with an e, identifiers in \texttt
+    assert pt.tex_cell("0/2, see 6e") == "0/2, see 6e"
+    assert pt.tex_cell("`a1e-3`") == "\\texttt{a1e-3}"
+
+
 def test_every_table_converts(tmp_path):
     for name, text in pt.build(ROOT).items():
         tex = pt.to_tex(text)
