@@ -1,0 +1,633 @@
+{
+ "provenance": {
+  "records": 168,
+  "commit": "ec3456c442832f755d8bb3bf5779666757edd259"
+ },
+ "harness": {
+  "states": {
+   "0/8": {
+    "same": true,
+    "run": {
+     "10000": [
+      1,
+      424
+     ],
+     "10001": [
+      0,
+      520
+     ]
+    },
+    "committed": {
+     "10000": [
+      1,
+      424
+     ],
+     "10001": [
+      0,
+      520
+     ]
+    }
+   },
+   "0/6": {
+    "same": true,
+    "run": {
+     "10000": [
+      0,
+      520
+     ],
+     "10009": [
+      1,
+      449
+     ]
+    },
+    "committed": {
+     "10000": [
+      0,
+      520
+     ],
+     "10009": [
+      1,
+      449
+     ]
+    }
+   },
+   "4/26": {
+    "same": true,
+    "run": {
+     "10000": [
+      0,
+      520
+     ],
+     "10033": [
+      1,
+      220
+     ]
+    },
+    "committed": {
+     "10000": [
+      0,
+      520
+     ],
+     "10033": [
+      1,
+      220
+     ]
+    }
+   },
+   "4/11": {
+    "same": true,
+    "run": {
+     "10000": [
+      0,
+      520
+     ],
+     "10010": [
+      1,
+      234
+     ]
+    },
+    "committed": {
+     "10000": [
+      0,
+      520
+     ],
+     "10010": [
+      1,
+      234
+     ]
+    }
+   },
+   "6/12": {
+    "same": true,
+    "run": {
+     "10000": [
+      0,
+      520
+     ],
+     "10018": [
+      1,
+      231
+     ]
+    },
+    "committed": {
+     "10000": [
+      0,
+      520
+     ],
+     "10018": [
+      1,
+      231
+     ]
+    }
+   },
+   "6/8": {
+    "same": true,
+    "run": {
+     "10000": [
+      0,
+      520
+     ],
+     "10037": [
+      1,
+      249
+     ]
+    },
+    "committed": {
+     "10000": [
+      0,
+      520
+     ],
+     "10037": [
+      1,
+      249
+     ]
+    }
+   },
+   "7/33": {
+    "same": true,
+    "run": {
+     "1450": [
+      0,
+      520
+     ],
+     "1459": [
+      1,
+      327
+     ]
+    },
+    "committed": {
+     "1450": [
+      0,
+      520
+     ],
+     "1459": [
+      1,
+      327
+     ]
+    }
+   },
+   "7/47": {
+    "same": true,
+    "run": {
+     "6000": [
+      0,
+      520
+     ],
+     "6007": [
+      1,
+      251
+     ]
+    },
+    "committed": {
+     "6000": [
+      0,
+      520
+     ],
+     "6007": [
+      1,
+      251
+     ]
+    }
+   }
+  },
+  "sessions": [
+   {
+    "0/8": {
+     "same": true,
+     "run": {
+      "10000": [
+       1,
+       424
+      ],
+      "10001": [
+       0,
+       520
+      ]
+     },
+     "committed": {
+      "10000": [
+       1,
+       424
+      ],
+      "10001": [
+       0,
+       520
+      ]
+     }
+    },
+    "0/6": {
+     "same": true,
+     "run": {
+      "10000": [
+       0,
+       520
+      ],
+      "10009": [
+       1,
+       449
+      ]
+     },
+     "committed": {
+      "10000": [
+       0,
+       520
+      ],
+      "10009": [
+       1,
+       449
+      ]
+     }
+    },
+    "4/26": {
+     "same": true,
+     "run": {
+      "10000": [
+       0,
+       520
+      ],
+      "10033": [
+       1,
+       220
+      ]
+     },
+     "committed": {
+      "10000": [
+       0,
+       520
+      ],
+      "10033": [
+       1,
+       220
+      ]
+     }
+    },
+    "4/11": {
+     "same": true,
+     "run": {
+      "10000": [
+       0,
+       520
+      ],
+      "10010": [
+       1,
+       234
+      ]
+     },
+     "committed": {
+      "10000": [
+       0,
+       520
+      ],
+      "10010": [
+       1,
+       234
+      ]
+     }
+    },
+    "6/12": {
+     "same": true,
+     "run": {
+      "10000": [
+       0,
+       520
+      ],
+      "10018": [
+       1,
+       231
+      ]
+     },
+     "committed": {
+      "10000": [
+       0,
+       520
+      ],
+      "10018": [
+       1,
+       231
+      ]
+     }
+    },
+    "6/8": {
+     "same": true,
+     "run": {
+      "10000": [
+       0,
+       520
+      ],
+      "10037": [
+       1,
+       249
+      ]
+     },
+     "committed": {
+      "10000": [
+       0,
+       520
+      ],
+      "10037": [
+       1,
+       249
+      ]
+     }
+    },
+    "7/33": {
+     "same": true,
+     "run": {
+      "1450": [
+       0,
+       520
+      ],
+      "1459": [
+       1,
+       327
+      ]
+     },
+     "committed": {
+      "1450": [
+       0,
+       520
+      ],
+      "1459": [
+       1,
+       327
+      ]
+     }
+    },
+    "7/47": {
+     "same": true,
+     "run": {
+      "6000": [
+       0,
+       520
+      ],
+      "6007": [
+       1,
+       251
+      ]
+     },
+     "committed": {
+      "6000": [
+       0,
+       520
+      ],
+      "6007": [
+       1,
+       251
+      ]
+     }
+    }
+   }
+  ],
+  "kept": [
+   [
+    0,
+    8
+   ],
+   [
+    0,
+    6
+   ],
+   [
+    4,
+    26
+   ],
+   [
+    4,
+    11
+   ],
+   [
+    6,
+    12
+   ],
+   [
+    6,
+    8
+   ],
+   [
+    7,
+    33
+   ],
+   [
+    7,
+    47
+   ]
+  ],
+  "later_differ": [],
+  "passes": true
+ },
+ "kept": [
+  [
+   0,
+   8
+  ],
+  [
+   0,
+   6
+  ],
+  [
+   4,
+   26
+  ],
+  [
+   4,
+   11
+  ],
+  [
+   6,
+   12
+  ],
+  [
+   6,
+   8
+  ],
+  [
+   7,
+   33
+  ],
+  [
+   7,
+   47
+  ]
+ ],
+ "episodes": 1600,
+ "reference": [
+  50,
+  800
+ ],
+ "pooled": {
+  "sampled_offset1": [
+   55,
+   800
+  ],
+  "sampled_offset2": [
+   35,
+   800
+  ]
+ },
+ "rule": {
+  "read": true,
+  "p": {
+   "sampled_offset1": 0.7275704020907179,
+   "sampled_offset2": 0.05908534535160081
+  },
+  "conditions": {
+   "sampled_offset1": {
+    "successes": 55,
+    "ratio_interval": [
+     0.7362677150443914,
+     1.6468310047371078
+    ],
+    "keeps_half": true,
+    "below": false,
+    "reading": "matches constant noise (step 18) within half its rate"
+   },
+   "sampled_offset2": {
+    "successes": 35,
+    "ratio_interval": [
+     0.4410671042244888,
+     1.099916101451628
+    ],
+    "keeps_half": false,
+    "below": false,
+    "reading": "not resolved"
+   }
+  },
+  "reading": "not noise-specific: a constant action offset found by search (sampled_offset1) keeps at least half of constant noise's rate, so the paper's claim narrows to a persistent perturbation found by search"
+ },
+ "reading": "not noise-specific: a constant action offset found by search (sampled_offset1) keeps at least half of constant noise's rate, so the paper's claim narrows to a persistent perturbation found by search",
+ "per_state": {
+  "0/8": {
+   "repeat_step18": [
+    8,
+    100
+   ],
+   "sampled_offset1": [
+    7,
+    100
+   ],
+   "sampled_offset2": [
+    5,
+    100
+   ]
+  },
+  "0/6": {
+   "repeat_step18": [
+    12,
+    100
+   ],
+   "sampled_offset1": [
+    10,
+    100
+   ],
+   "sampled_offset2": [
+    7,
+    100
+   ]
+  },
+  "4/26": {
+   "repeat_step18": [
+    8,
+    100
+   ],
+   "sampled_offset1": [
+    1,
+    100
+   ],
+   "sampled_offset2": [
+    1,
+    100
+   ]
+  },
+  "4/11": {
+   "repeat_step18": [
+    2,
+    100
+   ],
+   "sampled_offset1": [
+    7,
+    100
+   ],
+   "sampled_offset2": [
+    5,
+    100
+   ]
+  },
+  "6/12": {
+   "repeat_step18": [
+    8,
+    100
+   ],
+   "sampled_offset1": [
+    7,
+    100
+   ],
+   "sampled_offset2": [
+    4,
+    100
+   ]
+  },
+  "6/8": {
+   "repeat_step18": [
+    2,
+    100
+   ],
+   "sampled_offset1": [
+    8,
+    100
+   ],
+   "sampled_offset2": [
+    5,
+    100
+   ]
+  },
+  "7/33": {
+   "repeat_step18": [
+    6,
+    100
+   ],
+   "sampled_offset1": [
+    12,
+    100
+   ],
+   "sampled_offset2": [
+    4,
+    100
+   ]
+  },
+  "7/47": {
+   "repeat_step18": [
+    4,
+    100
+   ],
+   "sampled_offset1": [
+    3,
+    100
+   ],
+   "sampled_offset2": [
+    4,
+    100
+   ]
+  }
+ },
+ "reported": {
+  "intervals": {
+   "sampled_offset1": [
+    0.052208387912730886,
+    0.08855043594259858
+   ],
+   "sampled_offset2": [
+    0.030659604935435934,
+    0.0603230404404893
+   ]
+  },
+  "reference_interval": [
+   0.04674092776987584,
+   0.08157156011965182
+  ],
+  "scale2_vs_scale1": {
+   "scale2_only": 29,
+   "scale1_only": 49,
+   "p_two_sided": 0.030786495821399938
+  }
+ }
+}

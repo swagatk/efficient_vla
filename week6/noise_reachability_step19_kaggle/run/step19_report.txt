@@ -1,0 +1,17 @@
+step 19: constant action offsets against constant noise, commit ec3456c442832f755d8bb3bf5779666757edd259
+harness: 8 of 8 states reproduce both committed episodes with offset 0 (ok); sessions 1
+reference, step 18 repeat on the kept states: 50/800 (6.2%)
+pooled: sampled_offset1 55/800 (6.9%), sampled_offset2 35/800 (4.4%)
+  sampled_offset1: one-sided Fisher p 0.728 (not below); rate ratio to repeat 95% 0.74-1.65: matches constant noise (step 18) within half its rate
+  sampled_offset2: one-sided Fisher p 0.0591 (not below); rate ratio to repeat 95% 0.44-1.10: not resolved
+reading: not noise-specific: a constant action offset found by search (sampled_offset1) keeps at least half of constant noise's rate, so the paper's claim narrows to a persistent perturbation found by search
+reported, not part of the rule:
+  0/8: repeat (step 18) 8/100, sampled_offset1 7/100, sampled_offset2 5/100
+  0/6: repeat (step 18) 12/100, sampled_offset1 10/100, sampled_offset2 7/100
+  4/26: repeat (step 18) 8/100, sampled_offset1 1/100, sampled_offset2 1/100
+  4/11: repeat (step 18) 2/100, sampled_offset1 7/100, sampled_offset2 5/100
+  6/12: repeat (step 18) 8/100, sampled_offset1 7/100, sampled_offset2 4/100
+  6/8: repeat (step 18) 2/100, sampled_offset1 8/100, sampled_offset2 5/100
+  7/33: repeat (step 18) 6/100, sampled_offset1 12/100, sampled_offset2 4/100
+  7/47: repeat (step 18) 4/100, sampled_offset1 3/100, sampled_offset2 4/100
+  same ids, scale 2 only 29, scale 1 only 49, two-sided McNemar p 0.0308
