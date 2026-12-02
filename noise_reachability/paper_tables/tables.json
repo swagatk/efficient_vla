@@ -1,7 +1,7 @@
 {
- "command": "python -S noise_reachability/paper_tables.py --out_dir noise_reachability/paper_tables --tex_dir /home/swagat/GIT/efficient_vla_notes/rss2027_paper/tables_v3 --note_size scriptsize",
- "git_commit": "e73ab7bd9c35ace0cdafccb734f411f4d9e52abe",
- "inputs_dirty": false,
+ "command": "python -S noise_reachability/paper_tables.py --out_dir noise_reachability/paper_tables --tex_dir /home/swagat/GIT/efficient_vla_notes/rss2027_paper/tables_v4 --note_size scriptsize",
+ "git_commit": "7582ec99161ff71decec914830cb8865ed8a6801",
+ "inputs_dirty": true,
  "tables": [
   "1_overview.md",
   "3_controls.md",
@@ -13,7 +13,8 @@
   "4.4_step9_carry_over.md",
   "4.5_step11_replication.md",
   "4.6_step10_learned.md",
-  "4.7_step12_second_round.md"
+  "4.7_step12_second_round.md",
+  "4.8_step18_persistence.md"
  ],
  "inputs": {
   "week6/noise_reachability_step1_kaggle/step1_reachability.txt.json": "67a1b70ea581827fb700d938275bd8e2bf44e49b32f8e6239a4edc81af985294",

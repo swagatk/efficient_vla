@@ -302,3 +302,74 @@ def test_overview_inputs_hash_paths_and_contents(tmp_path, monkeypatch):
     assert pt.overview_inputs(tmp_path)["E1"]["sha256"] != first["sha256"]
     monkeypatch.undo()
     assert pt.overview_inputs(ROOT)["E8"]["files"] == 108
+
+
+def test_step10_test2_per_seed_adds_up_to_the_pooled_test():
+    seeds = pt.step10_test2_per_seed(ROOT)
+    assert [(v["n"], v["first"], v["second"]) for v in seeds] == [(80, 31, 1), (80, 31, 2), (80, 37, 3)]
+    assert [(v["first_only"], v["second_only"]) for v in seeds] == [(30, 0), (30, 1), (36, 2)]
+    assert all(v["p"] < 1e-7 for v in seeds)
+    t = pt.build(ROOT)["4.6_step10_learned.md"]
+    assert "Per seed (80 each; the seeds share these episodes): N 31, 31, 37 against A 1, 2, 3, p 9e-10, 1e-08, 3e-09." in t
+
+
+def test_step10_table_refuses_per_seed_counts_that_do_not_add_up():
+    r = json.loads((ROOT / pt.INPUTS["step10"]).read_text())
+    train = {t: {} for t in (0, 6, 7)}
+    bad = [{"n": 80, "first": 1, "second": 0, "p": 0.5}] * 3
+    import pytest
+    with pytest.raises(AssertionError):
+        pt.step10_table(r, train, bad)
+
+
+def test_step18_table_matches_the_report():
+    t = pt.build(ROOT)["4.8_step18_persistence.md"]
+    assert "| constant (`repeat`) | 100 per state | 50/800 (4.7-8.2%) |" in t
+    assert "| drifting, correlation 0.9 | 100 per state | 42/800 (3.8-7.0%) |" in t
+    assert "| fresh, half temperature | 100 per state | 1/800 (0.0-0.7%) |" in t
+    assert "| drifting, correlation 0.5 | 20 per state | 9/160 (2.6-10.4%) |" in t
+    assert "| redrawn, correlation 0 | 20 per state | 1/160 (0.0-3.4%) |" in t
+    assert "| fresh (sampling) | 20 per state | 1/160 (0.0-3.4%) |" in t
+    assert "| drifting, correlation 0.9 | 20 per state | 7/160 (1.8-8.8%) |" in t
+    assert "Half temperature against constant: p 1e-14. Correlation 0.9 / constant, rate ratio 0.54-1.29." in t
+
+
+def test_step18_table_refuses_an_unread_run():
+    r = json.loads((ROOT / pt.INPUTS["step18"]).read_text())
+    r["rule"]["read"] = False
+    import pytest
+    with pytest.raises(AssertionError):
+        pt.step18_table(r)
+
+
+def _step10_inputs():
+    r = json.loads((ROOT / pt.INPUTS["step10"]).read_text())
+    return r, {t: {} for t in (0, 6, 7)}
+
+
+def test_step10_table_refuses_a_state_listed_under_the_wrong_role():
+    import pytest
+    r, train = _step10_inputs()
+    next(s for s in r["states"] if (s["task"], s["state"]) == (0, 5))["role"] = "easy"   # one of a trained group
+    with pytest.raises(AssertionError):
+        pt.step10_table(r, train)
+
+
+def test_step10_table_shows_arm_a_only_when_every_state_of_the_row_has_it():
+    r, train = _step10_inputs()
+    for k in ("A0", "A1", "A2"):
+        next(s for s in r["states"] if (s["task"], s["state"]) == (0, 5)).pop(k)
+    row = next(l for l in pt.step10_table(r, train).splitlines() if "0/2, 0/5, 0/6" in l)
+    assert row.endswith("| -- |")
+
+
+def test_step18_table_refuses_subset_rows_on_other_ids():
+    import pytest
+    r = json.loads((ROOT / pt.INPUTS["step18"]).read_text())
+    r["reported"]["scaled_sigma1"]["repeat_same_ids"] = [10, 160]
+    with pytest.raises(AssertionError):
+        pt.step18_table(r)
+    r = json.loads((ROOT / pt.INPUTS["step18"]).read_text())
+    r["reported"]["rho_trend"]["ar_repeat_rho0.5"] = [9, 180]
+    with pytest.raises(AssertionError):
+        pt.step18_table(r)

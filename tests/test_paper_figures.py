@@ -42,3 +42,23 @@ def test_style_sets_latex_times_unless_turned_off():
     assert on["text.usetex"] and on["font.serif"] == ["Times"] and "mathptmx" in on["text.latex.preamble"]
     assert "text.usetex" not in off and "axes.spines.top" not in off and off["font.size"] == on["font.size"] == 8
     assert pf.success_label(True) == r"success (\%)" and pf.success_label(False) == "success (%)"
+
+
+def test_summary_points_are_the_reported_counts():
+    load = lambda f: json.loads(f.read_text())
+    g = pf.summary_points(load(pf.STEP5A), load(pf.STEP8), load(pf.STEP11), load(pf.STEP10))
+    assert [x["label"] for x in g] == ["task 0\n(E5a, 5)", "screened\n(E8, 4)", "replication\n(E11, 8)",
+                                       "trained\n(E10, 9)", "held out\n(E10, 6)"]
+    assert g[0]["sampled"] == [(0, 350)] and g[0]["constant"] == [(20, 350)]
+    assert g[1]["sampled"] == [(1, 600)] and g[1]["constant"] == [(38, 600)]
+    assert g[2]["sampled"] == [(3, 400)] and g[2]["constant"] == [(23, 400)]
+    assert g[3]["sampled"] == [(1, 192)] and g[3]["adapter"] == [(77, 192), (71, 192), (83, 192)]
+    assert g[4]["sampled"] == [(1, 160)] and g[4]["adapter"] == [(23, 160), (14, 160), (14, 160)]
+    assert "constant" not in g[3] and "adapter" not in g[0]
+
+
+def test_exact_interval_contains_the_rate():
+    lo, hi = pf.exact_interval(0, 350)
+    assert lo == 0.0 and 0.0 < hi < 0.011
+    lo, hi = pf.exact_interval(38, 600)
+    assert lo < 38 / 600 < hi

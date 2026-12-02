@@ -6,6 +6,7 @@ command and the git commit. Standard library only.
     python -S noise_reachability/paper_tables.py --out_dir noise_reachability/paper_tables
 """
 import argparse
+import functools
 import glob
 import hashlib
 import json
@@ -19,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analyze_step5a import CONTROL_STATE as CONTROL_5A, HARNESS_REFERENCE as REFERENCE_5A  # noqa: E402
 from analyze_step7 import CONTROL as CONTROL_7, clopper_pearson  # noqa: E402
 from analyze_step8 import CONTROL as CONTROL_8  # noqa: E402
+import analyze_step10 as s10  # noqa: E402
 import analyze_step12 as s12  # noqa: E402
 
 W6 = "week6"
@@ -120,8 +122,14 @@ def pct(lo_hi):
     return f"{100 * lo_hi[0]:.1f}-{100 * lo_hi[1]:.1f}%"
 
 
+@functools.lru_cache(maxsize=None)
+def exact_interval(k: int, n: int) -> tuple[float, float]:
+    """clopper_pearson, cached: its stdlib binomial sums take about 0.2 s at n = 800, and build() is called often."""
+    return tuple(clopper_pearson(k, n))
+
+
 def rate(k, n, interval=None):
-    return f"{k}/{n} ({pct(interval or clopper_pearson(k, n))})"
+    return f"{k}/{n} ({pct(interval or exact_interval(k, n))})"
 
 
 def table(header, rows):
@@ -269,9 +277,26 @@ def train_counts(provenance_line: dict) -> dict[int, int]:
     return out
 
 
-def step10_table(r, train):
+def step10_test2_per_seed(root=ROOT) -> list[dict]:
+    return [dict(v) for v in _step10_test2_per_seed(Path(root).resolve())]
+
+
+@functools.lru_cache(maxsize=4)
+def _step10_test2_per_seed(root: Path) -> tuple[dict, ...]:
+    """Test 2 of step 10 per training seed, from the committed evaluation files: N_i against A_i on task 0's systematic
+    states (80 paired episodes each). The pre-registered test pools the three seeds (240 pairs), but the seeds share their
+    evaluation episodes, so the pairs are not independent across seeds; this per-seed form is reported beside it as a
+    check (analyze_step10's own pairing, one seed at a time)."""
+    run = Path(root) / W6 / "noise_reachability_step10_kaggle" / "run"
+    ev = {p: s10.load_eval(run, 0, p) for p in s10.policies(0)}
+    keys = s10.keys_of(0, s10.SYSTEMATIC_0)
+    return tuple(s10.paired(ev[f"N{i}"], ev[f"A{i}"], keys) for i in s10.TRAIN_SEEDS)
+
+
+def step10_table(r, train, test2_seeds=None):
     """Per group of states: N's training episodes, then successes of base, N0-N2 and A0-A2 (A on task 0's states 0-9
-    only); n per policy. ``train`` is {task: {state: episodes}} (the same for N's three seeds)."""
+    only); n per policy. ``train`` is {task: {state: episodes}} (the same for N's three seeds). ``test2_seeds``
+    (step10_test2_per_seed) adds test 2 per seed to the note."""
     states = {(s["task"], s["state"]): s for s in r["states"]}
     rows = []
     for label, role, keys in STEP10_ROWS:
@@ -287,8 +312,42 @@ def step10_table(r, train):
             + ", ".join(str(v["first"]) for v in t1["per_seed"].values()) + f" against base {t1['per_seed']['0']['second']}, "
             + "p " + ", ".join(f"{v['p']:.1g}" for v in t1["per_seed"].values())
             + f". Test 2 (0/2, 0/5-0/8, seeds pooled, {t2['n']}): N {t2['first']} against A {t2['second']}, p {t2['p']:.1g}.")
+    if test2_seeds is not None:
+        assert sum(v["first"] for v in test2_seeds) == t2["first"] and sum(v["second"] for v in test2_seeds) == t2["second"]
+        note += (f" Per seed ({test2_seeds[0]['n']} each; the seeds share these episodes): N "
+                 + ", ".join(str(v["first"]) for v in test2_seeds) + " against A "
+                 + ", ".join(str(v["second"]) for v in test2_seeds) + ", p "
+                 + ", ".join(f"{v['p']:.1g}" for v in test2_seeds) + ".")
     header = ["Role", "States", "N train", "n", "Base", "N0, N1, N2", "A0, A1, A2"]
     return table(header, rows) + "\n" + note + "\n"
+
+
+# Step 18's conditions as the paper names them: (report key, label). The first three ran on all 100 ids of each of the 8
+# states (800 episodes), the last four on 20 of those ids per state (160; the report's "rho_trend", same ids for each).
+STEP18_ALL = (("repeat", "constant (`repeat`)"), ("ar_repeat_rho0.9", "drifting, correlation 0.9"),
+              ("scaled_sigma0.5", "fresh, half temperature"))
+STEP18_SUBSET = (("repeat", "constant (`repeat`)"), ("ar_repeat_rho0.9", "drifting, correlation 0.9"),
+                 ("ar_repeat_rho0.5", "drifting, correlation 0.5"), ("ar_repeat_rho0", "redrawn, correlation 0"),
+                 ("scaled_sigma1", "fresh (sampling)"))
+
+
+def step18_table(r):
+    """Step 18 (persistence or lower diversity): successes of each noise process on the 8 resistant states, pooled, with
+    exact intervals; the tested comparisons (sigma 0.5 against constant, rho 0.9's rate-ratio interval) in the note."""
+    assert r["rule"].get("read"), "step 18 not read"
+    trend = r["reported"]["rho_trend"]
+    sub = {k: (trend[k] if k in trend else r["pooled"][k]) for k, _ in STEP18_SUBSET}
+    # the subset rows must share their ids: the same episode count, and sampling's "same ids" repeat count is the trend's
+    n_sub = {v[1] for v in sub.values()}
+    assert len(n_sub) == 1, sub
+    assert r["reported"]["scaled_sigma1"]["repeat_same_ids"] == trend["repeat"], "sampling not on the trend's ids"
+    rows = [[label, "100 per state", rate(*r["pooled"][k])] for k, label in STEP18_ALL]
+    rows += [[label, "20 per state", rate(*sub[k])] for k, label in STEP18_SUBSET]
+    c = r["rule"]["conditions"]
+    lo, hi = c["ar_repeat_rho0.9"]["ratio_interval"]
+    note = (f"Half temperature against constant: p {r['rule']['p']['scaled_sigma0.5']:.1g}. "
+            f"Correlation 0.9 / constant, rate ratio {lo:.2f}-{hi:.2f}.")
+    return table(["Noise at each inference", "Ids", "Successes"], rows) + "\n" + note + "\n"
 
 
 def episode_files(root, patterns) -> list[Path]:
@@ -457,7 +516,9 @@ def build(root=ROOT):
         "3_controls.md": control_table(data["step5a"], data["step7"], data["step8"]),
         "4.4_step9_carry_over.md": step9_table(data["step9"]),
         "4.5_step11_replication.md": step11_table(data["step11"]),
-        "4.6_step10_learned.md": step10_table(data["step10"], {t: train_counts(data[f"step10_train_{t}"]) for t in (0, 6, 7)}),
+        "4.6_step10_learned.md": step10_table(data["step10"], {t: train_counts(data[f"step10_train_{t}"]) for t in (0, 6, 7)},
+                                              step10_test2_per_seed(root)),
+        "4.8_step18_persistence.md": step18_table(data["step18"]),
     }
     if "step12" in data:
         tables["4.7_step12_second_round.md"] = step12_table(data["step12"])
@@ -484,7 +545,10 @@ def main(argv=None):
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     used = read_inputs(ROOT)
     episode_dirs = sorted({str(Path(pat).parent).split("/run")[0] for _, _, pats in OVERVIEW for pat in pats})
-    dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", *used.values(), *episode_dirs], cwd=ROOT,
+    # the generator itself and the analysis modules it imports count too, so a record cannot look clean while the
+    # code that wrote the tables is uncommitted
+    code = ["noise_reachability/paper_tables.py", "noise_reachability/analyze_step*.py"]
+    dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", *used.values(), *episode_dirs, *code], cwd=ROOT,
                                 capture_output=True, text=True).stdout.strip())
     prov = {"command": "python -S noise_reachability/paper_tables.py " + " ".join(argv or sys.argv[1:]),
             "git_commit": commit, "inputs_dirty": dirty, "tables": sorted(tables),
