@@ -1,0 +1,18 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  26%|██▌       | 125/489 [00:00<00:00, 1226.29it/s]Loading weights:  51%|█████     | 248/489 [00:00<00:00, 700.09it/s] Loading weights:  69%|██████▊   | 335/489 [00:00<00:00, 740.90it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 920.06it/s]
+Reducing the number of VLM layers to 16 ...
+7/33: obs 26 std [0.04752, 0.0216, 0.05154, 0.00294, 0.00787, 0.00967, 0.05158]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  41%|████      | 199/489 [00:00<00:00, 1988.58it/s]Loading weights:  83%|████████▎ | 407/489 [00:00<00:00, 2031.73it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 2017.21it/s]
+Reducing the number of VLM layers to 16 ...
+7/47: obs 26 std [0.04641, 0.01742, 0.04622, 0.00462, 0.00677, 0.0054, 0.00654]

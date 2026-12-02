@@ -1885,3 +1885,102 @@ seed 0, init state 0: `n_action_steps=10` through `evaluate_all.py` and `n_actio
 `run_step0_action_steps.sh` (`SMOKE=1`). Both ran the full 520 steps with the setting applied (it appears in
 the policy config printed in `eval.log`) and failed, about 3 minutes each including the model load. They
 check that the setting runs, not its success rate.
+
+## Step 19: does a constant *action* offset, found by search, reach the same states? (action-space control, design 2026-12-02)
+
+*Fixed 2026-12-02, before any step-19 episode, after a referee-style review of the RSS draft (main_v6). The offset
+size comes from a calibration that uses no episode outcome (below).*
+
+Steps 5a, 8, 11 and 18 show that a noise held constant for the episode, found by search, solves states that sampling
+never solves. A referee's first objection: with about 1,600 noise dimensions per chunk held for the episode, a constant
+noise acts like a persistent open-loop bias, and a search over *any* persistent perturbation might find successes as
+often. Then the claim would be about persistent perturbations found by search, not about the policy's noise. Step 19
+replaces the constant noise by a constant offset on the executed actions, of matched size, on step 18's states, and
+compares it with step 18's constant noise.
+
+**Hypothesis.** Written before any step-19 episode. A constant action offset whose size per dimension matches the
+episode-constant action shift that a `repeat` noise induces succeeds less often than a constant noise on these states
+(expected: under half of `repeat`'s 6.25%, near sampling's rate), because the noise changes the action chunk through the
+policy's own flow (state-dependent, within its action manifold), while a fixed offset does not adapt to the scene.
+
+**Conditions** (`deep_noise_search.py --family sampled --action_offset_scale c`; `action_offset.py`): the base policy
+with ordinary sampled noise, and one offset added to every executed action of the episode (environment units, all 7
+dimensions, before the environment clips): `a_t + c * ACTION_STD * xi_k`, xi_k ~ N(0, I_7) from the id's own generator
+(seed 60,000,000 + k). The same id gives the same direction at both scales. *In effect an arm-only offset:* robosuite's
+Panda gripper reads only the sign of the gripper action (`panda_gripper.py`, `np.sign(action)`), and the base's
+gripper actions sit near +-1 (|a| >= 0.98 at every step of an archived step-10 episode), so a gripper offset of
+0.08-0.15 never changes what the gripper does. The control therefore asks whether a constant offset on the 6 arm
+dimensions substitutes for the noise; the noise can also shift *when* the gripper opens or closes, which no additive
+constant can copy (see "What it cannot show").
+
+| Condition | c | Ids per state |
+|---|---|---|
+| `sampled_offset1` | 1 (matched) | 100 |
+| `sampled_offset2` | 2 (twice the matched size, in case the match is off or the search needs larger moves) | 100 |
+
+**Matching the size (`calibration/step19_offset_scale.py`, local RTX 4090, before the protocol was fixed).** Per state,
+one base episode with sampled noise (episode seed 91,000) records the observation of every second inference. At each
+recorded observation the base computes its 10 executed actions under 16 `repeat` noises (ids 90000-90015) and 16 fresh
+full noises (`full` ids 90000-90015, standing in for sampling). The shift of a `repeat` id is its mean, over the
+observations and the 10 steps, of its actions minus the fresh-noise mean: the part of its effect that is the same all
+episode. ACTION_STD per dimension is the root mean square over the 8 states of the std over ids of that shift. No episode
+outcome is used. Two approximations: each id's shift is a mean over 26 observations x 10 steps, so leftover
+per-observation variation slightly inflates the spread over ids; and the 16 `repeat` ids share a small common z shift
+(per-state means -0.016 on average) that a zero-mean offset leaves out (the RMS including it would be 0.050 for z, not
+0.047). The gripper values are inert (above). Result: `week6/noise_reachability_step19/calibration/offset_scale.json`, copied into
+`action_offset.ACTION_STD` (a test checks the two agree): x 0.0403, y 0.0190, z 0.0467, rx 0.0030, ry 0.0064, rz 0.0057, gripper 0.0768 (environment units; per state the 7 values and sampling's per-step spread are in the same file). Per state the gripper value varies most (0.007 on 7/47 to 0.150 on 6/8).
+
+**States, ids, reference.** Step 18's eight states (0/8, 0/6, 4/26, 4/11, 6/12, 6/8, 7/33, 7/47). State i (step 18's
+order) has ids 30000 + 200i + j, j = 0-99, used by no earlier step; episode seed 1000 + id. The reference is step 18's
+committed `repeat` on the same states (100 fresh ids each, 50 of 800; `step18_report.txt.json`, sha256 checked), on the
+same Kaggle T4 stack, which the harness confirms. It is not rerun: a concurrent arm would cost about 4.7 h.
+
+- *Harness, first, stops the run* (as step 18): per state the two committed `repeat` episodes that step 18's harness
+  reran (one success, one failure; from steps 16, 8 and 9, `analyze_step18.HARNESS`), rerun as `--family repeat --action_offset_scale 0` (the new code path with a zero offset). Both must
+  reproduce success and steps exactly; a state that does not is dropped from both conditions and from the reference;
+  fewer than 7 of 8 stops the run. Every later session reruns them first and must reproduce every kept state.
+- *Episodes.* 100 ids x 8 states x 2 scales = 1,600, in blocks of 10 ids (160 jobs), blocks in order. The rule is read
+  only when every episode is in.
+
+**Rule (`analyze_step19.rule`).** Pooled over the kept states, the reference restricted to the same states.
+
+- *Gate:* the reference has at least 10 successes (it has 50 on all eight).
+- *Tests:* per scale, `repeat` above the offset condition: one-sided Fisher exact, Holm over the two at 0.05. A pass is
+  "below constant noise".
+- *Keeps half:* step 18's rate-ratio interval (`analyze_step18.ratio_interval`); lower end above 0.5.
+
+**Reading, fixed now** (`analyze_step19.overall_reading`), in this order:
+
+- *The harness stopped the run:* not read.
+- *Either scale keeps half and is not below:* **not noise-specific.** A constant action offset found by search reaches
+  these states about as often as a constant noise; the paper's claim narrows to "a persistent perturbation found by
+  search", and its Discussion says so.
+- *Both scales below:* **noise-specific** (or, if one keeps more than half while below, **noise helps more**, with the
+  ratio intervals). The paper can say that a matched constant action offset does not substitute for the noise.
+- *One scale below, the other neither:* **partly noise-specific**, with the intervals.
+- *Neither below nor keeping half:* **not resolved**, with the intervals.
+
+*Reported, not part of the rule:* per-state counts against step 18's `repeat`; exact intervals; scale 2 against scale 1
+on the same ids (two-sided McNemar).
+
+**Power (`calibration/step19_power.py`, exact over the offset arm's binomial count with the reference fixed at 50/800;
+per-state differences ignored; `week6/noise_reachability_step19/step19_power.txt`).** One scale at Holm's first level
+(0.025): an offset at half of constant noise's rate (3.1%) is shown below with probability 0.90, at a quarter with
+1.00; at equal rates it keeps half with probability 0.94 and is wrongly "below" with 0.002. At three quarters (4.7%) the
+rule is often unresolved (below 0.16, keeps half 0.36).
+
+**What it cannot show.** One offset form (constant, Gaussian, diagonal, matched per dimension, in effect on the arm
+only), two sizes and eight states chosen because constant noise works there. A "noise-specific" reading may come from
+the noise changing gripper timing, which the offset cannot do; the paper must say the control is an arm offset. A non-constant or state-dependent action perturbation is not tested,
+and a "noise-specific" reading does not say which property of the noise (its passage through the flow, its dimension)
+matters. The reference ran in an earlier session on the same stack; the harness, not a concurrent arm, establishes that
+the stack is the same.
+
+**Compute (estimate).** 1,600 episodes plus 16 harness episodes per session. Most fail and run 520 steps, so at
+about 170 per hour on Kaggle 2 x T4 about 9.5 h, plus about 0.8 h of install and checks: one session at `STOP_AT_H`
+11 if the rate holds, else a second resuming from the first's output.
+
+**Code.** `action_offset.py` (`tests/test_action_offset.py`), `deep_noise_search.py --action_offset_scale`,
+`calibration/step19_offset_scale.py`, `calibration/step19_power.py`, `analyze_step19.py` (`tests/test_analyze_step19.py`)
+and `build_step19_notebook.py` (`tests/test_build_step19_notebook.py`), which writes `kaggle_step19_action_offset.ipynb`
+pinned to a clean commit.

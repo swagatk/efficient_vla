@@ -26,6 +26,9 @@ the policy saw and did, so it does not change the episode. With ``--lora_dir`` t
 With ``--feature_dir`` (step 17) each episode also stores SmolVLA's prefix features at its first inference
 (``first_features.py``) as ``<feature_dir>/features_state<i>_id<k>.json``, written before the episode's row, so a row
 always has its features; the recorder hands every call to the noise wrapper unchanged.
+With ``--action_offset_scale c`` (step 19) every executed action of an episode gets the id's constant offset
+(``action_offset.py``) added, and result files are named with ``_offset<c>`` after the family (e.g.
+``per_episode_sampled_offset1_state8.csv``); c = 0 adds nothing (the harness checks it reproduces committed episodes).
 At most --max_episodes_per_process run per call (exit code 3: call again).
 Run from the repo root with the repo root on PYTHONPATH (FAIL-003).
 """
@@ -100,6 +103,16 @@ def check_family_args(args) -> None:
     check_params(args.family, args.rho, args.sigma)
     if args.family in PROCESS_FAMILIES and args.jitter_seeds:
         raise ValueError("--jitter_seeds perturbs one fixed noise, not a noise process")
+    scale = getattr(args, "action_offset_scale", None)
+    if scale is not None:
+        from action_offset import check_scale
+
+        check_scale(scale)
+        if args.family not in ("sampled", "repeat"):
+            raise ValueError("--action_offset_scale goes with --family sampled (the control) or repeat (the harness)")
+        if args.jitter_seeds or args.record_dir or args.feature_dir or args.lora_dir:
+            raise ValueError("--action_offset_scale runs a plain search of the base: no jitter, recording, features "
+                             "or adapter")
 
 
 def install_family(policy, args, noise_id: int, episode_seed: int, jitter: bool) -> None:
@@ -188,6 +201,8 @@ def parse_args(argv=None):
                    help="with --record_dir: save only successful episodes (training keeps only those; saves disk)")
     p.add_argument("--lora_dir", default=None, help="search with this self_filtered_bc LoRA adapter attached (step 12)")
     p.add_argument("--feature_dir", default=None, help="also store each episode's first-inference prefix features (step 17)")
+    p.add_argument("--action_offset_scale", type=float, default=None,
+                   help="add the id's constant action offset at this scale to every executed action (step 19)")
     args = p.parse_args(argv)
     try:
         check_family_args(args)
@@ -211,6 +226,10 @@ def main(argv=None) -> int:
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     label = family_label(args.family, args.rho, args.sigma)
+    if args.action_offset_scale is not None:
+        from action_offset import offset_label
+
+        label += offset_label(args.action_offset_scale)
     path = result_file(out, label, args.init_state, noise_ids, jitter_seeds)
     state = args.init_state
     done = {s for s, _ in load_episode_rows(path)}
@@ -222,6 +241,11 @@ def main(argv=None) -> int:
         raise SystemExit("robosuite_mujoco_patch is not loaded: run with the repo root on PYTHONPATH (FAIL-003)")
     record = collect(str(REPO_ROOT), vars(args))
     record["git_dirty_noise_reachability"] = git_state(str(REPO_ROOT), ("noise_reachability",))["git_dirty"]
+    if args.action_offset_scale is not None:
+        import action_offset
+
+        record["action_offset_std"] = (None if action_offset.ACTION_STD is None
+                                       else [float(x) for x in action_offset.ACTION_STD])
     if args.record_dir:   # the recorder lives in self_filtered_bc/
         record["git_dirty_sfbc"] = git_state(str(REPO_ROOT), ("self_filtered_bc",))["git_dirty"]
     append_jsonl(str(out / "provenance.jsonl"), record)
@@ -258,7 +282,12 @@ def main(argv=None) -> int:
                     save_episode(Path(args.record_dir) / "episodes" / record_name(label, k, jitter, state, s),
                                  recorder, record_meta(args, env.task_description, k, jitter, s, r))
             else:
-                r = run_episode(env, state, s, lambda obs: base.act(obs, env.task_description)[0], args.max_steps)
+                choose = lambda obs: base.act(obs, env.task_description)[0]
+                if args.action_offset_scale is not None:
+                    from action_offset import make_offset, with_offset
+
+                    choose = with_offset(choose, make_offset(k, args.action_offset_scale))
+                r = run_episode(env, state, s, choose, args.max_steps)
             if args.feature_dir:
                 from first_features import feature_file, write_features
                 write_features(feature_file(args.feature_dir, state, k), store,

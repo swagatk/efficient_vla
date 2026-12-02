@@ -1,0 +1,6 @@
+reference 50/800 (step 18 repeat); one scale, Fisher at 0.025, keeps half at lower end > 0.5
+theta 0.00 (offset rate 0.00%): P(below) 1.000, P(keeps half) 0.000
+theta 0.25 (offset rate 1.56%): P(below) 1.000, P(keeps half) 0.000
+theta 0.50 (offset rate 3.12%): P(below) 0.903, P(keeps half) 0.003
+theta 0.75 (offset rate 4.69%): P(below) 0.158, P(keeps half) 0.361
+theta 1.00 (offset rate 6.25%): P(below) 0.002, P(keeps half) 0.941

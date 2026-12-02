@@ -1,0 +1,23 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  11%|█         | 55/489 [00:00<00:00, 443.88it/s]Loading weights:  31%|███       | 150/489 [00:00<00:00, 714.88it/s]Loading weights:  46%|████▌     | 225/489 [00:00<00:00, 716.10it/s]Loading weights:  61%|██████    | 299/489 [00:00<00:00, 694.01it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 916.06it/s]
+Reducing the number of VLM layers to 16 ...
+4/11: obs 26 std [0.03312, 0.02471, 0.03803, 0.00358, 0.00496, 0.00517, 0.01271]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  41%|████      | 201/489 [00:00<00:00, 2002.03it/s]Loading weights:  82%|████████▏ | 402/489 [00:00<00:00, 2005.90it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 2012.89it/s]
+Reducing the number of VLM layers to 16 ...
+6/12: obs 26 std [0.03778, 0.01359, 0.02815, 0.00145, 0.00545, 0.00431, 0.11499]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:   0%|          | 1/489 [00:01<10:16,  1.26s/it]Loading weights:   0%|          | 2/489 [00:01<05:15,  1.55it/s]Loading weights:   8%|▊         | 40/489 [00:01<00:10, 44.87it/s]Loading weights:  12%|█▏        | 57/489 [00:01<00:06, 62.07it/s]Loading weights:  15%|█▌        | 74/489 [00:02<00:15, 27.31it/s]Loading weights:  24%|██▍       | 118/489 [00:03<00:07, 50.89it/s]Loading weights:  36%|███▌      | 177/489 [00:03<00:03, 96.88it/s]Loading weights:  45%|████▌     | 221/489 [00:03<00:01, 134.18it/s]Loading weights:  56%|█████▌    | 275/489 [00:03<00:01, 188.04it/s]Loading weights:  73%|███████▎  | 358/489 [00:03<00:00, 291.17it/s]Loading weights:  84%|████████▍ | 411/489 [00:04<00:00, 159.36it/s]Loading weights:  92%|█████████▏| 450/489 [00:04<00:00, 181.23it/s]Loading weights: 100%|██████████| 489/489 [00:04<00:00, 108.96it/s]
+Reducing the number of VLM layers to 16 ...
+6/8: obs 26 std [0.04647, 0.01794, 0.05254, 0.00242, 0.00624, 0.00498, 0.15008]
