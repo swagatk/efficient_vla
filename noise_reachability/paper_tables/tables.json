@@ -1,7 +1,7 @@
 {
  "command": "python -S noise_reachability/paper_tables.py --out_dir noise_reachability/paper_tables --tex_dir /home/swagat/GIT/efficient_vla_notes/rss2027_paper/tables_v5 --note_size scriptsize",
- "git_commit": "7ec0dc982bfffa4c141435ade65657a5c58b59c0",
- "inputs_dirty": true,
+ "git_commit": "c2637d29b05ba7c1ede86c4d2aec7f7795efce4d",
+ "inputs_dirty": false,
  "tables": [
   "1_overview.md",
   "3_controls.md",
