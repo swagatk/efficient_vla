@@ -22,6 +22,7 @@ from analyze_step7 import CONTROL as CONTROL_7, clopper_pearson  # noqa: E402
 from analyze_step8 import CONTROL as CONTROL_8  # noqa: E402
 import analyze_step10 as s10  # noqa: E402
 import analyze_step12 as s12  # noqa: E402
+import analyze_step18 as s18  # noqa: E402
 
 W6 = "week6"
 INPUTS = {
@@ -44,6 +45,7 @@ INPUTS = {
     "step16": f"{W6}/noise_reachability_step16_kaggle/run/step16_g1_report.txt.json",
     "step17": f"{W6}/noise_reachability_step17_kaggle/u1/step17_u1.txt.json",
     "step18": f"{W6}/noise_reachability_step18_kaggle/run/step18_report.txt.json",
+    "step19": f"{W6}/noise_reachability_step19_kaggle/run/step19_report.txt.json",
 }
 # Results not yet produced: a table is made only when its file exists, and tables.json records which were used.
 OPTIONAL_INPUTS = {
@@ -112,6 +114,8 @@ OVERVIEW = (
     ("E17", "Do the policy's features beat the per-task noise?", (f"{S}17_kaggle/run/task_*/features/*.csv",)),
     ("E18", "Constant noise, or only less diverse noise?", (f"{S}18_kaggle/run/harness/*/*/*.csv",
                                                            f"{S}18_kaggle/run/task_*/*/*/*.csv")),
+    ("E19", "Does a constant action offset do as well?", (f"{S}19_kaggle/run/harness/*/*/*.csv",
+                                                         f"{S}19_kaggle/run/task_*/*/*/*.csv")),
 )
 # Readings that are words in the experiment's README, not numbers; the others are read from the reports below.
 READINGS = {"E2": "negative", "E3": "not a test; not read", "E4": "negative", "E5b": "did not learn",
@@ -331,9 +335,15 @@ STEP18_SUBSET = (("repeat", "constant (`repeat`)"), ("ar_repeat_rho0.9", "drifti
                  ("scaled_sigma1", "fresh (sampling)"))
 
 
-def step18_table(r):
+# Step 19's conditions (the base with sampled noise plus one constant action offset per id, at 1 and 2 x the matched
+# size), on fresh ids, 100 per state of the same 8 states; compared in its rule with step 18's `repeat` row.
+STEP19_ROWS = (("sampled_offset1", "fresh + constant arm offset"), ("sampled_offset2", "fresh + offset, twice the size"))
+
+
+def step18_table(r, r19=None):
     """Step 18 (persistence or lower diversity): successes of each noise process on the 8 resistant states, pooled, with
-    exact intervals; the tested comparisons (sigma 0.5 against constant, rho 0.9's rate-ratio interval) in the note."""
+    exact intervals; the tested comparisons (sigma 0.5 against constant, rho 0.9's rate-ratio interval) in the note.
+    With step 19's report, its two action-offset conditions follow the 100-id rows, and their tests join the note."""
     assert r["rule"].get("read"), "step 18 not read"
     trend = r["reported"]["rho_trend"]
     sub = {k: (trend[k] if k in trend else r["pooled"][k]) for k, _ in STEP18_SUBSET}
@@ -342,11 +352,21 @@ def step18_table(r):
     assert len(n_sub) == 1, sub
     assert r["reported"]["scaled_sigma1"]["repeat_same_ids"] == trend["repeat"], "sampling not on the trend's ids"
     rows = [[label, "100 per state", rate(*r["pooled"][k])] for k, label in STEP18_ALL]
+    note19 = ""
+    if r19 is not None:
+        assert r19["rule"].get("read"), "step 19 not read"
+        # step 19's reference is step 18's repeat on the states its harness kept: all 8, or the row would mislead
+        assert list(r19["reference"]) == list(r["pooled"]["repeat"]), (r19["reference"], r["pooled"]["repeat"])
+        assert len(r19["kept"]) == len(s18.STATES), r19["kept"]
+        rows += [[label, "100 per state", rate(*r19["pooled"][k])] for k, label in STEP19_ROWS]
+        c19 = r19["rule"]["conditions"]
+        lo1, hi1 = c19["sampled_offset1"]["ratio_interval"]
+        note19 = f" Arm offset / constant, rate ratio {lo1:.2f}-{hi1:.2f}."       # twice the size: in the text
     rows += [[label, "20 per state", rate(*sub[k])] for k, label in STEP18_SUBSET]
     c = r["rule"]["conditions"]
     lo, hi = c["ar_repeat_rho0.9"]["ratio_interval"]
     note = (f"Half temperature against constant: p {r['rule']['p']['scaled_sigma0.5']:.1g}. "
-            f"Correlation 0.9 / constant, rate ratio {lo:.2f}-{hi:.2f}.")
+            f"Correlation 0.9 / constant, rate ratio {lo:.2f}-{hi:.2f}." + note19)
     return table(["Noise at each inference", "Ids", "Successes"], rows) + "\n" + note + "\n"
 
 
@@ -391,6 +411,7 @@ def outcomes(data) -> dict[str, str]:
     out["E16"] = passes(data["step16"]["T1"], data["step16"]["T2"])
     out["E17"] = step17_outcome(data["step17"])
     out["E18"] = step18_outcome(data["step18"])
+    out["E19"] = step18_outcome(data["step19"])         # same form: the reading word before its explanation
     return out
 
 
@@ -518,7 +539,7 @@ def build(root=ROOT):
         "4.5_step11_replication.md": step11_table(data["step11"]),
         "4.6_step10_learned.md": step10_table(data["step10"], {t: train_counts(data[f"step10_train_{t}"]) for t in (0, 6, 7)},
                                               step10_test2_per_seed(root)),
-        "4.8_step18_persistence.md": step18_table(data["step18"]),
+        "4.8_step18_persistence.md": step18_table(data["step18"], data["step19"]),
     }
     if "step12" in data:
         tables["4.7_step12_second_round.md"] = step12_table(data["step12"])

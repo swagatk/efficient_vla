@@ -198,7 +198,8 @@ def test_overview_counts_every_experiment_from_its_files():
             "E15": ("1,618", "both tests pass"),        # 14 harness + 800 test A + 800 test B + 4 replays
             "E16": ("6,012", "both tests pass"),        # 12 harness + 6,000 map (4 tasks x 30 states x 50 ids)
             "E17": ("124", "beats the null, not the ticket"),  # 120 states x id 10000 + 4 duplicates (id 10001)
-            "E18": ("2,928", "persistence")}            # 2 sessions x 16 harness + 2,896 (8 states x 362)
+            "E18": ("2,928", "persistence"),            # 2 sessions x 16 harness + 2,896 (8 states x 362)
+            "E19": ("1,616", "not noise-specific")}     # 1 session x 16 harness + 1,600 (8 states x 2 scales x 100)
     rows = {c[0]: (c[2], c[3]) for c in ([x.strip() for x in l.strip("|").split("|")] for l in t.splitlines()[2:])}
     assert rows == want
 
@@ -220,6 +221,8 @@ def test_overview_leaves_out_merged_copies_pilots_and_summaries():
     assert len(files["E17"]) == 4 * 30                                                 # one file per state, 4 hold 2 rows
     assert len(files["E18"]) == 2 * 8 + 296                                            # harness per session + one per job
     assert not any("step18_table" in f for f in files["E18"])                          # the summary table, not episodes
+    assert len(files["E19"]) == 8 + 160                                                # harness folders + one per job
+    assert not any("step19_table" in f for f in files["E19"])
 
 
 def test_step18_outcome_is_the_reading_word():
@@ -331,7 +334,35 @@ def test_step18_table_matches_the_report():
     assert "| redrawn, correlation 0 | 20 per state | 1/160 (0.0-3.4%) |" in t
     assert "| fresh (sampling) | 20 per state | 1/160 (0.0-3.4%) |" in t
     assert "| drifting, correlation 0.9 | 20 per state | 7/160 (1.8-8.8%) |" in t
-    assert "Half temperature against constant: p 1e-14. Correlation 0.9 / constant, rate ratio 0.54-1.29." in t
+    assert ("Half temperature against constant: p 1e-14. Correlation 0.9 / constant, rate ratio 0.54-1.29. "
+            "Arm offset / constant, rate ratio 0.74-1.65.") in t
+
+
+def test_step18_table_places_step19_offsets_after_the_100_id_rows():
+    t = pt.build(ROOT)["4.8_step18_persistence.md"]
+    rows = [l for l in t.splitlines() if l.startswith("| ") and "---" not in l][1:]
+    assert rows[3] == "| fresh + constant arm offset | 100 per state | 55/800 (5.2-8.9%) |"
+    assert rows[4] == "| fresh + offset, twice the size | 100 per state | 35/800 (3.1-6.0%) |"
+    assert rows[5].endswith("| 20 per state | 9/160 (2.6-10.4%) |") and len(rows) == 10
+    # without step 19 the table is step 18's alone, as tables_v4 printed it
+    r18 = json.loads((ROOT / pt.INPUTS["step18"]).read_text())
+    alone = pt.step18_table(r18)
+    assert "offset" not in alone and alone.rstrip().endswith("rate ratio 0.54-1.29.")
+
+
+def test_step18_table_refuses_an_unread_or_mismatched_step19():
+    import pytest
+    r18 = json.loads((ROOT / pt.INPUTS["step18"]).read_text())
+    r19 = json.loads((ROOT / pt.INPUTS["step19"]).read_text())
+    bad = json.loads(json.dumps(r19)); bad["rule"]["read"] = False
+    with pytest.raises(AssertionError):
+        pt.step18_table(r18, bad)
+    bad = json.loads(json.dumps(r19)); bad["reference"] = [44, 700]              # a dropped state shrinks the reference
+    with pytest.raises(AssertionError):
+        pt.step18_table(r18, bad)
+    bad = json.loads(json.dumps(r19)); bad["kept"] = bad["kept"][:7]
+    with pytest.raises(AssertionError):
+        pt.step18_table(r18, bad)
 
 
 def test_step18_table_refuses_an_unread_run():
