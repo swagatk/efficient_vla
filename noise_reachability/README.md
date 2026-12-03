@@ -1994,3 +1994,158 @@ constant arm offset of matched size, found by search, reaches these states about
 paper's claim narrows to a persistent perturbation found by search. The hypothesis (offset under half of `repeat`) is
 not supported. Reported: scale 2 against scale 1 on the same ids, 29 against 49 only-successes (two-sided McNemar
 p 0.031); per state the offset is lower on 4/26 (1 of 100 at both scales against 8) and higher on 4/11 and 6/8.
+
+## Stage 2 S0: stratified re-analysis of the pooled tests (no new episodes, 2026-12-03)
+
+*Reported, not a new rule: every registered reading stands.* Steps 8, 11, 18 and 19 pooled their episodes over states
+and ran one Fisher test. When one state carries most successes (step 8's 7/33: 25 of test 2's 38), a reader can take a
+pooled result for a result about that state. `stage2_s0_stratified.py` reads the committed report JSONs (sha256 in its
+output), recomputes each registered pooled one-sided Fisher p and stops unless it reproduces the committed value, then
+adds the exact stratified test over states (the exact one-sided Cochran-Mantel-Haenszel test: conditional on every
+state's margins, the sum of group 1's successes; `stratified_tests.py`), the Mantel-Haenszel odds ratio, the largest
+state's share of group 1's successes, and the stratified p with each state left out. Output:
+`week6/stage2_s0/stratified.txt` (+ `.json`).
+
+| Test | Pooled (registered) p | Exact stratified p | MH OR | Largest share | Largest p leaving one state out |
+|---|---|---|---|---|---|
+| E8 test 1, 6/8 (one state) | 0.0184 | 0.0184 | 5.14 | 6/8 100% | |
+| E8 test 2, four states | 4.1e-11 | 2.46e-11 | 39.8 | 7/33 66% | 0.00084 (without 7/33) |
+| E11 test A, eight states | 3.43e-05 | 2.98e-05 | 8.41 | 7/38 30% | 0.0010 (without 7/47) |
+| E11 test B, six states | 0.0184 | 0.0177 | 5.35 | 0/14 40% | 0.085 (without 4/26) |
+| E18 `repeat` above `scaled_sigma0.5` | 1.1e-14 | 9.6e-15 | 54.3 | 0/6 24% | 4.3e-11 (without 0/6) |
+| E18 `repeat` above `ar_repeat_rho0.9` | 0.226 | 0.224 | 1.21 | 0/6 24% | 0.36 (without 6/12) |
+| E19 `repeat` above `sampled_offset1` | 0.728 | 0.728 | 0.90 | 0/6 24% | 0.92 (without 4/26) |
+| E19 `repeat` above `sampled_offset2` | 0.0591 | 0.0588 | 1.46 | 0/6 24% | 0.20 (without 4/26) |
+
+**Reading.** Stratifying by state changes no registered conclusion: every stratified p is on the same side of every
+threshold as the pooled one (it is lower than the pooled p in the strongest tests, e.g. 2.5e-11 against 4.1e-11 in E8
+test 2). E8 test 2 is not a 7/33 result: without 7/33 the stratified p is 0.00084 and `repeat` is above `sampled` on
+all four states. One result is fragile: E11 test B (p 0.018, the six states of tasks 0, 4 and 6) rises to 0.085 without
+4/26, and two of its six states have no success in either family. Test A survives every single-state removal
+(largest 0.0010). The submitted paper states both tests as passing; the Stage 2 paper should add that test B rests on
+4/26. E11's episodes are paired by id; the registered test, and this one, treat them
+as independent.
+
+**Other S0 items (Stage 2 plan), status.** Replay rate by machine is already reported (73 of 73 on T4, 30 of 49 on A100;
+paper Sec. IV-B). The held-out oracle in Gao's form is `heldout_headroom.py` (paper Sec. IV-A). A cross-experiment
+register of every test, and Keller et al.'s variance decomposition on the existing rollouts, are not done yet.
+
+**Code.** `stratified_tests.py` (`tests/test_stratified_tests.py`: one stratum equals scipy's Fisher test; several
+strata equal enumeration over every table, including strata where group 1 has a floor; Simpson's-paradox case; edge
+strata) and `stage2_s0_stratified.py` (`tests/test_stage2_s0_stratified.py`: the eight registered p-values reproduce;
+swapped or dropped strata are refused). Mutation checks (`tools/mutation_check.py`, week6 copied): 74 of 75 killed in
+`stratified_tests.py` (the survivor sizes a buffer one longer, with a trailing zero that cannot change a tail sum); 21
+of 26 in the script (survivors: help text, `required=`, `mkdir(parents=)`, JSON indent, and leave-one-out of a single
+stratum, which is empty either way).
+
+## Step 20: must the arm offset persist? (Stage 2 S1, design 2026-12-03)
+
+*Fixed 2026-12-03, before any step-20 episode (the user chose Kaggle and left the drifting arm to me: it stays,
+reported only and run last). Final once the code passes its review and is committed.*
+
+Step 19 showed that a constant arm offset, found by search, reaches step 18's eight states as often as a constant noise
+(55/800 against 50/800). Step 18 showed that for the noise, persistence matters: the noise redrawn at every inference
+solved 1 of 160 on these states, a noise drifting with correlation 0.5 per inference 9 of 160 (as constant noise on
+the same ids). Step 20 asks the same of the offset. If a redrawn offset also fails, the paper's claim becomes
+"a perturbation that stays correlated over the episode, found by search", whatever its channel; if a redrawn offset
+works, the claim is weaker still (any added action variation does).
+
+**Hypothesis.** Written before any step-20 episode. An arm offset redrawn at every inference, of the same per-dimension
+size, succeeds less often than a constant offset on these states (expected near sampling's rate, about 0.6%, against
+about 6-7%), as the redrawn noise did in step 18.
+
+**Conditions** (base policy, ordinary sampled noise, offset added to every executed action as in step 19, scale 1 =
+`action_offset.ACTION_STD`; offset j holds for the 10 actions of inference j):
+
+| Condition | Offset at inference j | Ids per state |
+|---|---|---|
+| `sampled_offset1` | o_j = o_0 (constant; concurrent replicate of step 19) | 50 |
+| `sampled_offset1_rho0` | o_0, then o_j drawn afresh (independent) | 50 |
+| `sampled_offset1_rho0.5` | o_j = 0.5 o_{j-1} + sqrt(1 - 0.25) s xi_j (reported only) | 50 |
+
+o_0 is the id's step-19 offset (`action_offset.make_offset(id, 1)`), so all three conditions start from the same
+offset; s = ACTION_STD and xi_j ~ N(0, I_7) from the id's own innovation stream (seed 70,000,000 + id), so every o_j has
+the same distribution as o_0 and corr(o_j, o_{j-1}) = rho, as `noise_processes.ar_repeat` does for the noise.
+Implementation: `action_offset.OffsetProcess` advances when the policy runs an inference (a wrapper on the model's
+`sample_actions`, as the noise processes use), not by counting steps; `deep_noise_search.py --offset_rho r`.
+
+**States, ids.** Step 18's eight states; state i (step 18's order) has ids 34000 + 200i + j, j = 0-49, used by no
+earlier step (step 19 used 30000 + 200i + j, j < 100); episode seed 1000 + id. The same ids in all three conditions.
+
+- *Harness, first, stops the run* (as step 19): per state the two committed `repeat` episodes, rerun through the new
+  code path at offset 0; both must reproduce success and steps; fewer than 7 of 8 states stops the run.
+- *Episodes.* 50 ids x 8 states x 3 conditions = 1,200, in blocks of 10 ids, the two tested conditions' blocks first,
+  so `sampled_offset1_rho0.5` is the one lost if the session runs short. The rule is read only when every episode of
+  the two tested conditions is in.
+
+**Rule** (pooled over kept states; the test is stratified by state, following S0).
+
+- *Gate:* `sampled_offset1` has at least 10 successes (expected about 25-28 at step 19's rate); otherwise not read.
+- *Test:* `sampled_offset1` above `sampled_offset1_rho0`, exact stratified one-sided test
+  (`stratified_tests.exact_stratified_greater`), at 0.05.
+
+**Reading, fixed when the protocol is fixed.**
+
+- *Harness stopped the run or gate fails:* not read.
+- *Test passes:* **the offset must persist.** Persistence matters for the arm offset as for the noise; the claim is about
+  perturbations that stay correlated over the episode.
+- *Test fails:* **not shown that the offset must persist**, with the rate-ratio interval (`analyze_step18.ratio_interval`);
+  if its lower end is above 0.5, a redrawn offset keeps half the constant offset's rate and the claim weakens to
+  "added action variation found by search". This branch has the same low power as the drifting arm's: at equal rates
+  the lower end clears 0.5 with probability only 0.52-0.68, so a redrawn offset that works as well as a constant one
+  is read "not shown" without the "keeps half" clause about a third to a half of the time.
+
+*Reported, not part of the rule:* `sampled_offset1_rho0.5` against `sampled_offset1` (ratio interval, stratified p);
+`sampled_offset1` against step 19's 55/800 (same code, other ids: does step 19 replicate?); per-state counts; exact
+intervals; the pooled Fisher p beside the stratified one.
+
+**Power (`calibration/step20_power.py`, exact over both arms' binomials, pooled, so slightly optimistic; an
+estimate).** 400 episodes per arm, test at 0.05. Constant offset at 6.9% (step 19): a redrawn offset at a quarter of
+that is shown below with probability 0.98, at a tenth 1.00, at half 0.67; at equal rates it is wrongly "below" with
+0.04. At 5.0%: 0.91, 0.99, 0.52 and 0.04. The gate passes with probability 0.996 or more. `sampled_offset1_rho0.5` at
+400 would show "keeps half" with probability only 0.52-0.68 even at equal rates, so it is reported, not tested; 600
+per arm would raise that to 0.72-0.86 at +2.4 h.
+
+**What it cannot show.** As step 19: one offset form, in effect on the arm only, eight states chosen because constant
+noise works there. A redrawn offset with the same per-step size also has a smaller episode-mean (it averages out),
+which is the point of the comparison, not a confound to remove.
+
+**Compute (estimate).** 1,200 + 16 harness episodes; most fail and run 520 steps, so at about 170 per hour on Kaggle
+2 x T4 about 7.1 h plus about 0.8 h of install and checks: one session. On Colab T4 (62-69 per hour) all three arms
+would need about 18-20 h, about 21-23 compute units, and Colab episodes are self-contained (step 19's reference is not
+used by the rule).
+
+**Code.** `action_offset.OffsetProcess`, `install_offset_process`, `with_offset_process` and
+`deep_noise_search.py --offset_rho` (`tests/test_action_offset.py`); `analyze_step20.py`
+(`tests/test_analyze_step20.py`); `build_step20_notebook.py` (`tests/test_build_step20_notebook.py`), which writes
+`kaggle_step20_offset_persistence.ipynb` pinned to a clean commit; `calibration/step20_power.py`;
+`check_step20_offsets.py`.
+
+**Checks before the run (2026-12-03).**
+
+- Tests: the full suite passes (1,145), and the invariant checker passes.
+- Mutation checks (`tools/mutation_check.py`, week6 copied):
+  - new `action_offset.py` code: 9 of 9 mutants killed, plus 15 of 16 in `OffsetProcess`. The survivor turns the
+    rho = 1 shortcut off; the AR formula then gives the same offset exactly, so it is equivalent.
+  - `analyze_step20.py`: the survivors are boundary equalities (p exactly 0.05, ratio exactly 0.5), rounding
+    digits, a range bound already enforced by the folder names, and report formatting. Tests were added for rows of
+    another state, the step-19 replication p, the report's percentages and its dropped-state line.
+- Switched-off check on the real model (`check_step20_offsets.py`, local RTX 4090, task 0 state 8, id 34000, 40
+  steps; `week6/noise_reachability_step20/smoke/check_step20_offsets.json`):
+  - rho = 1 through the inference hook gives step 19's constant-offset actions bit for bit (max difference 0.0),
+    with one advance per inference (4 in 40 steps);
+  - rho = 0 starts from o_0, holds it for each inference's 10 actions, and changes it at every later inference
+    (largest change 0.07-0.14).
+- Fresh-context review (research-code-reviewer, 2026-12-03): nothing blocking; it confirmed one advance per
+  inference on lerobot's path, rho = 1 bit-identical, the AR statistics over 4,000 ids, the stratified test, the
+  provenance refusals and the notebook order. Fixed after it:
+  - a drifting block cut short by the deadline no longer stops the report (the rule is read; drifting is "not
+    complete"), with a test;
+  - the notebook runs `check_step20_offsets.py` on the Kaggle machine every session, before the harness, because the
+    harness (step 19's zero-offset path) does not pass through the offset process;
+  - each job's GPU follows its block and state, not its condition;
+  - the S0 output records its commit, and the offset check its full provenance;
+  - two README sentences: the power of "keeps half" above, and the S0 reading.
+- Smoke run through `deep_noise_search.py`: one full episode per condition (id 34000, task 0 state 8, local GPU)
+  wrote the expected result files, and the provenance carries `offset_rho`. Local episodes are not results: outcomes
+  are GPU-specific.

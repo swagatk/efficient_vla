@@ -29,6 +29,9 @@ always has its features; the recorder hands every call to the noise wrapper unch
 With ``--action_offset_scale c`` (step 19) every executed action of an episode gets the id's constant offset
 (``action_offset.py``) added, and result files are named with ``_offset<c>`` after the family (e.g.
 ``per_episode_sampled_offset1_state8.csv``); c = 0 adds nothing (the harness checks it reproduces committed episodes).
+With ``--offset_rho r`` as well (step 20) the offset changes at every inference, an AR(1) process with correlation r
+per inference (``action_offset.OffsetProcess``; r = 1 is the constant offset), and files are named
+``..._offset<c>_rho<r>...``.
 At most --max_episodes_per_process run per call (exit code 3: call again).
 Run from the repo root with the repo root on PYTHONPATH (FAIL-003).
 """
@@ -113,6 +116,13 @@ def check_family_args(args) -> None:
         if args.jitter_seeds or args.record_dir or args.feature_dir or args.lora_dir:
             raise ValueError("--action_offset_scale runs a plain search of the base: no jitter, recording, features "
                              "or adapter")
+    rho = getattr(args, "offset_rho", None)
+    if rho is not None:
+        from action_offset import check_rho
+
+        check_rho(rho)
+        if scale is None or args.family != "sampled":
+            raise ValueError("--offset_rho goes with --action_offset_scale and --family sampled")
 
 
 def install_family(policy, args, noise_id: int, episode_seed: int, jitter: bool) -> None:
@@ -203,6 +213,9 @@ def parse_args(argv=None):
     p.add_argument("--feature_dir", default=None, help="also store each episode's first-inference prefix features (step 17)")
     p.add_argument("--action_offset_scale", type=float, default=None,
                    help="add the id's constant action offset at this scale to every executed action (step 19)")
+    p.add_argument("--offset_rho", type=float, default=None,
+                   help="with --action_offset_scale: the offset follows an AR(1) process over inferences with this "
+                        "correlation (step 20; 1 = constant, 0 = redrawn at every inference)")
     args = p.parse_args(argv)
     try:
         check_family_args(args)
@@ -230,6 +243,10 @@ def main(argv=None) -> int:
         from action_offset import offset_label
 
         label += offset_label(args.action_offset_scale)
+        if args.offset_rho is not None:
+            from action_offset import rho_label
+
+            label += rho_label(args.offset_rho)
     path = result_file(out, label, args.init_state, noise_ids, jitter_seeds)
     state = args.init_state
     done = {s for s, _ in load_episode_rows(path)}
@@ -283,7 +300,13 @@ def main(argv=None) -> int:
                                  recorder, record_meta(args, env.task_description, k, jitter, s, r))
             else:
                 choose = lambda obs: base.act(obs, env.task_description)[0]
-                if args.action_offset_scale is not None:
+                if args.offset_rho is not None:
+                    from action_offset import OffsetProcess, install_offset_process, with_offset_process
+
+                    process = OffsetProcess(k, args.action_offset_scale, args.offset_rho)
+                    install_offset_process(base.policy, process)
+                    choose = with_offset_process(choose, process)
+                elif args.action_offset_scale is not None:
                     from action_offset import make_offset, with_offset
 
                     choose = with_offset(choose, make_offset(k, args.action_offset_scale))

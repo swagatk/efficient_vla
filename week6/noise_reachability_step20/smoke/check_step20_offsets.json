@@ -1,0 +1,82 @@
+{
+ "provenance": {
+  "date": "2026-12-03T16:07:54+00:00",
+  "host": "aliensk",
+  "git_commit": "91e00f4b7bf98d1dcb8b85aa8e6bece3ce643a54",
+  "git_dirty": false,
+  "packages": {
+   "lerobot": {
+    "version": "0.6.2",
+    "commit": null
+   },
+   "torch": {
+    "version": "2.11.0",
+    "commit": null
+   },
+   "mujoco": {
+    "version": "3.13.0",
+    "commit": null
+   },
+   "robosuite": {
+    "version": "1.4.1",
+    "commit": null
+   }
+  },
+  "gpus": [
+   "NVIDIA GeForce RTX 4090 Laptop GPU"
+  ],
+  "env": {
+   "MUJOCO_GL": "egl",
+   "PYOPENGL_PLATFORM": "egl"
+  },
+  "settings": {
+   "task_id": 0,
+   "init_state": 8,
+   "noise_id": 34000,
+   "seed": 35000,
+   "steps": 40,
+   "policy_path": "lerobot/smolvla_libero",
+   "n_action_steps": 10,
+   "rename_map": {
+    "observation.images.image": "observation.images.camera1",
+    "observation.images.image2": "observation.images.camera2"
+   },
+   "out": "week6/noise_reachability_step20/smoke/check_step20_offsets.json"
+  }
+ },
+ "checks": {
+  "constant offset: every executed action is the policy's plus o_0": {
+   "ok": true,
+   "detail": "40 steps"
+  },
+  "rho 1 through the inference hook = step 19's constant offset, bit for bit": {
+   "ok": true,
+   "detail": "max |diff| 0.0"
+  },
+  "rho 1: one advance per inference": {
+   "ok": true,
+   "detail": "4 advances, 4 inferences"
+  },
+  "rho 1: same episode outcome": {
+   "ok": true,
+   "detail": ""
+  },
+  "rho 0: one advance per inference": {
+   "ok": true,
+   "detail": "4 advances, 4 inferences"
+  },
+  "rho 0: the first inference's offset is o_0": {
+   "ok": true,
+   "detail": ""
+  },
+  "rho 0: constant within each inference's actions": {
+   "ok": true,
+   "detail": ""
+  },
+  "rho 0: a new offset at every later inference": {
+   "ok": true,
+   "detail": "max |change| per inference 0.111, 0.0749, 0.142"
+  }
+ },
+ "passed": true
+}

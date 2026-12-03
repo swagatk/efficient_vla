@@ -1,0 +1,57 @@
+Stage 2 S0: stratified re-analysis of the registered pooled tests (reported, not a new rule)
+
+Sources (sha256):
+  E8 week6/noise_reachability_step8_kaggle/run/step8_report.txt.json 6dab6a0866e533f97254749ca2c9fe63fd31fb4b1da1a6e1f2343a621e278afd
+  E11 week6/noise_reachability_step11_kaggle/run/step11_report.txt.json cd2b9b6446bf0726c4cb0c4d061d7eb87d69231ab7cf3ae5102e9bb2d0bd35b1
+  E18 week6/noise_reachability_step18_kaggle/run/step18_report.txt.json 3bbe95d59c7e868e67dc84ecf14b52c2b47944bac9ab626acef3cf6d6e977ae0
+  E19 week6/noise_reachability_step19_kaggle/run/step19_report.txt.json c75a79de77418da6bab6875d7e2926ce992fb7f75dafd5a164df3826406db6de
+
+Every pooled p below reproduces the committed registered p (relative tolerance 1e-9).
+
+E8 test 1: repeat 10/300 against sampled 2/300
+  pooled Fisher p 0.0184 (registered); exact stratified p 0.0184; Mantel-Haenszel OR 5.14
+  largest share of repeat's successes: 6/8 100%; states with repeat above / equal / below: 1 / 0 / 0
+  per state (repeat a/n, sampled a/n): 6/8 10/300 2/300
+
+E8 test 2: repeat 38/600 against sampled 1/600
+  pooled Fisher p 4.1e-11 (registered); exact stratified p 2.46e-11; Mantel-Haenszel OR 39.8
+  largest share of repeat's successes: 7/33 66%; states with repeat above / equal / below: 4 / 0 / 0
+  stratified p leaving out each state: largest 0.000841 (without 7/33); 0/11 1.86e-10, 4/11 1.86e-10, 6/12 1.53e-10, 7/33 0.000841
+  per state (repeat a/n, sampled a/n): 0/11 3/150 0/150, 4/11 3/150 0/150, 6/12 7/150 1/150, 7/33 25/150 0/150
+
+E11 test A: repeat 23/400 against sampled 3/400
+  pooled Fisher p 3.43e-05 (registered); exact stratified p 2.98e-05; Mantel-Haenszel OR 8.41
+  largest share of repeat's successes: 7/38 30%; states with repeat above / equal / below: 6 / 2 / 0
+  stratified p leaving out each state: largest 0.00101 (without 7/47); 0/14 1.33e-05, 0/27 5.34e-05, 4/18 9.61e-05, 4/26 0.000173, 6/14 2.98e-05, 6/20 2.98e-05, 7/38 0.000529, 7/47 0.00101
+  per state (repeat a/n, sampled a/n): 0/14 4/50 2/50, 0/27 1/50 0/50, 4/18 2/50 0/50, 4/26 3/50 0/50, 6/14 0/50 0/50, 6/20 0/50 0/50, 7/38 7/50 1/50, 7/47 6/50 0/50
+
+E11 test B: repeat 10/300 against sampled 2/300
+  pooled Fisher p 0.0184 (registered); exact stratified p 0.0177; Mantel-Haenszel OR 5.35
+  largest share of repeat's successes: 0/14 40%; states with repeat above / equal / below: 4 / 2 / 0
+  stratified p leaving out each state: largest 0.0854 (without 4/26); 0/14 0.015, 0/27 0.0302, 4/18 0.0511, 4/26 0.0854, 6/14 0.0177, 6/20 0.0177
+  per state (repeat a/n, sampled a/n): 0/14 4/50 2/50, 0/27 1/50 0/50, 4/18 2/50 0/50, 4/26 3/50 0/50, 6/14 0/50 0/50, 6/20 0/50 0/50
+
+E18 repeat above scaled_sigma0.5: repeat 50/800 against scaled_sigma0.5 1/800
+  pooled Fisher p 1.08e-14 (registered); exact stratified p 9.64e-15; Mantel-Haenszel OR 54.3
+  largest share of repeat's successes: 0/6 24%; states with repeat above / equal / below: 8 / 0 / 0
+  stratified p leaving out each state: largest 4.25e-11 (without 0/6); 0/8 2.41e-12, 0/6 4.25e-11, 4/26 1.06e-13, 4/11 3.73e-14, 6/12 2.41e-12, 6/8 3.73e-14, 7/33 5.91e-13, 7/47 1.47e-13
+  per state (repeat a/n, scaled_sigma0.5 a/n): 0/8 8/100 0/100, 0/6 12/100 0/100, 4/26 8/100 1/100, 4/11 2/100 0/100, 6/12 8/100 0/100, 6/8 2/100 0/100, 7/33 6/100 0/100, 7/47 4/100 0/100
+
+E18 repeat above ar_repeat_rho0.9: repeat 50/800 against ar_repeat_rho0.9 42/800
+  pooled Fisher p 0.226 (registered); exact stratified p 0.224; Mantel-Haenszel OR 1.21
+  largest share of repeat's successes: 0/6 24%; states with repeat above / equal / below: 5 / 1 / 2
+  stratified p leaving out each state: largest 0.364 (without 6/12); 0/8 0.278, 0/6 0.101, 4/26 0.32, 4/11 0.106, 6/12 0.364, 6/8 0.219, 7/33 0.324, 7/47 0.328
+  per state (repeat a/n, ar_repeat_rho0.9 a/n): 0/8 8/100 6/100, 0/6 12/100 15/100, 4/26 8/100 5/100, 4/11 2/100 6/100, 6/12 8/100 4/100, 6/8 2/100 2/100, 7/33 6/100 3/100, 7/47 4/100 1/100
+
+E19 repeat (step 18) above sampled_offset1: repeat (step 18) 50/800 against sampled_offset1 55/800
+  pooled Fisher p 0.728 (registered); exact stratified p 0.728; Mantel-Haenszel OR 0.903
+  largest share of repeat (step 18)'s successes: 0/6 24%; states with repeat (step 18) above / equal / below: 5 / 0 / 3
+  stratified p leaving out each state: largest 0.916 (without 4/26); 0/8 0.778, 0/6 0.818, 4/26 0.916, 4/11 0.542, 6/12 0.778, 6/8 0.5, 7/33 0.5, 7/47 0.769
+  per state (repeat (step 18) a/n, sampled_offset1 a/n): 0/8 8/100 7/100, 0/6 12/100 10/100, 4/26 8/100 1/100, 4/11 2/100 7/100, 6/12 8/100 7/100, 6/8 2/100 8/100, 7/33 6/100 12/100, 7/47 4/100 3/100
+
+E19 repeat (step 18) above sampled_offset2: repeat (step 18) 50/800 against sampled_offset2 35/800
+  pooled Fisher p 0.0591 (registered); exact stratified p 0.0588; Mantel-Haenszel OR 1.46
+  largest share of repeat (step 18)'s successes: 0/6 24%; states with repeat (step 18) above / equal / below: 5 / 1 / 2
+  stratified p leaving out each state: largest 0.204 (without 4/26); 0/8 0.091, 0/6 0.128, 4/26 0.204, 4/11 0.0234, 6/12 0.114, 6/8 0.0234, 7/33 0.0766, 7/47 0.0498
+  per state (repeat (step 18) a/n, sampled_offset2 a/n): 0/8 8/100 5/100, 0/6 12/100 7/100, 4/26 8/100 1/100, 4/11 2/100 5/100, 6/12 8/100 4/100, 6/8 2/100 5/100, 7/33 6/100 4/100, 7/47 4/100 4/100
+
