@@ -410,7 +410,7 @@ def outcomes(data) -> dict[str, str]:
     out["E15"] = step15_outcome(data["step15"])
     out["E16"] = passes(data["step16"]["T1"], data["step16"]["T2"])
     out["E17"] = step17_outcome(data["step17"])
-    out["E18"] = step18_outcome(data["step18"])
+    out["E18"] = E18_PAPER_WORDS.get(step18_outcome(data["step18"]), step18_outcome(data["step18"]))
     out["E19"] = step18_outcome(data["step19"])         # same form: the reading word before its explanation
     return out
 
@@ -421,6 +421,12 @@ def step17_outcome(u1) -> str:
     if u1["passes"]:
         return "test passes"
     return "beats the null, not the ticket" if u1["p"] <= 0.05 else "test does not pass"
+
+
+# Table I's words for E18's pre-registered reading. "persistence" was the README's word; the paper says the noise must
+# "stay correlated", since rho 0.5 (correlation below 0.1 after four inferences) matched constant noise. Only the
+# label changes; any other reading (or "not read") passes through unchanged.
+E18_PAPER_WORDS = {"persistence": "correlation, not diversity"}
 
 
 def step18_outcome(report) -> str:

@@ -198,7 +198,7 @@ def test_overview_counts_every_experiment_from_its_files():
             "E15": ("1,618", "both tests pass"),        # 14 harness + 800 test A + 800 test B + 4 replays
             "E16": ("6,012", "both tests pass"),        # 12 harness + 6,000 map (4 tasks x 30 states x 50 ids)
             "E17": ("124", "beats the null, not the ticket"),  # 120 states x id 10000 + 4 duplicates (id 10001)
-            "E18": ("2,928", "persistence"),            # 2 sessions x 16 harness + 2,896 (8 states x 362)
+            "E18": ("2,928", "correlation, not diversity"),            # 2 sessions x 16 harness + 2,896 (8 states x 362)
             "E19": ("1,616", "not noise-specific")}     # 1 session x 16 harness + 1,600 (8 states x 2 scales x 100)
     rows = {c[0]: (c[2], c[3]) for c in ([x.strip() for x in l.strip("|").split("|")] for l in t.splitlines()[2:])}
     assert rows == want
@@ -223,6 +223,20 @@ def test_overview_leaves_out_merged_copies_pilots_and_summaries():
     assert not any("step18_table" in f for f in files["E18"])                          # the summary table, not episodes
     assert len(files["E19"]) == 8 + 160                                                # harness folders + one per job
     assert not any("step19_table" in f for f in files["E19"])
+
+
+def _all_data():
+    return {k: (json.loads((ROOT / v).read_text()) if v.endswith(".json") else
+                json.loads((ROOT / v).read_text().splitlines()[0])) for k, v in pt.read_inputs(ROOT).items()}
+
+
+def test_e18_paper_words_relabel_only_the_persistence_reading():
+    data = _all_data()
+    assert pt.outcomes(data)["E18"] == "correlation, not diversity"
+    data["step18"]["rule"]["reading"] = "lower diversity: sigma 0.5 keeps half"
+    assert pt.outcomes(data)["E18"] == "lower diversity"                   # another reading passes through unchanged
+    data["step18"]["rule"]["read"] = False
+    assert pt.outcomes(data)["E18"] == "not read"
 
 
 def test_step18_outcome_is_the_reading_word():
