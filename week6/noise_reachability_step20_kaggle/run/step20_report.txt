@@ -1,0 +1,17 @@
+step 20: must the arm offset persist? commit d90ccfe79a67d458628b6df4cf84d176a380ed85
+harness: 8 of 8 states reproduce both committed episodes with offset 0 (ok); sessions 1
+pooled: sampled_offset1 25/400 (6.2%), sampled_offset1_rho0 19/400 (4.8%), sampled_offset1_rho0.5 33/400 (8.2%)
+test: sampled_offset1 above sampled_offset1_rho0, exact stratified one-sided p 0.219 (fails at 0.05); ratio redrawn/constant 95% 0.40-1.44
+reading: not shown that the offset must persist (ratio of redrawn to constant 95% 0.40-1.44)
+reported, not part of the rule:
+  pooled one-sided Fisher p (constant above redrawn) 0.219
+  sampled_offset1_rho0.5: stratified p (constant above) 0.89; ratio to constant 95% 0.76-2.32
+  step 19's sampled_offset1 on the kept states (other ids) 55/800 (6.9%); two-sided Fisher p against this run's 0.783
+  0/8: sampled_offset1 2/50, sampled_offset1_rho0 4/50, sampled_offset1_rho0.5 4/50
+  0/6: sampled_offset1 5/50, sampled_offset1_rho0 4/50, sampled_offset1_rho0.5 5/50
+  4/26: sampled_offset1 5/50, sampled_offset1_rho0 4/50, sampled_offset1_rho0.5 7/50
+  4/11: sampled_offset1 1/50, sampled_offset1_rho0 2/50, sampled_offset1_rho0.5 6/50
+  6/12: sampled_offset1 1/50, sampled_offset1_rho0 3/50, sampled_offset1_rho0.5 3/50
+  6/8: sampled_offset1 3/50, sampled_offset1_rho0 0/50, sampled_offset1_rho0.5 4/50
+  7/33: sampled_offset1 3/50, sampled_offset1_rho0 2/50, sampled_offset1_rho0.5 3/50
+  7/47: sampled_offset1 5/50, sampled_offset1_rho0 0/50, sampled_offset1_rho0.5 1/50
