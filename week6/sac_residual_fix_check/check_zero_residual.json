@@ -1,0 +1,83 @@
+{
+ "provenance": {
+  "date": "2026-12-04T13:34:09+00:00",
+  "host": "aliensk",
+  "git_commit": "014bce48f8db5a516fd586553ddc65cf9509aeec",
+  "git_dirty": true,
+  "packages": {
+   "lerobot": {
+    "version": "0.6.2",
+    "commit": null
+   },
+   "torch": {
+    "version": "2.11.0",
+    "commit": null
+   },
+   "mujoco": {
+    "version": "3.13.0",
+    "commit": null
+   },
+   "robosuite": {
+    "version": "1.4.1",
+    "commit": null
+   }
+  },
+  "gpus": [
+   "NVIDIA GeForce RTX 4090 Laptop GPU"
+  ],
+  "env": {
+   "MUJOCO_GL": "egl",
+   "PYOPENGL_PLATFORM": "egl"
+  },
+  "settings": {
+   "task_id": 6,
+   "init_state": 0,
+   "seed": 0,
+   "steps": 60,
+   "policy_path": "lerobot/smolvla_libero",
+   "n_action_steps": 10,
+   "rename_map": {
+    "observation.images.image": "observation.images.camera1",
+    "observation.images.image2": "observation.images.camera2"
+   },
+   "residual_scale_std": 0.15,
+   "residual_image_size": 128,
+   "pretrained_vision": 1,
+   "out": "week6/sac_residual_fix_check/check_zero_residual.json"
+  }
+ },
+ "checks": {
+  "deterministic fresh head = base policy (clipped to the action bounds), bit for bit": {
+   "ok": true,
+   "detail": "60 steps, max |diff| 0.0"
+  },
+  "any difference from the unclipped base is the clip": {
+   "ok": true,
+   "detail": "30 base action entries outside [-1.0, 1.0], max overshoot 0.0242, max |diff| unclipped 0.0242"
+  },
+  "same outcome": {
+   "ok": true,
+   "detail": "{'success': False, 'steps': 60} vs {'success': False, 'steps': 60}"
+  },
+  "chunk position 0 exactly at inference steps": {
+   "ok": true,
+   "detail": "inferences at [0, 10, 20, 30, 40, 50]"
+  },
+  "chunk positions count 0..n-1 between inferences": {
+   "ok": true,
+   "detail": "chunk_len 10, positions [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1]..."
+  },
+  "deterministic deltas are zero": {
+   "ok": true,
+   "detail": ""
+  },
+  "noisy warm-up: base actions underneath = episode 1's for the first chunk": {
+   "ok": true,
+   "detail": "identical for the first 10 steps"
+  },
+  "noisy warm-up: residual within the cap and non-zero": {
+   "ok": true,
+   "detail": "mean |delta| 0.266, max |executed - base| / cap 0.795"
+  }
+ }
+}

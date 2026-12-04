@@ -1,0 +1,54 @@
+{
+ "base_commit": "014bce48f8db5a516fd586553ddc65cf9509aeec",
+ "patch_sha256": "5f721f2228bd5f7f1bf1dc500fe9b57b317a7a85a88ff46ffc8701574b7965f3",
+ "cpu_count": 4,
+ "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+ "finished_utc": "2026-12-04T19:05:51Z",
+ "results": {
+  "pytest": {
+   "exit": 0,
+   "last_line": "1192 passed, 1 skipped, 1 warning in 450.42s (0:07:30)",
+   "seconds": 456
+  },
+  "invariants": {
+   "exit": 0,
+   "last_lines": [
+    "============================================================",
+    "\ud83c\udf89 All critical invariant checks PASSED! (0 warning(s))",
+    "Code is safe to commit."
+   ]
+  },
+  "mutation_policy": {
+   "exit": 0,
+   "summary": [
+    "7 of 7 mutants killed in 102 s; 0 survived:"
+   ]
+  },
+  "mutation_sac": {
+   "exit": 1,
+   "summary": [
+    "74 of 79 mutants killed in 1764 s; 5 survived:",
+    "  line 100 in features(): dropped USub",
+    "  line 112 in sample(): dropped USub",
+    "  line 206 in sample(): constant 0.0 -> 1.0",
+    "  line 276 in update(): dropped USub",
+    "  line 283 in update(): constant True -> False"
+   ]
+  },
+  "mutation_train": {
+   "exit": 1,
+   "summary": [
+    "64 of 73 mutants killed in 1693 s; 9 survived:",
+    "  line 330 in evaluate(): constant 0 -> 1",
+    "  line 343 in evaluate(): constant True -> False",
+    "  line 349 in evaluate(): constant False -> True",
+    "  line 371 in evaluate(): constant True -> False",
+    "  line 381 in evaluate(): operator Div -> Mult",
+    "  line 381 in evaluate(): constant 100 -> 101",
+    "  line 580 in diagnose(): constant 4 -> 5",
+    "  line 581 in diagnose(): constant False -> True",
+    "  line 596 in diagnose(): constant True -> False"
+   ]
+  }
+ }
+}

@@ -41,6 +41,18 @@ class BasePolicy:
         """Clear the action queue; call at the start of every episode, as lerobot-eval does."""
         self.policy.reset()
 
+    def chunk_position(self) -> int:
+        """Position, within its chunk, of the action the last ``act`` returned: 0 if that call ran an inference,
+        k for the k-th later action taken from lerobot's queue (which ``select_action`` refills with exactly
+        ``n_action_steps`` actions when it is empty). Reads the queue only; call it right after ``act``."""
+        from lerobot.utils.constants import ACTION
+
+        n = int(self.policy.config.n_action_steps)
+        left = len(self.policy._queues[ACTION])
+        if not 0 <= left < n:
+            raise RuntimeError(f"action queue holds {left} actions, more than n_action_steps {n} allows")
+        return n - 1 - left
+
     def act(self, observation: dict, task: str) -> tuple[np.ndarray, dict]:
         """Base action for one LiberoEnv observation, in env units, and the env-processed observation.
 

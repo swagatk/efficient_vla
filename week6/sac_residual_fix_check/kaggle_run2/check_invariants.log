@@ -1,0 +1,39 @@
+============================================================
+🔍 Running VLA Research Validator Invariant Checks...
+Repo Root: /tmp/efficient_vla
+============================================================
+
+--- 1. Python Syntax & Static Validation ---
+  ✅ [PASS] Syntax valid: hybrid_diffusion/hybrid_diffusion_agent.py
+  ✅ [PASS] Syntax valid: hybrid_diffusion/train_hybrid_diffusion.py
+  ✅ [PASS] Syntax valid: rl_based_tuning/train_online_ppo.py
+  ✅ [PASS] Syntax valid: rl_based_tuning/train_online_sac.py
+  ✅ [PASS] Syntax valid: rl_based_tuning/sac_residual.py
+  ✅ [PASS] Syntax valid: vla_core/envs.py
+  ✅ [PASS] Syntax valid: vla_core/policy.py
+  ✅ [PASS] Syntax valid: vla_core/residual.py
+  ✅ [PASS] Syntax valid: vla_core/evaluation.py
+  ✅ [PASS] train_online_sac.py uses vla_core's base policy and apply_residual
+  ✅ [PASS] train_online_sac.py leaves resets and init states to vla_core
+
+--- 2. Robosuite / MuJoCo Patch Invariants ---
+  ✅ [PASS] robosuite_mujoco_patch.py exists in repo root
+  ✅ [PASS] sitecustomize.py auto-loads robosuite_mujoco_patch
+  ✅ [PASS] eval_hybrid_diffusion.sh includes REPO_ROOT in PYTHONPATH
+  ✅ [PASS] train_hybrid_diffusion.py explicitly imports robosuite_mujoco_patch
+  ✅ [PASS] mujoco.mj_fullM is patched only in robosuite_mujoco_patch.py
+
+--- 3. Hybrid Diffusion Architecture Invariants ---
+  ✅ [PASS] No spurious dummy expert token in extract_semantic_features
+  ✅ [PASS] base_policy.eval recursion guard is active (prevents select_action named_children segfault)
+  ✅ [PASS] inputs_embeds properly formatted as [prefix_embs, None] for pure prefix self-attention
+
+--- 4. Rollout Inference Context Invariants ---
+  ✅ [PASS] evaluate_in_environment uses torch.inference_mode() for rollouts
+
+--- 5. Headless EGL / Driver Safety Invariants ---
+  ✅ [PASS] Default evaluation batch size (3) <= 3 to prevent EGL buffer overflow
+
+============================================================
+🎉 All critical invariant checks PASSED! (0 warning(s))
+Code is safe to commit.

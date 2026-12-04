@@ -35,17 +35,30 @@ before the first valid run; week 5's numbers are not a valid baseline for one (s
   `baseline_performance/compare_per_state.py`.
 - Training uses soft resets (`--train_hard_reset 0`): one simulator for the whole run, which avoids the
   resource build-up behind FAIL-004; evaluation runs at most 10 episodes per process.
-- The base policy defaults to `lerobot/smolvla_libero` with `--n_action_steps 1` and the `camera1`/`camera2`
-  rename map: 57.0% on LIBERO-10 through our evaluation path, matching LIBERO-CTRL
-  (`week6/smolvla_libero_lerobot_eval_kaggle/`). `--policy_path HuggingFaceVLA/smolvla_libero
+- The base policy defaults to `lerobot/smolvla_libero` with `--n_action_steps 10` and the `camera1`/`camera2`
+  rename map: 216/300 (72.0%) on LIBERO-10 (`week6/noise_reachability_step0_kaggle/`). Pilots 1 and 2 ran
+  `--n_action_steps 1` (57.0%, matching LIBERO-CTRL, `week6/smolvla_libero_lerobot_eval_kaggle/`); the default
+  changed on 2026-12-04, and `kaggle_sac_residual.ipynb` sets the value explicitly. `--policy_path HuggingFaceVLA/smolvla_libero
   --n_action_steps -1 --rename_map '{}'` selects the older checkpoint behind `results_300926`.
 - Residual size per dimension (after pilot 1): rotation actions have std 0.04-0.08 against 0.34-0.44 for
   translation, so one cap for all dimensions is either useless for translation or large for rotation. The
   default cap is 0.15 std: about 0.05-0.07 for translation, 0.006-0.012 for rotation, 0.15 for the gripper.
-- Critic warm-up (after pilot 1): the first `--warmup_episodes` (default 5) run the base policy alone and
-  update only the critic, so the actor does not follow an untrained critic and the buffer starts with the
-  base policy's own successes. Training logs the mean |delta| per dimension and the fraction of saturated
+- Critic warm-up (after pilot 1): the first `--warmup_episodes` (default 5) update only the critic, so the actor
+  does not follow an untrained critic. Since 2026-12-04 they execute the untrained head's exploration noise
+  (`--warmup_exploration 1`, the default): with the zero residual of pilots 1-2 (`--warmup_exploration 0`) every
+  warm-up transition had delta = 0, so the critic never saw how Q changes with delta and the actor's first
+  updates followed an untrained dQ/d(delta). Pilot 1's diagnostic found this noise harmless to the base policy.
+- Chunk position (2026-12-04): with `n_action_steps` > 1 the base policy infers once and then executes its queued
+  actions open-loop, so the same base action means different things at different chunk positions. The head
+  sees the position as a one-hot (`HeadConfig.chunk_len`, read from the base policy's queue by
+  `vla_core.policy.BasePolicy.chunk_position`), and the replay buffer stores it for both observations of a
+  transition. The residual itself is still applied at every step (closed-loop on top of the chunk). Checkpoint
+  format `sac_residual_env_units_v3`; v2 checkpoints (pilots 1-2) load as `chunk_len` 1, and evaluation refuses
+  a head whose chunk length differs from the base's. Training logs the mean |delta| per dimension and the fraction of saturated
   outputs per episode.
+- Provenance: training, evaluation and diagnostics each append a record (git commit and dirty state, packages,
+  GPU, every flag) to `provenance.jsonl`: training and diagnostics in the checkpoint folder, evaluation in its
+  output folder, with the checkpoint's run config, format and episode.
 - Diagnostics: `--diagnostic base|noise` runs `--diagnostic_episodes` distinct training init states in the
   training environment without learning (base alone, or with the untrained head's exploration noise),
   writing `diagnostic_<mode>.csv`; the notebook's `diagnose` stage compares soft/hard resets and both
@@ -84,6 +97,13 @@ are kept in `sac_residual.py`. `sac_residual_agent.py` and `ppo_residual_agent.p
 only because `reproduce_task.py` imports them.
 
 ## Status
+
+2026-12-04: fixes from the A0 review (noisy warm-up, chunk position, evaluation and diagnostic provenance, the
+transition assembly moved out of `train()` into `TransitionAssembler` and tested with a fake base and env in
+`tests/test_sac_residual_chunks.py`, `--n_action_steps` default 10). Not yet run on the real model. To repeat a
+pilot exactly, pass `--n_action_steps 1 --warmup_exploration 0`. Before a new run: the real-model zero-residual
+check at `n_action_steps` 10 against the base, the base on task 6 at 10 on the same GPU, and a hypothesis with
+numbers written here.
 
 Later finding: both pilots used the base with `n_action_steps=1`. With 10 actions per inference the base
 scores 216/300 (72.0%) on LIBERO-10 instead of 171/300 (`week6/noise_reachability_step0_kaggle/`); new runs

@@ -1,0 +1,111 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+rl_based_tuning/train_online_sac.py: 73 mutants; tests: tests/test_sac_residual_chunks.py tests/test_sac_residual.py
+[1/73] SURVIVED line 173 in step(): constant 0.0 -> 1.0
+[2/73] SURVIVED line 174 in step(): operator Sub -> Add
+[3/73] SURVIVED line 174 in step(): operator Mult -> Div
+[4/73] killed   line 232 in make_actor(): constant False -> True
+[5/73] killed   line 232 in make_actor(): constant False -> True
+[6/73] killed   line 247 in choose(): comparison Is -> IsNot
+[7/73] killed   line 251 in choose(): comparison Gt -> GtE
+[8/73] SURVIVED line 251 in choose(): constant 1 -> 2
+[9/73] killed   line 251 in choose(): constant 0 -> 1
+[10/73] SURVIVED line 255 in choose(): dropped USub
+[11/73] SURVIVED line 255 in choose(): constant 1.0 -> 2.0
+[12/73] SURVIVED line 255 in choose(): constant 1.0 -> 2.0
+[13/73] killed   line 260 in choose(): constant 0 -> 1
+[14/73] killed   line 260 in choose(): constant 0 -> 1
+[15/73] killed   line 261 in choose(): comparison IsNot -> Is
+[16/73] killed   line 262 in choose(): constant 0 -> 1
+[17/73] killed   line 262 in choose(): constant 0 -> 1
+[18/73] SURVIVED line 268 in next_inputs(): constant 1 -> 2
+[19/73] killed   line 274 in next_inputs(): constant 0 -> 1
+[20/73] killed   line 275 in next_inputs(): constant 0 -> 1
+[21/73] SURVIVED line 276 in next_inputs(): comparison Gt -> GtE
+[22/73] SURVIVED line 276 in next_inputs(): constant 1 -> 2
+[23/73] SURVIVED line 276 in next_inputs(): constant 0 -> 1
+[24/73] SURVIVED line 300 in record(): constant 0 -> 1
+[25/73] killed   line 301 in record(): comparison IsNot -> Is
+[26/73] killed   line 306 in step(): comparison Is -> IsNot
+[27/73] killed   line 306 in step(): comparison IsNot -> Is
+[28/73] killed   line 312 in finish(): comparison IsNot -> Is
+[29/73] killed   line 319 in step_reward(): operator Add -> Sub
+[30/73] killed   line 319 in step_reward(): dropped USub
+[31/73] SURVIVED line 330 in evaluate(): constant 0 -> 1
+[32/73] killed   line 330 in evaluate(): operator Div -> Mult
+[33/73] killed   line 336 in evaluate(): dropped Not
+[34/73] killed   line 336 in evaluate(): operator Sub -> Add
+[35/73] SURVIVED line 340 in evaluate(): constant True -> False
+[36/73] killed   line 340 in evaluate(): constant True -> False
+[37/73] killed   line 341 in evaluate(): operator Div -> Mult
+[38/73] killed   line 342 in evaluate(): comparison NotIn -> In
+[39/73] SURVIVED line 343 in evaluate(): constant True -> False
+[40/73] killed   line 348 in evaluate(): comparison In -> NotIn
+[41/73] SURVIVED line 349 in evaluate(): constant False -> True
+[42/73] SURVIVED line 351 in evaluate(): constant True -> False
+[43/73] killed   line 356 in evaluate(): comparison IsNot -> Is
+[44/73] killed   line 356 in evaluate(): comparison NotIn -> In
+[45/73] SURVIVED line 356 in evaluate(): constant 1 -> 2
+[46/73] killed   line 358 in evaluate(): operator Div -> Mult
+[47/73] SURVIVED line 359 in evaluate(): name min -> max
+[48/73] SURVIVED line 366 in evaluate(): comparison Eq -> NotEq
+[49/73] SURVIVED line 367 in evaluate(): constant True -> False
+[50/73] killed   line 369 in evaluate(): operator Div -> Mult
+[51/73] SURVIVED line 371 in evaluate(): constant True -> False
+[52/73] SURVIVED line 374 in evaluate(): comparison Gt -> GtE
+[53/73] killed   line 377 in evaluate(): operator Div -> Mult
+[54/73] SURVIVED line 381 in evaluate(): operator Div -> Mult
+[55/73] killed   line 381 in evaluate(): operator Mult -> Div
+[56/73] SURVIVED line 381 in evaluate(): constant 100 -> 101
+[57/73] killed   line 382 in evaluate(): comparison Eq -> NotEq
+[58/73] killed   line 389 in evaluate(): operator Div -> Mult
+[59/73] killed   line 391 in evaluate(): constant 0 -> 1
+[60/73] killed   line 571 in diagnose(): operator Div -> Mult
+[61/73] SURVIVED line 572 in diagnose(): constant True -> False
+[62/73] killed   line 572 in diagnose(): constant True -> False
+[63/73] killed   line 578 in diagnose(): comparison Eq -> NotEq
+[64/73] SURVIVED line 580 in diagnose(): constant 4 -> 5
+[65/73] SURVIVED line 581 in diagnose(): constant False -> True
+[66/73] killed   line 583 in diagnose(): operator Div -> Mult
+[67/73] killed   line 585 in diagnose(): comparison Is -> IsNot
+[68/73] killed   line 588 in diagnose(): comparison In -> NotIn
+[69/73] SURVIVED line 592 in diagnose(): constant False -> True
+[70/73] SURVIVED line 593 in diagnose(): operator Add -> Sub
+[71/73] SURVIVED line 593 in diagnose(): constant 2000000 -> 2000001
+[72/73] SURVIVED line 596 in diagnose(): constant True -> False
+[73/73] killed   line 602 in diagnose(): constant 0 -> 1
+
+41 of 73 mutants killed in 3500 s; 32 survived:
+  line 173 in step(): constant 0.0 -> 1.0
+  line 174 in step(): operator Sub -> Add
+  line 174 in step(): operator Mult -> Div
+  line 251 in choose(): constant 1 -> 2
+  line 255 in choose(): dropped USub
+  line 255 in choose(): constant 1.0 -> 2.0
+  line 255 in choose(): constant 1.0 -> 2.0
+  line 268 in next_inputs(): constant 1 -> 2
+  line 276 in next_inputs(): comparison Gt -> GtE
+  line 276 in next_inputs(): constant 1 -> 2
+  line 276 in next_inputs(): constant 0 -> 1
+  line 300 in record(): constant 0 -> 1
+  line 330 in evaluate(): constant 0 -> 1
+  line 340 in evaluate(): constant True -> False
+  line 343 in evaluate(): constant True -> False
+  line 349 in evaluate(): constant False -> True
+  line 351 in evaluate(): constant True -> False
+  line 356 in evaluate(): constant 1 -> 2
+  line 359 in evaluate(): name min -> max
+  line 366 in evaluate(): comparison Eq -> NotEq
+  line 367 in evaluate(): constant True -> False
+  line 371 in evaluate(): constant True -> False
+  line 374 in evaluate(): comparison Gt -> GtE
+  line 381 in evaluate(): operator Div -> Mult
+  line 381 in evaluate(): constant 100 -> 101
+  line 572 in diagnose(): constant True -> False
+  line 580 in diagnose(): constant 4 -> 5
+  line 581 in diagnose(): constant False -> True
+  line 592 in diagnose(): constant False -> True
+  line 593 in diagnose(): operator Add -> Sub
+  line 593 in diagnose(): constant 2000000 -> 2000001
+  line 596 in diagnose(): constant True -> False

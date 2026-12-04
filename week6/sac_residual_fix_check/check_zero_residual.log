@@ -1,0 +1,22 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  49%|████▉     | 239/489 [00:00<00:00, 2338.75it/s]Loading weights:  97%|█████████▋| 473/489 [00:00<00:00, 2291.94it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 2301.88it/s]
+Reducing the number of VLM layers to 16 ...
+[episode] base: 60 steps, success False, inferences at [0, 10, 20, 30, 40, 50]
+[check] ok   deterministic fresh head = base policy (clipped to the action bounds), bit for bit: 60 steps, max |diff| 0.0
+[check] ok   any difference from the unclipped base is the clip: 30 base action entries outside [-1.0, 1.0], max overshoot 0.0242, max |diff| unclipped 0.0242
+[check] ok   same outcome: {'success': False, 'steps': 60} vs {'success': False, 'steps': 60}
+[check] ok   chunk position 0 exactly at inference steps: inferences at [0, 10, 20, 30, 40, 50]
+[check] ok   chunk positions count 0..n-1 between inferences: chunk_len 10, positions [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1]...
+[check] ok   deterministic deltas are zero
+[check] ok   noisy warm-up: base actions underneath = episode 1's for the first chunk: identical for the first 10 steps
+[check] ok   noisy warm-up: residual within the cap and non-zero: mean |delta| 0.266, max |executed - base| / cap 0.795
+[check] ALL OK

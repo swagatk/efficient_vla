@@ -155,7 +155,9 @@ def test_replay_buffer_save_load_round_trip(tmp_path):
 def test_cli_defaults_select_the_lerobot_base_policy():
     import train_online_sac as t
     args = t.parse_args([])
-    assert args.policy_path == "lerobot/smolvla_libero" and args.n_action_steps == 1
+    # Default changed from 1 to 10 on 2026-12-04: the base scores 72.0% with 10 actions per inference against
+    # 57.0% with 1 (rl_based_tuning/README.md, Status); pilots 1-2 pass --n_action_steps 1 explicitly.
+    assert args.policy_path == "lerobot/smolvla_libero" and args.n_action_steps == 10
     assert args.rename_map == t.DEFAULT_RENAME_MAP
     old = t.parse_args(["--policy_path", "HuggingFaceVLA/smolvla_libero", "--n_action_steps", "-1", "--rename_map", "{}"])
     assert old.n_action_steps is None and old.rename_map is None

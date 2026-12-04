@@ -4,7 +4,10 @@
 Training: episodes start from the benchmark init states in --train_init_states (default 10-49); the residual
 ``delta`` in [-1, 1]^7 is added to the base policy's un-normalised action, scaled per dimension to
 --residual_scale_std times that dimension's action std (or to --residual_scale everywhere; env action units,
-see vla_core/residual.py). The first --warmup_episodes run the base policy alone and train only the critic.
+see vla_core/residual.py). The first --warmup_episodes train only the critic; with --warmup_exploration 1 (the
+default) they run the base policy plus the untrained head's exploration noise, so the critic has seen residuals
+other than zero when the actor starts following its gradient. With n_action_steps > 1 the head also sees the
+position of the base action in its chunk (sac_residual.py).
 
 Diagnostics (--diagnostic base|noise): episodes on distinct training init states without learning, the base
 policy alone or with the untrained head's exploration noise; see pilot 1 in week6/sac_residual_task6_pilot1/.
@@ -41,13 +44,14 @@ def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--task_id", type=int, default=3, help="LIBERO-10 task index")
     p.add_argument("--seed", type=int, default=0, help="Training seed (Python, NumPy, PyTorch, init-state order)")
-    # Default base policy: lerobot/smolvla_libero, 57.0% on LIBERO-10 through our evaluation path
-    # (week6/smolvla_libero_lerobot_eval_kaggle/). It must run one action per inference and names its cameras
+    # Default base policy: lerobot/smolvla_libero with 10 actions per inference, 216/300 (72.0%) on LIBERO-10
+    # (week6/noise_reachability_step0_kaggle/); with one action per inference it scores 57.0%
+    # (week6/smolvla_libero_lerobot_eval_kaggle/), which is what pilots 1 and 2 used. It names its cameras
     # camera1/camera2. For the older HuggingFaceVLA/smolvla_libero pass --n_action_steps -1 --rename_map '{}'.
     p.add_argument("--policy_path", type=str, default="lerobot/smolvla_libero",
                    help="Frozen base policy (Hub id or local snapshot folder)")
-    p.add_argument("--n_action_steps", type=int, default=1,
-                   help="Override the checkpoint's n_action_steps; -1 keeps the checkpoint's value")
+    p.add_argument("--n_action_steps", type=int, default=10,
+                   help="Override the checkpoint's n_action_steps; -1 keeps the checkpoint's value (pilots 1-2: 1)")
     p.add_argument("--rename_map", type=json.loads, default=DEFAULT_RENAME_MAP,
                    help="JSON env-key -> policy-key map; '{}' for checkpoints with LIBERO camera names")
     p.add_argument("--max_steps", type=int, default=520, help="Episode horizon")
@@ -57,7 +61,10 @@ def parse_args(argv=None):
     p.add_argument("--residual_scale", type=float, default=None,
                    help="Instead: the same largest residual for every dimension, in env action units (pilot 1 used 0.05)")
     p.add_argument("--warmup_episodes", type=int, default=5,
-                   help="First training episodes run the base policy alone (zero residual) and update only the critic")
+                   help="First training episodes update only the critic")
+    p.add_argument("--warmup_exploration", type=int, default=1, choices=[0, 1],
+                   help="1 = warm-up episodes execute the untrained head's exploration noise; 0 = a zero residual "
+                        "(pilots 1-2), which gives the critic no information about dQ/d(delta)")
     p.add_argument("--residual_image_size", type=int, default=128, help="Image size seen by the residual head")
     p.add_argument("--train_init_states", type=str, default="10-49", help="Init states used for training")
     p.add_argument("--train_hard_reset", type=int, default=0,
@@ -225,8 +232,9 @@ def make_actor(base, task, head, device, residual_scale, image_size, determinist
                random_delta=lambda: False, zero_delta=lambda: False):
     """choose_action(obs) for vla_core.evaluation.run_episode. ``head=None`` runs the base policy alone.
 
-    ``record``, if given, receives (image, state, base_action, delta) for every executed step. ``residual_scale``
-    is a scalar or one value per action dimension (env units).
+    ``record``, if given, receives (image, state, base_action, delta, chunk_pos) for every executed step.
+    ``residual_scale`` is a scalar or one value per action dimension (env units). The chunk position is read from
+    the base policy only when the head uses it (``head.cfg.chunk_len > 1``) and is 0 otherwise.
     """
     import torch
 
@@ -240,29 +248,80 @@ def make_actor(base, task, head, device, residual_scale, image_size, determinist
             return base_action
         image = image_for_head(env_obs[AGENTVIEW_KEY], image_size)
         state = env_obs["observation.state"].detach().float().cpu()
+        chunk_pos = base.chunk_position() if head.cfg.chunk_len > 1 else 0
         if zero_delta():
             delta = np.zeros_like(base_action)
         elif random_delta():
             delta = np.random.uniform(-1.0, 1.0, size=base_action.shape).astype(np.float32)
         else:
             with torch.no_grad():
-                feats = head.features(image.to(device), state.to(device), torch.from_numpy(base_action)[None].to(device))
+                feats = head.features(image.to(device), state.to(device), torch.from_numpy(base_action)[None].to(device),
+                                      torch.tensor([chunk_pos], device=device))
                 delta = head.sample(feats, deterministic=deterministic)[0][0].float().cpu().numpy()
         if record is not None:
-            record(image[0].numpy(), state[0].numpy(), base_action, delta)
+            record(image[0].numpy(), state[0].numpy(), base_action, delta, chunk_pos)
         return apply_residual(base_action, delta, residual_scale)
 
     return choose
 
 
-def next_inputs(base, task, obs, image_size):
-    """Head inputs (image, state, base action) of an observation that no action is chosen for."""
+def next_inputs(base, task, obs, image_size, chunk_len=1):
+    """Head inputs (image, state, base action, chunk position) of an observation that no action is chosen for."""
     from sac_residual import image_for_head
     from vla_core.policy import AGENTVIEW_KEY
 
     base_action, env_obs = base.act(obs, task)
     return (image_for_head(env_obs[AGENTVIEW_KEY], image_size)[0].numpy(),
-            env_obs["observation.state"].detach().float().cpu()[0].numpy(), base_action)
+            env_obs["observation.state"].detach().float().cpu()[0].numpy(), base_action,
+            base.chunk_position() if chunk_len > 1 else 0)
+
+
+class TransitionAssembler:
+    """Replay transitions of one training episode, from make_actor's ``record`` and run_episode's ``on_step``.
+
+    ``record`` sees the head inputs of each observation an action is chosen for; ``step`` the reward of the action
+    just executed. A transition is complete when the next ``record`` supplies its next inputs. ``finish`` closes
+    the last one: a terminal (success) transition never uses its next inputs, so its own are stored; at the time
+    limit ``next_fn()`` gives the inputs of the final observation to bootstrap from.
+    """
+
+    def __init__(self, buffer):
+        self.buffer, self.indices = buffer, []
+        self.current = None  # (image, state, base_action, delta, chunk_pos) of the action being executed
+        self.pending = None  # current + (reward, terminal), awaiting the next inputs
+
+    def _add(self, nxt):
+        image, state, base_action, delta, chunk_pos, reward, terminal = self.pending
+        n_image, n_state, n_base_action, n_chunk_pos = nxt
+        self.indices.append(self.buffer.add(image, state, base_action, delta, reward, n_image, n_state, n_base_action,
+                                            terminal, chunk_pos=chunk_pos, next_chunk_pos=n_chunk_pos))
+        self.pending = None
+
+    def record(self, image, state, base_action, delta, chunk_pos=0):
+        if self.pending is not None:
+            self._add((image, state, base_action, chunk_pos))
+        self.current = (image, state, base_action, delta, chunk_pos)
+
+    def step(self, reward: float, terminal: bool):
+        if self.current is None or self.pending is not None:
+            raise RuntimeError("step() needs exactly one record() before it")
+        self.pending = (*self.current, float(reward), bool(terminal))
+        self.current = None
+
+    def finish(self, next_fn) -> list[int]:
+        if self.pending is not None:
+            image, state, base_action, _, chunk_pos, _, terminal = self.pending
+            self._add((image, state, base_action, chunk_pos) if terminal else next_fn())
+        return self.indices
+
+
+def step_reward(env_reward: float, success: bool, success_bonus: float, step_penalty: float) -> float:
+    return float(env_reward) + (success_bonus if success else -step_penalty)
+
+
+def head_chunk_len(base) -> int:
+    """Actions the base policy executes per inference, which the head's chunk-position input must match."""
+    return int(base.policy.config.n_action_steps)
 
 
 def evaluate(args) -> int:
@@ -284,6 +343,7 @@ def evaluate(args) -> int:
     print(f"[eval] {len(jobs)} episodes to run in {out}", flush=True)
 
     if jobs:
+        from vla_core.provenance import append_jsonl, collect
         ckpt = None
         if "residual" in policies:
             ckpt = torch.load(args.checkpoint_path, map_location="cpu", weights_only=False)
@@ -293,6 +353,13 @@ def evaluate(args) -> int:
         rc = ckpt["run_config"] if ckpt else {}
         scale = np.asarray(rc.get("max_residual", rc.get("residual_scale")), dtype=np.float32) if ckpt else None
         image_size = ckpt["learner"]["head_config"]["image_size"] if ckpt else None
+        if head is not None and head.cfg.chunk_len not in (1, head_chunk_len(base)):
+            raise SystemExit(f"head was trained for chunks of {head.cfg.chunk_len}, base runs {head_chunk_len(base)}")
+        append_jsonl(str(out / "provenance.jsonl"), {
+            **collect(str(REPO_ROOT), {**vars(args), "jobs_this_process": min(len(jobs), args.max_episodes_per_process),
+                                        "base_n_action_steps": head_chunk_len(base)}),
+            "checkpoint": {"path": args.checkpoint_path, "run_config": ckpt["run_config"],
+                           "format": ckpt["learner"]["format"], "episode": ckpt["episode"]} if ckpt else None})
         try:
             for p, s, i in jobs[: args.max_episodes_per_process]:
                 base.reset()
@@ -348,7 +415,7 @@ def train(args) -> int:
     os.makedirs(args.checkpoint_dir, exist_ok=True)
     run_config = {k: getattr(args, k) for k in ("task_id", "seed", "policy_path", "n_action_steps", "rename_map",
                                                 "residual_scale", "residual_scale_std", "warmup_episodes",
-                                                "max_steps", "train_init_states")}
+                                                "warmup_exploration", "max_steps", "train_init_states")}
 
     env, base, device = setup(args, hard_reset=bool(args.train_hard_reset))
     task = env.task_description
@@ -358,7 +425,10 @@ def train(args) -> int:
     stats = state_stats(base)
     if stats is None:
         print("[warn] no observation.state statistics in the base preprocessor; the head sees raw state")
-    head = SACResidualHead(HeadConfig(image_size=args.residual_image_size), *(stats or (None, None))).to(device)
+    chunk_len = head_chunk_len(base)
+    run_config["chunk_len"] = chunk_len
+    head = SACResidualHead(HeadConfig(image_size=args.residual_image_size, chunk_len=chunk_len),
+                           *(stats or (None, None))).to(device)
     learner = SACLearner(head, SACConfig(gamma=args.gamma, tau=args.tau, alpha=args.alpha, auto_alpha=args.auto_alpha,
                                          target_entropy=args.target_entropy, min_alpha=args.min_alpha,
                                          max_alpha=args.max_alpha, action_l2_penalty_coef=args.action_l2_penalty_coef),
@@ -370,6 +440,8 @@ def train(args) -> int:
     if args.resume_training and os.path.exists(args.checkpoint_path):
         ckpt = torch.load(args.checkpoint_path, map_location=device, weights_only=False)
         check_same_base(ckpt["run_config"], args)
+        if ckpt["learner"]["head_config"].get("chunk_len", 1) != chunk_len:
+            raise SystemExit("checkpoint head has another chunk length than this run")
         learner.load_state_dict(ckpt["learner"])
         start_episode, global_step = ckpt["episode"] + 1, ckpt["global_step"]
         history, run_id = list(ckpt["success_history"]), run_id or ckpt.get("wandb_run_id")
@@ -425,17 +497,13 @@ def train(args) -> int:
             timed_out = True
             break
         init_state = int(rng.choice(train_states))
-        indices, losses, shaping, deltas = [], [], [], []
+        losses, shaping, deltas = [], [], []
         warmup = episode < args.warmup_episodes
-        pending = [None]  # (image, state, base_action, delta, reward, terminal) awaiting its next observation
+        transitions = TransitionAssembler(buffer)
         last = {}
 
-        def record(image, state, base_action, delta):
-            # The previous transition is complete once the inputs for the next observation are known.
-            if pending[0] is not None:
-                indices.append(buffer.add(*pending[0][:5], image, state, base_action, pending[0][5]))
-                pending[0] = None
-            last["inputs"] = (image, state, base_action, delta)
+        def record(image, state, base_action, delta, chunk_pos):
+            transitions.record(image, state, base_action, delta, chunk_pos)
             deltas.append(np.asarray(delta, dtype=np.float32))
 
         def on_reset(obs):
@@ -445,10 +513,10 @@ def train(args) -> int:
         def on_step(obs, action, reward, next_obs, terminated, info):
             nonlocal global_step
             success = bool(info.get("is_success", False))
-            r = float(reward) + (args.success_bonus if success else -args.step_penalty)
+            r = step_reward(reward, success, args.success_bonus, args.step_penalty)
             if shaping:
                 r += shaping[0].step(terminal=success)
-            pending[0] = (*last["inputs"], r, success)
+            transitions.step(r, success)
             last["next_obs"] = next_obs
             global_step += 1
             if len(buffer) > args.batch_size and global_step > args.start_steps:
@@ -459,16 +527,11 @@ def train(args) -> int:
         base.reset()
         choose = make_actor(base, task, head, device, max_residual, args.residual_image_size,
                             deterministic=False, record=record, random_delta=lambda: global_step < args.start_steps,
-                            zero_delta=lambda: warmup)
+                            zero_delta=lambda: warmup and not args.warmup_exploration)
         result = run_episode(env, init_state, 1_000_000 + args.seed * 10_000 + episode, choose, args.max_steps,
                              on_step=on_step, on_reset=on_reset)
-        if pending[0] is not None:
-            image, state, base_action, delta, r, terminal = pending[0]
-            if terminal:  # the next observation is never used for a terminal transition
-                nxt = (image, state, base_action)
-            else:  # time limit: bootstrap from the last observation
-                nxt = next_inputs(base, task, last["next_obs"], args.residual_image_size)
-            indices.append(buffer.add(image, state, base_action, delta, r, *nxt, terminal))
+        indices = transitions.finish(lambda: next_inputs(base, task, last["next_obs"], args.residual_image_size,
+                                                         chunk_len))
         if result["success"]:
             buffer.mark_success(indices)
         history.append(int(result["success"]))
@@ -508,12 +571,18 @@ def diagnose(args) -> int:
     out = Path(args.checkpoint_dir) / f"diagnostic_{args.diagnostic}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = load_episode_rows(out)
+    from vla_core.provenance import append_jsonl, collect
+
     env, base, device = setup(args, hard_reset=bool(args.train_hard_reset))
     head, scale = None, None
     if args.diagnostic == "noise":
         scale = max_residual_per_dim(args, base_action_std(base))
         print("[diagnostic] largest residual per action dimension (env units):", np.round(scale, 4).tolist())
-        head = SACResidualHead(HeadConfig(image_size=args.residual_image_size, pretrained_vision=False)).to(device)
+        head = SACResidualHead(HeadConfig(image_size=args.residual_image_size, pretrained_vision=False,
+                                          chunk_len=head_chunk_len(base))).to(device)
+    append_jsonl(str(out.parent / "provenance.jsonl"), collect(str(REPO_ROOT), {
+        **vars(args), "diagnostic_init_states": chosen, "base_n_action_steps": head_chunk_len(base),
+        "max_residual": None if scale is None else scale.tolist()}))
     try:
         for i in chosen:
             if (args.seed, i) in done:

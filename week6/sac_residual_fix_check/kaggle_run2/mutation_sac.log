@@ -1,0 +1,90 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+rl_based_tuning/sac_residual.py: 79 mutants; tests: tests/test_sac_residual_chunks.py tests/test_sac_residual_known_answers.py tests/test_sac_residual.py
+[1/79] killed   line 90 in features(): operator Div -> Mult
+[2/79] killed   line 90 in features(): operator Sub -> Add
+[3/79] killed   line 90 in features(): operator Div -> Mult
+[4/79] killed   line 90 in features(): constant 255.0 -> 256.0
+[5/79] killed   line 91 in features(): operator Div -> Mult
+[6/79] killed   line 91 in features(): operator Sub -> Add
+[7/79] killed   line 94 in features(): comparison Is -> IsNot
+[8/79] killed   line 96 in features(): dropped USub
+[9/79] killed   line 96 in features(): constant 1 -> 2
+[10/79] killed   line 97 in features(): comparison NotEq -> Eq
+[11/79] killed   line 97 in features(): constant 0 -> 1
+[12/79] killed   line 97 in features(): attribute .any -> .all
+[13/79] killed   line 97 in features(): comparison Lt -> LtE
+[14/79] killed   line 97 in features(): constant 0 -> 1
+[15/79] killed   line 97 in features(): attribute .any -> .all
+[16/79] killed   line 97 in features(): comparison GtE -> Gt
+[17/79] SURVIVED line 100 in features(): dropped USub
+[18/79] killed   line 100 in features(): constant 1 -> 2
+[19/79] killed   line 102 in sample(): constant False -> True
+[20/79] killed   line 108 in sample(): dropped USub
+[21/79] killed   line 108 in sample(): constant 20.0 -> 21.0
+[22/79] killed   line 108 in sample(): constant 2.0 -> 3.0
+[23/79] killed   line 112 in sample(): operator Sub -> Add
+[24/79] killed   line 112 in sample(): operator Add -> Sub
+[25/79] killed   line 112 in sample(): operator Sub -> Add
+[26/79] killed   line 112 in sample(): constant 1 -> 2
+[27/79] killed   line 112 in sample(): constant 2 -> 3
+[28/79] killed   line 112 in sample(): constant 1e-06 -> 1.000001
+[29/79] SURVIVED line 112 in sample(): dropped USub
+[30/79] killed   line 112 in sample(): constant 1 -> 2
+[31/79] killed   line 112 in sample(): constant True -> False
+[32/79] killed   line 156 in add(): constant 0 -> 1
+[33/79] killed   line 156 in add(): constant 0 -> 1
+[34/79] killed   line 163 in add(): constant False -> True
+[35/79] killed   line 164 in add(): operator Add -> Sub
+[36/79] killed   line 164 in add(): constant 1 -> 2
+[37/79] killed   line 165 in add(): name min -> max
+[38/79] killed   line 165 in add(): operator Add -> Sub
+[39/79] killed   line 165 in add(): constant 1 -> 2
+[40/79] killed   line 190 in load(): comparison Gt -> GtE
+[41/79] killed   line 193 in load(): comparison In -> NotIn
+[42/79] killed   line 195 in load(): comparison In -> NotIn
+[43/79] killed   line 196 in load(): constant 0 -> 1
+[44/79] killed   line 200 in load(): comparison Eq -> NotEq
+[45/79] SURVIVED line 206 in sample(): constant 0.0 -> 1.0
+[46/79] killed   line 207 in sample(): name min -> max
+[47/79] killed   line 207 in sample(): operator Mult -> Div
+[48/79] killed   line 208 in sample(): constant 0 -> 1
+[49/79] killed   line 208 in sample(): operator Sub -> Add
+[50/79] killed   line 252 in update(): constant True -> False
+[51/79] killed   line 262 in update(): operator Add -> Sub
+[52/79] killed   line 262 in update(): operator Mult -> Div
+[53/79] killed   line 262 in update(): operator Mult -> Div
+[54/79] killed   line 262 in update(): operator Sub -> Add
+[55/79] killed   line 262 in update(): constant 1 -> 2
+[56/79] killed   line 262 in update(): operator Sub -> Add
+[57/79] killed   line 262 in update(): attribute .min -> .max
+[58/79] killed   line 262 in update(): operator Mult -> Div
+[59/79] killed   line 266 in update(): operator Add -> Sub
+[60/79] killed   line 275 in update(): attribute .min -> .max
+[61/79] killed   line 276 in update(): operator Mult -> Div
+[62/79] killed   line 276 in update(): constant 2 -> 3
+[63/79] SURVIVED line 276 in update(): dropped USub
+[64/79] killed   line 276 in update(): constant 1 -> 2
+[65/79] killed   line 277 in update(): operator Add -> Sub
+[66/79] killed   line 277 in update(): operator Sub -> Add
+[67/79] killed   line 277 in update(): operator Mult -> Div
+[68/79] killed   line 282 in update(): constant True -> False
+[69/79] SURVIVED line 283 in update(): constant True -> False
+[70/79] killed   line 284 in update(): dropped USub
+[71/79] killed   line 285 in update(): comparison IsNot -> Is
+[72/79] killed   line 286 in update(): dropped USub
+[73/79] killed   line 286 in update(): operator Mult -> Div
+[74/79] killed   line 286 in update(): operator Add -> Sub
+[75/79] killed   line 315 in check_checkpoint_format(): comparison In -> NotIn
+[76/79] killed   line 316 in check_checkpoint_format(): comparison NotEq -> Eq
+[77/79] killed   line 316 in check_checkpoint_format(): constant 1 -> 2
+[78/79] killed   line 316 in check_checkpoint_format(): constant 1 -> 2
+[79/79] killed   line 319 in check_checkpoint_format(): comparison NotEq -> Eq
+
+74 of 79 mutants killed in 1764 s; 5 survived:
+  line 100 in features(): dropped USub
+  line 112 in sample(): dropped USub
+  line 206 in sample(): constant 0.0 -> 1.0
+  line 276 in update(): dropped USub
+  line 283 in update(): constant True -> False

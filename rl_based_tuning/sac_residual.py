@@ -1,7 +1,8 @@
 """SAC residual head, replay buffer and update step (no environment, base policy or checkpoint I/O here).
 
-The head looks at the base policy's own view (rotated agentview image, 8-dimensional state) and at the base
-action, and outputs a correction ``delta`` in [-1, 1]^7 (tanh-squashed Gaussian). The training script adds it
+The head looks at the base policy's own view (rotated agentview image, 8-dimensional state), at the base
+action and, when the base executes chunks of ``chunk_len > 1`` actions per inference, at the position of the base
+action in its chunk (one-hot; the base action at position 0 is a fresh inference, later ones are open-loop), and outputs a correction ``delta`` in [-1, 1]^7 (tanh-squashed Gaussian). The training script adds it
 to the un-normalised base action with ``vla_core.residual.apply_residual``, so its largest effect is
 ``max_residual`` in env action units. The critics score (observation, base action, delta).
 """
@@ -17,7 +18,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-CHECKPOINT_FORMAT = "sac_residual_env_units_v2"
+CHECKPOINT_FORMAT = "sac_residual_env_units_v3"
+# v2 heads (no chunk position) have the same layout as a v3 head with chunk_len 1, so they still load.
+OLD_CHECKPOINT_FORMATS = ("sac_residual_env_units_v2",)
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
@@ -29,6 +32,11 @@ class HeadConfig:
     image_size: int = 128
     pretrained_vision: bool = True  # ImageNet ResNet-18; False in tests (no download)
     init_log_std: float = -1.0
+    chunk_len: int = 1  # base actions per inference (n_action_steps); > 1 adds the chunk position to the input
+
+    @property
+    def chunk_dim(self) -> int:
+        return self.chunk_len if self.chunk_len > 1 else 0
 
 
 def _mlp(in_dim, out_dim):
@@ -44,7 +52,9 @@ class SACResidualHead(nn.Module):
         self.vision_encoder = resnet18(weights=ResNet18_Weights.DEFAULT if cfg.pretrained_vision else None)
         self.vision_encoder.fc = nn.Identity()
         self.state_encoder = nn.Sequential(nn.Linear(cfg.state_dim, 64), nn.ReLU(), nn.Linear(64, 64), nn.ReLU())
-        feat_dim = 512 + 64 + cfg.action_dim  # image, state, base action
+        if cfg.chunk_len < 1:
+            raise ValueError(f"chunk_len must be >= 1, got {cfg.chunk_len}")
+        feat_dim = 512 + 64 + cfg.action_dim + cfg.chunk_dim  # image, state, base action, chunk position
         self.actor_net = nn.Sequential(nn.Linear(feat_dim, 256), nn.ReLU(), nn.Linear(256, 256), nn.ReLU())
         self.actor_mean = nn.Linear(256, cfg.action_dim)
         self.actor_log_std = nn.Linear(256, cfg.action_dim)
@@ -72,11 +82,22 @@ class SACResidualHead(nn.Module):
                 m.eval()
         return self
 
-    def features(self, image_uint8: torch.Tensor, state: torch.Tensor, base_action: torch.Tensor) -> torch.Tensor:
-        """image_uint8 (B, 3, S, S) uint8, state (B, 8) raw, base_action (B, 7) env units -> (B, 583)."""
+    def features(self, image_uint8: torch.Tensor, state: torch.Tensor, base_action: torch.Tensor,
+                 chunk_pos: torch.Tensor | None = None) -> torch.Tensor:
+        """image_uint8 (B, 3, S, S) uint8, state (B, 8) raw, base_action (B, 7) env units, chunk_pos (B,) or (B, 1)
+        integer position of the base action in its chunk (required when chunk_len > 1, ignored otherwise)
+        -> (B, 583 + chunk_dim)."""
         img = (image_uint8.float() / 255.0 - self.img_mean) / self.img_std
         state = (state.float() - self.state_mean) / self.state_std
-        return torch.cat([self.vision_encoder(img), self.state_encoder(state), base_action.float()], dim=-1)
+        parts = [self.vision_encoder(img), self.state_encoder(state), base_action.float()]
+        if self.cfg.chunk_dim:
+            if chunk_pos is None:
+                raise ValueError(f"chunk_len is {self.cfg.chunk_len}: the head needs the chunk position")
+            pos = torch.as_tensor(chunk_pos, device=base_action.device).reshape(-1).long()
+            if pos.numel() != base_action.shape[0] or (pos < 0).any() or (pos >= self.cfg.chunk_len).any():
+                raise ValueError(f"chunk positions must be one per row in [0, {self.cfg.chunk_len}), got {pos.tolist()}")
+            parts.append(F.one_hot(pos, self.cfg.chunk_len).float())
+        return torch.cat(parts, dim=-1)
 
     def sample(self, feats: torch.Tensor, deterministic: bool = False):
         """(delta in [-1, 1], log-prob or None). Deterministic: tanh of the mean."""
@@ -123,14 +144,18 @@ class ReplayBuffer:
         self.delta = np.zeros((self.capacity, action_dim), dtype=np.float32)
         self.reward = np.zeros((self.capacity, 1), dtype=np.float32)
         self.terminal = np.zeros((self.capacity, 1), dtype=np.float32)
+        self.chunk_pos = np.zeros((self.capacity, 1), dtype=np.int64)
+        self.next_chunk_pos = np.zeros((self.capacity, 1), dtype=np.int64)
         self.from_success = np.zeros(self.capacity, dtype=bool)
         self.rng = np.random.default_rng(seed)
 
     def __len__(self):
         return self.size
 
-    def add(self, image, state, base_action, delta, reward, next_image, next_state, next_base_action, terminal) -> int:
+    def add(self, image, state, base_action, delta, reward, next_image, next_state, next_base_action, terminal,
+            chunk_pos: int = 0, next_chunk_pos: int = 0) -> int:
         i = self.pos
+        self.chunk_pos[i], self.next_chunk_pos[i] = chunk_pos, next_chunk_pos
         self.image[i], self.next_image[i] = image, next_image
         self.state[i], self.next_state[i] = state, next_state
         self.base_action[i], self.next_base_action[i] = base_action, next_base_action
@@ -145,7 +170,9 @@ class ReplayBuffer:
         self.from_success[np.asarray(list(indices), dtype=np.int64)] = True
 
     ARRAYS = ("image", "next_image", "state", "next_state", "base_action", "next_base_action", "delta", "reward",
-              "terminal", "from_success")
+              "terminal", "from_success", "chunk_pos", "next_chunk_pos")
+    # Buffers saved before the chunk position was stored: every position reads as 0 (right only for chunk_len 1).
+    OPTIONAL_ARRAYS = ("chunk_pos", "next_chunk_pos")
 
     def save(self, path) -> None:
         """Write the filled part of the buffer (uncompressed .npz; images dominate the size)."""
@@ -163,7 +190,12 @@ class ReplayBuffer:
             if n > self.capacity:
                 raise ValueError(f"saved buffer has {n} transitions, capacity is {self.capacity}")
             for k in self.ARRAYS:
-                getattr(self, k)[:n] = z[k]
+                if k in z.files:
+                    getattr(self, k)[:n] = z[k]
+                elif k in self.OPTIONAL_ARRAYS:
+                    getattr(self, k)[:n] = 0
+                else:
+                    raise ValueError(f"saved buffer has no {k!r}")
             self.size = n
             self.pos = int(z["pos"]) if int(z["capacity"]) == self.capacity else n % self.capacity
             self.rng.bit_generator.state = ast.literal_eval(bytes(z["rng"]).decode())
@@ -181,7 +213,7 @@ class ReplayBuffer:
         return {"image": t(self.image), "state": t(self.state), "base_action": t(self.base_action),
                 "delta": t(self.delta), "reward": t(self.reward), "next_image": t(self.next_image),
                 "next_state": t(self.next_state), "next_base_action": t(self.next_base_action),
-                "terminal": t(self.terminal)}
+                "terminal": t(self.terminal), "chunk_pos": t(self.chunk_pos), "next_chunk_pos": t(self.next_chunk_pos)}
 
 
 @dataclass
@@ -223,13 +255,13 @@ class SACLearner:
         head, target, cfg = self.head, self.target, self.cfg
         alpha = self.alpha
         with torch.no_grad():
-            next_feats_actor = head.features(b["next_image"], b["next_state"], b["next_base_action"])
-            next_delta, next_logp = head.sample(next_feats_actor)
-            next_feats = target.features(b["next_image"], b["next_state"], b["next_base_action"])
+            nxt = (b["next_image"], b["next_state"], b["next_base_action"], b.get("next_chunk_pos"))
+            next_delta, next_logp = head.sample(head.features(*nxt))
+            next_feats = target.features(*nxt)
             tq1, tq2 = target.q_values(next_feats, next_delta)
             target_q = b["reward"] + (1 - b["terminal"]) * cfg.gamma * (torch.min(tq1, tq2) - alpha * next_logp)
 
-        feats = head.features(b["image"], b["state"], b["base_action"])
+        feats = head.features(b["image"], b["state"], b["base_action"], b.get("chunk_pos"))
         q1, q2 = head.q_values(feats, b["delta"])
         critic_loss = F.mse_loss(q1, target_q) + F.mse_loss(q2, target_q)
         self.critic_opt.zero_grad()
@@ -280,6 +312,10 @@ class SACLearner:
 
 
 def check_checkpoint_format(sd: dict) -> None:
+    if sd.get("format") in OLD_CHECKPOINT_FORMATS:
+        if sd.get("head_config", {}).get("chunk_len", 1) != 1:
+            raise ValueError(f"checkpoint format {sd['format']!r} cannot hold a chunk position")
+        return
     if sd.get("format") != CHECKPOINT_FORMAT:
         raise ValueError(
             f"checkpoint format {sd.get('format')!r} is not {CHECKPOINT_FORMAT!r}. Checkpoints from the pre-fix "

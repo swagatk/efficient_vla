@@ -1,0 +1,42 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[eval] 4 episodes to run in /home/swagat/GIT/efficient_vla/week6/sac_residual_fix_check/smoke/eval
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 277/489 [00:00<00:00, 2741.84it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 3152.50it/s]
+Reducing the number of VLM layers to 16 ...
+[eval] base seed 0 init 0: success=0 steps=30
+[eval] residual seed 0 init 0: success=0 steps=30
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[eval] 2 episodes to run in /home/swagat/GIT/efficient_vla/week6/sac_residual_fix_check/smoke/eval
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  53%|█████▎    | 257/489 [00:00<00:00, 2525.32it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 2952.32it/s]
+Reducing the number of VLM layers to 16 ...
+[eval] base seed 0 init 1: success=0 steps=30
+[eval] residual seed 0 init 1: success=0 steps=30
+[eval] base: 0/2 = 0.0%
+[eval] residual: 0/2 = 0.0%
+A = base
+B = residual
+
+task | A successes | B successes | init states solved in A but never in B | in B but never in A
+   6 |   0/2 |   0/2 | [] | []
+
+overall: A 0/2 (0.00%), B 0/2 (0.00%)
+episodes (paired by task, seed, init state) succeeding only in A: 0, only in B: 0; exact McNemar p = 1.0000
+per-state permutation test: not applicable with one episode per init state in each run
+
