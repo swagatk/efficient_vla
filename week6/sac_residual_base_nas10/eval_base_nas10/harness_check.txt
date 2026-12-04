@@ -1,0 +1,10 @@
+A = lerobot-eval (week6/noise_reachability_step0_kaggle/nas10_all_tasks/per_episode.csv)
+B = RL evaluation path (n_action_steps 10)
+
+task | A successes | B successes | init states solved in A but never in B | in B but never in A
+   6 |  20/30 |  16/30 | [3] | [1]
+
+overall: A 20/30 (66.67%), B 16/30 (53.33%)
+episodes (paired by task, seed, init state) succeeding only in A: 8, only in B: 4; exact McNemar p = 0.3877
+init states solved in only one run: 2 of 10; permutation p = 0.0820
+summed |successes A - successes B| per init state: 8; permutation p = 0.3852 (20000 permutations)

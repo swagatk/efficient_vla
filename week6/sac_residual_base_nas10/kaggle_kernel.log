@@ -1,0 +1,206 @@
+[{"stream_name":"stderr","time":7.494641179,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.494690866,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.494695111,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.494697631,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.065326389,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.065356734,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.065361253,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.065364753,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":9.167576455,"data":"$ nvidia-smi --query-gpu=name,memory.total,compute_cap,driver_version --format=csv,noheader\n"}
+,{"stream_name":"stdout","time":9.204535987,"data":"Tesla T4, 15360 MiB, 7.5, 580.178.04\n"}
+,{"stream_name":"stdout","time":9.204570511,"data":"Tesla T4, 15360 MiB, 7.5, 580.178.04\n"}
+,{"stream_name":"stdout","time":9.205331141,"data":"$ nvidia-smi\n"}
+,{"stream_name":"stdout","time":9.601868288,"data":"Fri Dec  4 20:53:28 2026       \n"}
+,{"stream_name":"stdout","time":9.601893978,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":9.601898942,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":9.601902608,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":9.601906124,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":9.601909542,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":9.601913128,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":9.601916618,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":9.601919981,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":9.601923458,"data":"| N/A   52C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":9.601926911,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":9.601931825,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":9.601954456,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":9.601958498,"data":"| N/A   51C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":9.601962598,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":9.601966048,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":9.60198271,"data":"\n"}
+,{"stream_name":"stdout","time":9.601986142,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":9.601989596,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":9.601992967,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":9.601996387,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":9.601999695,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":9.602003045,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":9.602007552,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":9.60338378,"data":"2 GPU(s), driver supports CUDA 13.0; 4 CPU cores; RAM 33 GB (32 GB available) -\u003e 3 evaluations at a time on GPUs 0,1\n"}
+,{"stream_name":"stdout","time":9.622929763,"data":"$ git clone https://github.com/swagatk/efficient_vla.git /tmp/efficient_vla\n"}
+,{"stream_name":"stdout","time":11.786151343,"data":"Cloning into '/tmp/efficient_vla'...\n"}
+,{"stream_name":"stdout","time":11.786182359,"data":"$ git -C /tmp/efficient_vla fetch origin \u0026\u0026 git -C /tmp/efficient_vla checkout -q 7ffa99920c099aa61b447924a80003d8f5b40928\n"}
+,{"stream_name":"stdout","time":12.321457957,"data":"\n"}
+,{"stream_name":"stdout","time":12.322337004,"data":"$ git -C /tmp/efficient_vla status --porcelain\n"}
+,{"stream_name":"stdout","time":12.394616671,"data":"\n"}
+,{"stream_name":"stdout","time":12.395351254,"data":"$ git -C /tmp/efficient_vla log -1 --format='%H %s'\n"}
+,{"stream_name":"stdout","time":12.399358841,"data":"7ffa99920c099aa61b447924a80003d8f5b40928 Residual SAC: chunk position as head input, n_action_steps 10, noisy warm-up, provenance from eval\n"}
+,{"stream_name":"stdout","time":12.42731712,"data":"$ apt-get install -y -qq libegl1 libgles2 libgl1 \u003e /dev/null\n"}
+,{"stream_name":"stdout","time":14.825667027,"data":"\n"}
+,{"stream_name":"stdout","time":14.826476379,"data":"$ python -m pip install -q uv\n"}
+,{"stream_name":"stdout","time":19.418863952,"data":"\n"}
+,{"stream_name":"stdout","time":19.419659884,"data":"$ uv venv /tmp/venv --python 3.12\n"}
+,{"stream_name":"stdout","time":19.72711933,"data":"warning: The `--system` flag has no effect, `uv venv` always ignores virtual environments when finding a Python interpreter; did you mean `--no-managed-python`?\n"}
+,{"stream_name":"stdout","time":19.727137478,"data":"Using CPython 3.12.3 interpreter at: /usr/bin/python3.12\n"}
+,{"stream_name":"stdout","time":19.727140472,"data":"Creating virtual environment at: /tmp/venv\n"}
+,{"stream_name":"stdout","time":19.727143895,"data":"Activate with: source /tmp/venv/bin/activate\n"}
+,{"stream_name":"stdout","time":19.728434694,"data":"PyTorch build: cu130 (as pinned)\n"}
+,{"stream_name":"stdout","time":19.728454596,"data":"$ uv pip install -q --python /tmp/venv/bin/python --no-deps -r /tmp/requirements.txt\n"}
+,{"stream_name":"stdout","time":146.691260899,"data":"\n"}
+,{"stream_name":"stdout","time":146.692184832,"data":"$ uv pip install -q --python /tmp/venv/bin/python --no-deps 'lerobot @ git+https://github.com/huggingface/lerobot@b6ec0060779550c0a157ae34feb89e0cf86012a8'\n"}
+,{"stream_name":"stdout","time":156.0116837,"data":"\n"}
+,{"stream_name":"stdout","time":156.012504063,"data":"$ git clone https://github.com/Lifelong-Robot-Learning/LIBERO.git /root/LIBERO\n"}
+,{"stream_name":"stdout","time":170.564378824,"data":"Cloning into '/root/LIBERO'...\n"}
+,{"stream_name":"stdout","time":170.564405193,"data":"Updating files:  37% (418/1116)\n"}
+,{"stream_name":"stdout","time":170.564409367,"data":"Updating files:  38% (425/1116)\n"}
+,{"stream_name":"stdout","time":170.564412972,"data":"Updating files:  39% (436/1116)\n"}
+,{"stream_name":"stdout","time":170.564417079,"data":"Updating files:  40% (447/1116)\n"}
+,{"stream_name":"stdout","time":170.564420984,"data":"Updating files:  41% (458/1116)\n"}
+,{"stream_name":"stdout","time":170.564425307,"data":"Updating files:  42% (469/1116)\n"}
+,{"stream_name":"stdout","time":170.564429402,"data":"Updating files:  43% (480/1116)\n"}
+,{"stream_name":"stdout","time":170.564433538,"data":"Updating files:  44% (492/1116)\n"}
+,{"stream_name":"stdout","time":170.564437009,"data":"Updating files:  45% (503/1116)\n"}
+,{"stream_name":"stdout","time":170.564440423,"data":"Updating files:  46% (514/1116)\n"}
+,{"stream_name":"stdout","time":170.564443834,"data":"Updating files:  47% (525/1116)\n"}
+,{"stream_name":"stdout","time":170.564447219,"data":"Updating files:  48% (536/1116)\n"}
+,{"stream_name":"stdout","time":170.564450633,"data":"Updating files:  49% (547/1116)\n"}
+,{"stream_name":"stdout","time":170.564460849,"data":"Updating files:  50% (558/1116)\n"}
+,{"stream_name":"stdout","time":170.564464334,"data":"Updating files:  51% (570/1116)\n"}
+,{"stream_name":"stdout","time":170.564467757,"data":"Updating files:  52% (581/1116)\n"}
+,{"stream_name":"stdout","time":170.564471153,"data":"Updating files:  53% (592/1116)\n"}
+,{"stream_name":"stdout","time":170.56447451,"data":"Updating files:  54% (603/1116)\n"}
+,{"stream_name":"stdout","time":170.564478021,"data":"Updating files:  55% (614/1116)\n"}
+,{"stream_name":"stdout","time":170.564483211,"data":"Updating files:  56% (625/1116)\n"}
+,{"stream_name":"stdout","time":170.564490852,"data":"Updating files:  57% (637/1116)\n"}
+,{"stream_name":"stdout","time":170.564493277,"data":"Updating files:  58% (648/1116)\n"}
+,{"stream_name":"stdout","time":170.564495988,"data":"Updating files:  59% (659/1116)\n"}
+,{"stream_name":"stdout","time":170.564499027,"data":"Updating files:  60% (670/1116)\n"}
+,{"stream_name":"stdout","time":170.564516359,"data":"Updating files:  61% (681/1116)\n"}
+,{"stream_name":"stdout","time":170.564520429,"data":"Updating files:  62% (692/1116)\n"}
+,{"stream_name":"stdout","time":170.564524511,"data":"Updating files:  63% (704/1116)\n"}
+,{"stream_name":"stdout","time":170.564528825,"data":"Updating files:  64% (715/1116)\n"}
+,{"stream_name":"stdout","time":170.564533011,"data":"Updating files:  65% (726/1116)\n"}
+,{"stream_name":"stdout","time":170.564537089,"data":"Updating files:  66% (737/1116)\n"}
+,{"stream_name":"stdout","time":170.564540611,"data":"Updating files:  67% (748/1116)\n"}
+,{"stream_name":"stdout","time":170.564544039,"data":"Updating files:  68% (759/1116)\n"}
+,{"stream_name":"stdout","time":170.564547407,"data":"Updating files:  69% (771/1116)\n"}
+,{"stream_name":"stdout","time":170.564550831,"data":"Updating files:  70% (782/1116)\n"}
+,{"stream_name":"stdout","time":170.564554239,"data":"Updating files:  71% (793/1116)\n"}
+,{"stream_name":"stdout","time":170.564557611,"data":"Updating files:  72% (804/1116)\n"}
+,{"stream_name":"stdout","time":170.564560943,"data":"Updating files:  73% (815/1116)\n"}
+,{"stream_name":"stdout","time":170.564575059,"data":"Updating files:  74% (826/1116)\n"}
+,{"stream_name":"stdout","time":170.564578647,"data":"Updating files:  75% (837/1116)\n"}
+,{"stream_name":"stdout","time":170.564582023,"data":"Updating files:  76% (849/1116)\n"}
+,{"stream_name":"stdout","time":170.564585486,"data":"Updating files:  77% (860/1116)\n"}
+,{"stream_name":"stdout","time":170.564588891,"data":"Updating files:  78% (871/1116)\n"}
+,{"stream_name":"stdout","time":170.564594061,"data":"Updating files:  79% (882/1116)\n"}
+,{"stream_name":"stdout","time":170.564601404,"data":"Updating files:  80% (893/1116)\n"}
+,{"stream_name":"stdout","time":170.564617715,"data":"Updating files:  81% (904/1116)\n"}
+,{"stream_name":"stdout","time":170.564622668,"data":"Updating files:  82% (916/1116)\n"}
+,{"stream_name":"stdout","time":170.564626643,"data":"Updating files:  83% (927/1116)\n"}
+,{"stream_name":"stdout","time":170.564630358,"data":"Updating files:  84% (938/1116)\n"}
+,{"stream_name":"stdout","time":170.564634636,"data":"Updating files:  85% (949/1116)\n"}
+,{"stream_name":"stdout","time":170.564638189,"data":"Updating files:  86% (960/1116)\n"}
+,{"stream_name":"stdout","time":170.564641611,"data":"Updating files:  87% (971/1116)\n"}
+,{"stream_name":"stdout","time":170.564644995,"data":"Updating files:  88% (983/1116)\n"}
+,{"stream_name":"stdout","time":170.564648412,"data":"Updating files:  89% (994/1116)\n"}
+,{"stream_name":"stdout","time":170.564651794,"data":"Updating files:  90% (1005/1116)\n"}
+,{"stream_name":"stdout","time":170.56465523,"data":"Updating files:  91% (1016/1116)\n"}
+,{"stream_name":"stdout","time":170.564658613,"data":"Updating files:  92% (1027/1116)\n"}
+,{"stream_name":"stdout","time":170.564662068,"data":"Updating files:  93% (1038/1116)\n"}
+,{"stream_name":"stdout","time":170.564665495,"data":"Updating files:  94% (1050/1116)\n"}
+,{"stream_name":"stdout","time":170.564668884,"data":"Updating files:  95% (1061/1116)\n"}
+,{"stream_name":"stdout","time":170.564672256,"data":"Updating files:  96% (1072/1116)\n"}
+,{"stream_name":"stdout","time":170.564675677,"data":"Updating files:  97% (1083/1116)\n"}
+,{"stream_name":"stdout","time":170.564679089,"data":"Updating files:  98% (1094/1116)\n"}
+,{"stream_name":"stdout","time":170.564683887,"data":"Updating files:  99% (1105/1116)\n"}
+,{"stream_name":"stdout","time":170.564687251,"data":"Updating files: 100% (1116/1116)\n"}
+,{"stream_name":"stdout","time":170.56469268,"data":"Updating files: 100% (1116/1116), done.\n"}
+,{"stream_name":"stdout","time":170.564700616,"data":"$ git -C /root/LIBERO checkout -q 8f1084e3132a39270c3a13ebe37270a43ece2a01\n"}
+,{"stream_name":"stdout","time":171.049074492,"data":"\n"}
+,{"stream_name":"stdout","time":171.049972119,"data":"$ uv pip install -q --python /tmp/venv/bin/python --no-deps -e /root/LIBERO\n"}
+,{"stream_name":"stdout","time":172.001948562,"data":"\n"}
+,{"stream_name":"stdout","time":172.028301225,"data":"$ /tmp/venv/bin/python -c \"\n"}
+,{"stream_name":"stdout","time":172.028332692,"data":"import torch\n"}
+,{"stream_name":"stdout","time":172.02833651,"data":"print('torch', torch.__version__, '| cuda', torch.cuda.is_available(), '|', [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())])\n"}
+,{"stream_name":"stdout","time":172.028339916,"data":"\" \n"}
+,{"stream_name":"stdout","time":178.562922686,"data":"torch 2.11.0+cu130 | cuda True | ['Tesla T4', 'Tesla T4']\n"}
+,{"stream_name":"stdout","time":178.56296876,"data":"/tmp/venv/lib/python3.12/site-packages/robosuite/__init__.py:22: SyntaxWarning: invalid escape sequence '\\ '\n"}
+,{"stream_name":"stdout","time":178.562984835,"data":"  __logo__ = \"\"\"\n"}
+,{"stream_name":"stdout","time":178.562988537,"data":"[robosuite WARNING] No private macro file found! (macros.py:53)\n"}
+,{"stream_name":"stdout","time":178.562992062,"data":"[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)\n"}
+,{"stream_name":"stdout","time":178.562995566,"data":"[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)\n"}
+,{"stream_name":"stdout","time":178.564057855,"data":"$ /tmp/venv/bin/python -c \"import mujoco; c = mujoco.GLContext(64, 64); c.make_current(); print('EGL context ok')\"\n"}
+,{"stream_name":"stdout","time":181.17918705,"data":"EGL context ok\n"}
+,{"stream_name":"stdout","time":181.179217849,"data":"[robosuite WARNING] No private macro file found! (macros.py:53)\n"}
+,{"stream_name":"stdout","time":181.179222369,"data":"[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)\n"}
+,{"stream_name":"stdout","time":181.179225994,"data":"[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)\n"}
+,{"stream_name":"stdout","time":181.17922978000001,"data":"Exception ignored in: \u003cfunction GLContext.__del__ at 0x7b8e921f89a0\u003e\n"}
+,{"stream_name":"stdout","time":181.179233759,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":181.179237381,"data":"  File \"/tmp/venv/lib/python3.12/site-packages/mujoco/egl/__init__.py\", line 138, in __del__\n"}
+,{"stream_name":"stdout","time":181.179242086,"data":"  File \"/tmp/venv/lib/python3.12/site-packages/mujoco/egl/__init__.py\", line 129, in free\n"}
+,{"stream_name":"stdout","time":181.179246351,"data":"TypeError: 'NoneType' object is not callable\n"}
+,{"stream_name":"stdout","time":181.180246588,"data":"$ /tmp/venv/bin/python -c \"from huggingface_hub import snapshot_download; print(snapshot_download('lerobot/smolvla_libero', revision='a24f1f380461b665158d52acd140152c79e8b36d'))\" \n"}
+,{"stream_name":"stdout","time":194.275877317,"data":"/root/.cache/huggingface/hub/models--lerobot--smolvla_libero/snapshots/a24f1f380461b665158d52acd140152c79e8b36d\n"}
+,{"stream_name":"stdout","time":194.275907284,"data":"[robosuite WARNING] No private macro file found! (macros.py:53)\n"}
+,{"stream_name":"stdout","time":194.275911808,"data":"[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)\n"}
+,{"stream_name":"stdout","time":194.275915557,"data":"[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)\n"}
+,{"stream_name":"stdout","time":194.275919285,"data":"\n"}
+,{"stream_name":"stdout","time":194.275922415,"data":"Fetching 9 files:   0%|          | 0/9 [00:00\u003c?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":194.275928522,"data":"\n"}
+,{"stream_name":"stdout","time":194.275931721,"data":"Fetching 9 files:  22%|██▏       | 2/9 [00:00\u003c00:00, 13.59it/s]\n"}
+,{"stream_name":"stdout","time":194.275936539,"data":"Fetching 9 files:  78%|███████▊  | 7/9 [00:00\u003c00:00, 14.18it/s]\n"}
+,{"stream_name":"stdout","time":194.275940789,"data":"Fetching 9 files: 100%|██████████| 9/9 [00:09\u003c00:00,  1.45s/it]\n"}
+,{"stream_name":"stdout","time":194.275948197,"data":"Fetching 9 files: 100%|██████████| 9/9 [00:09\u003c00:00,  1.07s/it]\n"}
+,{"stream_name":"stdout","time":194.275952282,"data":"base policy: /root/.cache/huggingface/hub/models--lerobot--smolvla_libero/snapshots/a24f1f380461b665158d52acd140152c79e8b36d | n_action_steps 10\n"}
+,{"stream_name":"stdout","time":194.32938903,"data":"['logs']\n"}
+,{"stream_name":"stdout","time":194.443286411,"data":"stage is base\n"}
+,{"stream_name":"stdout","time":194.465732254,"data":"20:56 started diag_base_train_states on GPU 1\n"}
+,{"stream_name":"stdout","time":199.468813196,"data":"20:56 started eval_eval_base_nas10_s0 on GPU 0\n"}
+,{"stream_name":"stdout","time":204.470805002,"data":"20:56 started eval_eval_base_nas10_s1 on GPU 1\n"}
+,{"stream_name":"stdout","time":629.481142888,"data":"21:03 eval_eval_base_nas10_s0 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":689.482758332,"data":"21:04 started eval_eval_base_nas10_s2 on GPU 0\n"}
+,{"stream_name":"stdout","time":694.477036366,"data":"21:04 eval_eval_base_nas10_s1 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":814.486800624,"data":"21:06 diag_base_train_states ['[diagnostic] base init 20: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":814.488081826,"data":"21:06 eval_eval_base_nas10_s2 ['[eval] base seed 2 init 2: success=1 steps=211']\n"}
+,{"stream_name":"stdout","time":1054.486236839,"data":"21:10 eval_eval_base_nas10_s2 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":1414.487628244,"data":"21:16 diag_base_train_states ['[diagnostic] base init 49: success=1 steps=389']\n"}
+,{"stream_name":"stdout","time":1594.489183028,"data":"21:19 diag_base_train_states finished with exit code 0\n"}
+,{"stream_name":"stdout","time":1655.048309206,"data":"A = lerobot-eval (week6/noise_reachability_step0_kaggle/nas10_all_tasks/per_episode.csv)\n"}
+,{"stream_name":"stdout","time":1655.048357143,"data":"B = RL evaluation path (n_action_steps 10)\n"}
+,{"stream_name":"stdout","time":1655.048362804,"data":"\n"}
+,{"stream_name":"stdout","time":1655.048367674,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":1655.048373193,"data":"   6 |  20/30 |  16/30 | [3] | [1]\n"}
+,{"stream_name":"stdout","time":1655.048378223,"data":"\n"}
+,{"stream_name":"stdout","time":1655.048383082,"data":"overall: A 20/30 (66.67%), B 16/30 (53.33%)\n"}
+,{"stream_name":"stdout","time":1655.048387786,"data":"episodes (paired by task, seed, init state) succeeding only in A: 8, only in B: 4; exact McNemar p = 0.3877\n"}
+,{"stream_name":"stdout","time":1655.048392316,"data":"init states solved in only one run: 2 of 10; permutation p = 0.0820\n"}
+,{"stream_name":"stdout","time":1655.04839653,"data":"summed |successes A - successes B| per init state: 8; permutation p = 0.3852 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":1655.048400838,"data":"\n"}
+,{"stream_name":"stdout","time":1655.048404781,"data":"PASS if the success counts are close and the McNemar p-value is not small (say p \u003e 0.05).\n"}
+,{"stream_name":"stdout","time":1655.048411167,"data":"base, training init states, n_action_steps 10: 21/40\n"}
+,{"stream_name":"stdout","time":1655.073007543,"data":"stage is base\n"}
+,{"stream_name":"stdout","time":1655.096395672,"data":"stage is base\n"}
+,{"stream_name":"stdout","time":1655.121314887,"data":"stage is base\n"}
+,{"stream_name":"stdout","time":1655.142990451,"data":"$ cd '/kaggle/working/sac_residual_task6' \u0026\u0026 zip -q -r /kaggle/working/sac_residual_task6_results.zip . -x '*.pt' '*.npz' '*/videos/*' '*.mp4' 'wandb/*'\n"}
+,{"stream_name":"stdout","time":1655.15367234,"data":"\n"}
+,{"stream_name":"stdout","time":1655.154418577,"data":"$ du -h /kaggle/working/sac_residual_task6_results.zip; du -sh /kaggle/working/sac_residual_task6\n"}
+,{"stream_name":"stdout","time":1655.162590683,"data":"16K\t/kaggle/working/sac_residual_task6_results.zip\n"}
+,{"stream_name":"stdout","time":1655.162617921,"data":"92K\t/kaggle/working/sac_residual_task6\n"}
+,{"stream_name":"stderr","time":1657.880008147,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1657.880035068,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1658.052005403,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1658.0520301,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1658.830839298,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1658.924372906,"data":"[NbConvertApp] Writing 53061 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1661.432809394,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1662.019113918,"data":"[NbConvertApp] Writing 392834 bytes to __results__.html\n"}
+]
