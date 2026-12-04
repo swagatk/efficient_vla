@@ -14,6 +14,24 @@ init states 0-9 x 3 evaluation seeds (30 paired episodes per training seed, 3 tr
 positive across training seeds, with an exact McNemar test on the pooled pairs. No target size is claimed
 before the first valid run; week 5's numbers are not a valid baseline for one (see below).
 
+Stated 2026-12-04, before the first run with the fix of `7ffa999` (task 6, `n_action_steps` 10, training seeds
+0, 1, 2, 100 training episodes each, all other flags at their defaults). Baselines, the base alone through this
+code (`week6/sac_residual_base_nas10/`): 16/30 on the held-out episodes, so 48/90 pooled over three training
+seeds (the same 30 base episodes paired with each residual), and 21/40 on training init states 10-49.
+
+- H1 (held-out): the residual succeeds on at least 58/90 pooled paired episodes (+10 episodes, +11 points),
+  ahead of 16/30 for each training seed, with an exact McNemar p < 0.05 on the pooled pairs. +10 is about the
+  smallest net gain that can reach p < 0.05 with 90 pairs: 15 vs 5 discordant (net +10) or 21 vs 9 (net +12)
+  is needed, 12 vs 3 at the least (net +9).
+- H2 (training, no collapse): after the 5 warm-up episodes, training success over episodes 6-100 is not below
+  the base's 21/40 on the training init states (Fisher exact p >= 0.05 for a deficit, per seed); pilots 1 and 2
+  fell below it.
+- Reading: H1 met means a residual raises task 6 at `n_action_steps` 10, and the next step is more tasks. H1
+  not met with H2 met means no gain shown at this size (the pooled difference and its exact 95% interval are
+  reported either way). The residual behind the base with p < 0.05, or H2 failing, is a negative result like
+  pilots 1 and 2. Hyperparameters are not changed on the held-out episodes: any change after this run is
+  chosen on training init states and re-tested on new evaluation seeds.
+
 ## Files
 
 - `train_online_sac.py`: training and paired evaluation (thin CLI; `--help` lists every flag).
