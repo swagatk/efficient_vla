@@ -15,12 +15,22 @@ positive across training seeds, with an exact McNemar test on the pooled pairs. 
 before the first valid run; week 5's numbers are not a valid baseline for one (see below).
 
 Stated 2026-12-04, before the first run with the fix of `7ffa999` (task 6, `n_action_steps` 10, training seeds
-0, 1, 2, 100 training episodes each, all other flags at their defaults). Baselines, the base alone through this
-code (`week6/sac_residual_base_nas10/`): 16/30 on the held-out episodes, so 48/90 pooled over three training
-seeds (the same 30 base episodes paired with each residual), and 21/40 on training init states 10-49.
+0, 1, 2, 100 training episodes each, all other flags at their defaults); amended
+2026-12-05, before any training, after the fresh-context review: H1 first reused the same 30 base episodes for
+every training seed (48/90 pooled), which counts each base outcome three times and, in the reviewer's
+simulation of a residual with no effect, gave "residual better, p < 0.05" in about 6.5% of trials instead of
+about 1.7% with fresh base episodes. Each training seed s is now evaluated on its own evaluation seeds
+(0-2, 3-5, 6-8 for s = 0, 1, 2; `EVAL_SEEDS_BY_TRAIN` in `kaggle_sac_residual.ipynb`), base and residual on
+the same episodes, so the 90 pooled pairs are distinct episodes. (`run_sac_residual.sh` still evaluates every
+training seed on the same seeds; it is not the H1 path.) Also amended: the preflight check is off
+(`--preflight_episodes 0`; with the base at 21/40, the notebook's 0-of-3 preflight would stop a seed by chance
+about 11% of the time). Baselines, the base alone through this code
+(`week6/sac_residual_base_nas10/`): 16/30 on init states 0-9 x seeds 0-2 (training seed 0's episodes), and
+21/40 on training init states 10-49. The base on seeds 3-8 runs in the eval stage, before its residual
+results are read.
 
-- H1 (held-out): the residual succeeds on at least 58/90 pooled paired episodes (+10 episodes, +11 points),
-  ahead of 16/30 for each training seed, with an exact McNemar p < 0.05 on the pooled pairs. +10 is about the
+- H1 (held-out): over the 90 pooled pairs, the residual succeeds on at least 10 more episodes than the base
+  (+11 points), is ahead of the base for each training seed, and the exact McNemar p < 0.05. +10 is about the
   smallest net gain that can reach p < 0.05 with 90 pairs: 15 vs 5 discordant (net +10) or 21 vs 9 (net +12)
   is needed, 12 vs 3 at the least (net +9).
 - H2 (training, no collapse): after the 5 warm-up episodes, training success over episodes 6-100 is not below
@@ -122,6 +132,10 @@ transition assembly moved out of `train()` into `TransitionAssembler` and tested
 pilot exactly, pass `--n_action_steps 1 --warmup_exploration 0`. Before a new run: the real-model zero-residual
 check at `n_action_steps` 10 against the base, the base on task 6 at 10 on the same GPU, and a hypothesis with
 numbers written here.
+
+2026-12-05: a training session stopped by `--time_limit_hours` or a signal recorded the episode it stopped
+before as done, so each resumed session skipped one episode (found by the fresh-context review; fixed, with
+`test_train_stopped_at_the_time_limit_resumes_without_skipping_an_episode`). Pilots 1 and 2 ran in one session each.
 
 Later finding: both pilots used the base with `n_action_steps=1`. With 10 actions per inference the base
 scores 216/300 (72.0%) on LIBERO-10 instead of 171/300 (`week6/noise_reachability_step0_kaggle/`); new runs

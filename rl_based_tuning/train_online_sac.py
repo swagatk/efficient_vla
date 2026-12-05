@@ -487,7 +487,7 @@ def train(args) -> int:
                    args.checkpoint_path)
 
     rng = np.random.default_rng(args.seed * 7919 + start_episode)
-    episode = start_episode - 1
+    done = start_episode - 1  # last episode run to the end: a stop before an episode must not count it
     started, timed_out = time.monotonic(), False
     for episode in range(start_episode, args.num_episodes):
         if stop:
@@ -549,9 +549,10 @@ def train(args) -> int:
         print(f"[train] ep {episode + 1}/{args.num_episodes} init {init_state}: success={log['success']} "
               f"steps={log['steps']} mean20={log['success_mean20']:.2f}" + (" (warm-up)" if warmup else "")
               + (f" |delta| {np.round(np.abs(np.stack(deltas)).mean(axis=0), 2).tolist()}" if deltas else ""), flush=True)
+        done = episode
         if (episode + 1) % max(1, args.checkpoint_interval) == 0:
-            save(episode)
-    save(episode)
+            save(done)
+    save(done)
     env.close()
     wandb.finish(exit_code=130 if stop else 0)
     if stop:

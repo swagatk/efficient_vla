@@ -571,3 +571,45 @@ def test_diagnose_noise_is_stochastic_on_its_own_episode_seeds(tmp_path, monkeyp
     assert calls == [{"head": True, "deterministic": False}] * 2
     chosen = json.loads((ckdir / "provenance.jsonl").read_text().splitlines()[0])["settings"]["diagnostic_init_states"]
     assert envs[0].inner.resets == [(i, episode_seed(2_000_000 + 5, i)) for i in chosen]
+
+
+# ---- training across sessions -----------------------------------------------------------------------------------
+
+def _train_args(tmp_path, *extra):
+    return t.parse_args(["--num_episodes", "3", "--max_steps", "3", "--preflight_episodes", "0", "--batch_size", "4",
+                         "--buffer_size", "50", "--residual_image_size", str(SIZE), "--checkpoint_dir",
+                         str(tmp_path), "--resume_training", *extra])
+
+
+def test_train_stopped_at_the_time_limit_resumes_without_skipping_an_episode(tmp_path, monkeypatch):
+    """A session that stops at --time_limit_hours must record the last episode it ran, so the next session
+    starts with the first episode it did not run (it used to record the episode it stopped before)."""
+    import functools
+    import signal
+
+    import sac_residual
+    import vla_core.evaluation as ev
+    monkeypatch.setattr(signal, "signal", lambda s, h: None)  # train() would replace pytest's handlers
+    monkeypatch.setenv("WANDB_MODE", "disabled")
+    monkeypatch.setattr(sac_residual, "HeadConfig", functools.partial(HeadConfig, pretrained_vision=False))
+    _fake_setup(monkeypatch)
+    now, seen, real = [0.0], [], ev.run_episode
+
+    def spy(env, init_state, seed, *a, **k):
+        seen.append(seed)
+        out = real(env, init_state, seed, *a, **k)
+        now[0] += 7200.0  # each episode takes two hours on this clock
+        return out
+    monkeypatch.setattr(ev, "run_episode", spy)
+    monkeypatch.setattr(t.time, "monotonic", lambda: now[0])
+
+    # Session 1: the one-hour limit is passed after the first episode.
+    assert t.train(_train_args(tmp_path, "--time_limit_hours", "1")) == t.EXIT_MORE_EPISODES
+    ck = torch.load(tmp_path / "latest_checkpoint.pt", weights_only=False)
+    assert ck["episode"] == 0 and len(ck["success_history"]) == 1
+
+    # Session 2: no limit; runs episodes 1 and 2.
+    assert t.train(_train_args(tmp_path)) == 0
+    ck = torch.load(tmp_path / "latest_checkpoint.pt", weights_only=False)
+    assert ck["episode"] == 2 and len(ck["success_history"]) == 3
+    assert seen == [1_000_000 + e for e in range(3)]  # episode seeds 0, 1, 2: none skipped, none repeated
