@@ -1,0 +1,64 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[eval] 20 episodes to run in /kaggle/working/sac_residual_task6/nas10_run1/seed_1/eval/seed3
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:   0%|          | 1/489 [00:00<03:41,  2.21it/s]Loading weights:   7%|▋         | 34/489 [00:00<00:05, 79.82it/s]Loading weights:  12%|█▏        | 60/489 [00:00<00:03, 121.97it/s]Loading weights:  17%|█▋        | 81/489 [00:00<00:02, 143.66it/s]Loading weights:  23%|██▎       | 113/489 [00:00<00:02, 181.92it/s]Loading weights:  29%|██▉       | 142/489 [00:01<00:01, 202.86it/s]Loading weights:  36%|███▌      | 176/489 [00:01<00:01, 238.92it/s]Loading weights:  42%|████▏     | 203/489 [00:01<00:01, 229.19it/s]Loading weights:  48%|████▊     | 235/489 [00:01<00:01, 247.56it/s]Loading weights:  56%|█████▋    | 276/489 [00:01<00:00, 283.92it/s]Loading weights:  68%|██████▊   | 333/489 [00:01<00:00, 351.04it/s]Loading weights:  94%|█████████▍| 461/489 [00:01<00:00, 602.97it/s]Loading weights: 100%|██████████| 489/489 [00:01<00:00, 290.40it/s]
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+[eval] base seed 3 init 0: success=0 steps=520
+[eval] residual seed 3 init 0: success=0 steps=520
+[eval] base seed 3 init 1: success=0 steps=520
+[eval] residual seed 3 init 1: success=0 steps=520
+[eval] base seed 3 init 2: success=1 steps=203
+[eval] residual seed 3 init 2: success=1 steps=456
+[eval] base seed 3 init 3: success=1 steps=474
+[eval] residual seed 3 init 3: success=1 steps=240
+[eval] base seed 3 init 4: success=1 steps=257
+[eval] residual seed 3 init 4: success=1 steps=205
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[eval] 10 episodes to run in /kaggle/working/sac_residual_task6/nas10_run1/seed_1/eval/seed3
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  16%|█▌        | 78/489 [00:00<00:00, 759.14it/s]Loading weights:  31%|███▏      | 154/489 [00:00<00:00, 735.62it/s]Loading weights:  47%|████▋     | 228/489 [00:00<00:00, 690.27it/s]Loading weights:  62%|██████▏   | 301/489 [00:00<00:00, 688.53it/s]Loading weights:  94%|█████████▍| 461/489 [00:00<00:00, 981.97it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 896.96it/s]
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+[eval] base seed 3 init 5: success=1 steps=215
+[eval] residual seed 3 init 5: success=1 steps=234
+[eval] base seed 3 init 6: success=0 steps=520
+[eval] residual seed 3 init 6: success=0 steps=520
+[eval] base seed 3 init 7: success=1 steps=206
+[eval] residual seed 3 init 7: success=0 steps=520
+[eval] base seed 3 init 8: success=0 steps=520
+[eval] residual seed 3 init 8: success=0 steps=520
+[eval] base seed 3 init 9: success=1 steps=209
+[eval] residual seed 3 init 9: success=1 steps=211
+[eval] base: 6/10 = 60.0%
+[eval] residual: 5/10 = 50.0%
+A = base
+B = residual
+
+task | A successes | B successes | init states solved in A but never in B | in B but never in A
+   6 |   6/10 |   5/10 | [7] | []
+
+overall: A 6/10 (60.00%), B 5/10 (50.00%)
+episodes (paired by task, seed, init state) succeeding only in A: 1, only in B: 0; exact McNemar p = 1.0000
+per-state permutation test: not applicable with one episode per init state in each run
+

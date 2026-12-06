@@ -1,0 +1,64 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[eval] 20 episodes to run in /kaggle/working/sac_residual_task6/nas10_run1/seed_1/eval/seed5
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  18%|█▊        | 86/489 [00:00<00:00, 789.06it/s]Loading weights:  34%|███▎      | 165/489 [00:00<00:00, 767.35it/s]Loading weights:  49%|████▉     | 242/489 [00:00<00:00, 751.92it/s]Loading weights:  71%|███████▏  | 349/489 [00:00<00:00, 848.25it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 950.28it/s]
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+[eval] base seed 5 init 0: success=0 steps=520
+[eval] residual seed 5 init 0: success=0 steps=520
+[eval] base seed 5 init 1: success=1 steps=459
+[eval] residual seed 5 init 1: success=1 steps=323
+[eval] base seed 5 init 2: success=1 steps=208
+[eval] residual seed 5 init 2: success=1 steps=225
+[eval] base seed 5 init 3: success=0 steps=520
+[eval] residual seed 5 init 3: success=0 steps=520
+[eval] base seed 5 init 4: success=1 steps=234
+[eval] residual seed 5 init 4: success=1 steps=207
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[eval] 10 episodes to run in /kaggle/working/sac_residual_task6/nas10_run1/seed_1/eval/seed5
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  16%|█▌        | 77/489 [00:00<00:00, 761.72it/s]Loading weights:  31%|███▏      | 154/489 [00:00<00:00, 685.72it/s]Loading weights:  46%|████▌     | 224/489 [00:00<00:00, 643.49it/s]Loading weights:  59%|█████▉    | 289/489 [00:00<00:00, 625.80it/s]Loading weights:  84%|████████▍ | 413/489 [00:00<00:00, 804.77it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 792.37it/s]
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+[eval] base seed 5 init 5: success=1 steps=214
+[eval] residual seed 5 init 5: success=1 steps=231
+[eval] base seed 5 init 6: success=1 steps=201
+[eval] residual seed 5 init 6: success=1 steps=259
+[eval] base seed 5 init 7: success=1 steps=205
+[eval] residual seed 5 init 7: success=0 steps=520
+[eval] base seed 5 init 8: success=0 steps=520
+[eval] residual seed 5 init 8: success=0 steps=520
+[eval] base seed 5 init 9: success=0 steps=520
+[eval] residual seed 5 init 9: success=1 steps=221
+[eval] base: 6/10 = 60.0%
+[eval] residual: 6/10 = 60.0%
+A = base
+B = residual
+
+task | A successes | B successes | init states solved in A but never in B | in B but never in A
+   6 |   6/10 |   6/10 | [7] | [9]
+
+overall: A 6/10 (60.00%), B 6/10 (60.00%)
+episodes (paired by task, seed, init state) succeeding only in A: 1, only in B: 1; exact McNemar p = 1.0000
+per-state permutation test: not applicable with one episode per init state in each run
+

@@ -1,0 +1,10 @@
+A = base
+B = residual (training seed 0)
+
+task | A successes | B successes | init states solved in A but never in B | in B but never in A
+   6 |  16/30 |  11/30 | [0, 2, 5, 9] | [3]
+
+overall: A 16/30 (53.33%), B 11/30 (36.67%)
+episodes (paired by task, seed, init state) succeeding only in A: 9, only in B: 4; exact McNemar p = 0.2668
+init states solved in only one run: 5 of 10; permutation p = 0.0355
+summed |successes A - successes B| per init state: 11; permutation p = 0.1225 (20000 permutations)
