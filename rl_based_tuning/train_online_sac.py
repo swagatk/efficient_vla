@@ -65,6 +65,10 @@ def parse_args(argv=None):
     p.add_argument("--warmup_exploration", type=int, default=1, choices=[0, 1],
                    help="1 = warm-up episodes execute the untrained head's exploration noise; 0 = a zero residual "
                         "(pilots 1-2), which gives the critic no information about dQ/d(delta)")
+    p.add_argument("--exploration_rho", type=float, default=None,
+                   help="Training exploration correlated in time: the head's standard-normal draw follows an AR(1) "
+                        "process per step with this correlation (1 = one draw per episode, 0 = independent draws "
+                        "from a seeded generator). Default: SAC's own independent draw at every step (runs 1-2)")
     p.add_argument("--residual_image_size", type=int, default=128, help="Image size seen by the residual head")
     p.add_argument("--train_init_states", type=str, default="10-49", help="Init states used for training")
     p.add_argument("--train_hard_reset", type=int, default=0,
@@ -228,11 +232,18 @@ def setup(args, hard_reset):
     return env, base, device
 
 
+def exploration_seed(seed: int, episode: int) -> int:
+    """Seed of training episode ``episode``'s exploration draws (``--exploration_rho``): fixed by the training seed
+    and the episode, so a resumed run draws what an uninterrupted one would."""
+    return 3_000_000 + 10_000 * seed + episode
+
+
 def make_actor(base, task, head, device, residual_scale, image_size, deterministic, record=None,
-               random_delta=lambda: False, zero_delta=lambda: False):
+               random_delta=lambda: False, zero_delta=lambda: False, exploration=None):
     """choose_action(obs) for vla_core.evaluation.run_episode. ``head=None`` runs the base policy alone.
 
     ``record``, if given, receives (image, state, base_action, delta, chunk_pos) for every executed step.
+    ``exploration``, if given (stochastic head only), is an ``ExplorationNoise`` whose draw replaces the head's own.
     ``residual_scale`` is a scalar or one value per action dimension (env units). The chunk position is read from
     the base policy only when the head uses it (``head.cfg.chunk_len > 1``) and is 0 otherwise.
     """
@@ -257,7 +268,8 @@ def make_actor(base, task, head, device, residual_scale, image_size, determinist
             with torch.no_grad():
                 feats = head.features(image.to(device), state.to(device), torch.from_numpy(base_action)[None].to(device),
                                       torch.tensor([chunk_pos], device=device))
-                delta = head.sample(feats, deterministic=deterministic)[0][0].float().cpu().numpy()
+                eps = None if exploration is None or deterministic else torch.from_numpy(exploration.next())[None]
+                delta = head.sample(feats, deterministic=deterministic, eps=eps)[0][0].float().cpu().numpy()
         if record is not None:
             record(image[0].numpy(), state[0].numpy(), base_action, delta, chunk_pos)
         return apply_residual(base_action, delta, residual_scale)
@@ -402,7 +414,7 @@ def train(args) -> int:
     import torch
     import wandb
 
-    from sac_residual import HeadConfig, ReplayBuffer, SACConfig, SACLearner, SACResidualHead
+    from sac_residual import ExplorationNoise, HeadConfig, ReplayBuffer, SACConfig, SACLearner, SACResidualHead
     from vla_core.envs import parse_index_ranges, task_sim
     from vla_core.evaluation import run_episode, seed_everything
     from vla_core.provenance import append_jsonl, collect
@@ -412,10 +424,13 @@ def train(args) -> int:
     overlap = set(train_states) & set(parse_index_ranges(args.eval_init_states))
     if overlap:
         raise SystemExit(f"training and evaluation init states overlap: {sorted(overlap)}")
+    if args.exploration_rho is not None and not 0.0 <= args.exploration_rho <= 1.0:
+        raise SystemExit(f"--exploration_rho must be in [0, 1], got {args.exploration_rho}")
     os.makedirs(args.checkpoint_dir, exist_ok=True)
     run_config = {k: getattr(args, k) for k in ("task_id", "seed", "policy_path", "n_action_steps", "rename_map",
                                                 "residual_scale", "residual_scale_std", "warmup_episodes",
-                                                "warmup_exploration", "max_steps", "train_init_states")}
+                                                "warmup_exploration", "max_steps", "train_init_states",
+                                                "exploration_rho")}
 
     env, base, device = setup(args, hard_reset=bool(args.train_hard_reset))
     task = env.task_description
@@ -440,6 +455,9 @@ def train(args) -> int:
     if args.resume_training and os.path.exists(args.checkpoint_path):
         ckpt = torch.load(args.checkpoint_path, map_location=device, weights_only=False)
         check_same_base(ckpt["run_config"], args)
+        if ckpt["run_config"].get("exploration_rho") != args.exploration_rho:
+            raise SystemExit(f"checkpoint was trained with exploration_rho={ckpt['run_config'].get('exploration_rho')!r}, "
+                             f"this run has {args.exploration_rho!r}")
         if ckpt["learner"]["head_config"].get("chunk_len", 1) != chunk_len:
             raise SystemExit("checkpoint head has another chunk length than this run")
         learner.load_state_dict(ckpt["learner"])
@@ -486,7 +504,11 @@ def train(args) -> int:
                     "global_step": global_step, "success_history": history, "wandb_run_id": run_id},
                    args.checkpoint_path)
 
-    rng = np.random.default_rng(args.seed * 7919 + start_episode)
+    # The init states depend on the training seed only, so a run resumed at start_episode draws the same init
+    # state per episode as one that ran without a break (runs paired episode by episode need this).
+    rng = np.random.default_rng(args.seed * 7919)
+    for _ in range(start_episode):
+        rng.choice(train_states)
     done = start_episode - 1  # last episode run to the end: a stop before an episode must not count it
     started, timed_out = time.monotonic(), False
     for episode in range(start_episode, args.num_episodes):
@@ -525,9 +547,11 @@ def train(args) -> int:
                                                  update_actor=not warmup))
 
         base.reset()
+        exploration = None if args.exploration_rho is None else ExplorationNoise(
+            head.cfg.action_dim, args.exploration_rho, exploration_seed(args.seed, episode))
         choose = make_actor(base, task, head, device, max_residual, args.residual_image_size,
                             deterministic=False, record=record, random_delta=lambda: global_step < args.start_steps,
-                            zero_delta=lambda: warmup and not args.warmup_exploration)
+                            zero_delta=lambda: warmup and not args.warmup_exploration, exploration=exploration)
         result = run_episode(env, init_state, 1_000_000 + args.seed * 10_000 + episode, choose, args.max_steps,
                              on_step=on_step, on_reset=on_reset)
         indices = transitions.finish(lambda: next_inputs(base, task, last["next_obs"], args.residual_image_size,

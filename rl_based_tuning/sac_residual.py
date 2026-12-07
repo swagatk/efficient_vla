@@ -99,15 +99,23 @@ class SACResidualHead(nn.Module):
             parts.append(F.one_hot(pos, self.cfg.chunk_len).float())
         return torch.cat(parts, dim=-1)
 
-    def sample(self, feats: torch.Tensor, deterministic: bool = False):
-        """(delta in [-1, 1], log-prob or None). Deterministic: tanh of the mean."""
+    def sample(self, feats: torch.Tensor, deterministic: bool = False, eps: torch.Tensor | None = None):
+        """(delta in [-1, 1], log-prob or None). Deterministic: tanh of the mean.
+
+        ``eps``, if given, is the standard-normal draw to use (shape of the mean), e.g. from ``ExplorationNoise``;
+        otherwise a fresh draw from torch's global generator."""
         h = self.actor_net(feats)
         mean = self.actor_mean(h)
         if deterministic:
             return torch.tanh(mean), None
         log_std = self.actor_log_std(h).clamp(-20.0, 2.0)
         normal = torch.distributions.Normal(mean, log_std.exp())
-        x = normal.rsample()
+        if eps is None:
+            x = normal.rsample()
+        else:
+            if eps.shape != mean.shape:
+                raise ValueError(f"eps has shape {tuple(eps.shape)}, the mean {tuple(mean.shape)}")
+            x = mean + log_std.exp() * eps.to(mean.device, mean.dtype)
         delta = torch.tanh(x)
         log_prob = (normal.log_prob(x) - torch.log(1 - delta.pow(2) + 1e-6)).sum(dim=-1, keepdim=True)
         return delta, log_prob
@@ -115,6 +123,29 @@ class SACResidualHead(nn.Module):
     def q_values(self, feats: torch.Tensor, delta: torch.Tensor):
         x = torch.cat([feats, delta], dim=-1)
         return self.q1(x), self.q2(x)
+
+
+class ExplorationNoise:
+    """Standard-normal draws for the head's tanh-Gaussian that are correlated in time: an AR(1) process per step,
+    ``eps_t = rho eps_(t-1) + sqrt(1 - rho^2) xi_t``, started from N(0, 1) at each episode, so every draw is N(0, 1)
+    and only the correlation between steps changes. ``rho = 1`` holds one draw for the episode; ``rho = 0`` gives
+    independent draws, as SAC's own sampling. One instance per episode, seeded by the caller."""
+
+    def __init__(self, dim: int, rho: float, seed: int):
+        if not 0.0 <= rho <= 1.0:
+            raise ValueError(f"rho must be in [0, 1], got {rho}")
+        self.rho, self._rng = float(rho), np.random.default_rng(seed)
+        self._eps = self._rng.standard_normal(dim).astype(np.float32)
+        self._first = True
+
+    def next(self) -> np.ndarray:
+        """The draw for this step: the first call returns the initial draw, each later call advances the process."""
+        if self._first:
+            self._first = False
+        elif self.rho < 1.0:
+            xi = self._rng.standard_normal(self._eps.shape[0]).astype(np.float32)
+            self._eps = (self.rho * self._eps + np.sqrt(1.0 - self.rho ** 2) * xi).astype(np.float32)
+        return self._eps.copy()
 
 
 def image_for_head(image_float: torch.Tensor, size: int) -> torch.Tensor:

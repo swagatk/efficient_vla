@@ -42,6 +42,51 @@ results are read.
   pilots 1 and 2. Hyperparameters are not changed on the held-out episodes: any change after this run is
   chosen on training init states and re-tested on new evaluation seeds.
 
+Run 1 (`nas10_run1`, 2026-12-05/06, `week6/sac_residual_task6_nas10_run1/`): negative. H2 fails for training
+seeds 0 and 2 (30/95, 33/95 against 21/40) and holds for seed 1 (43/95); H1 is not met (held-out, 90 pairs:
+base 51/90, residual 47/90, exact McNemar p = 0.60, 95% interval of the difference -16.8 to +8.8 points).
+
+### Run 2: persistent exploration (option 1, stated 2026-12-06, before any code)
+
+Run 1's training episodes executed a residual drawn afresh at every step from the head's tanh-Gaussian, the
+form of perturbation that the noise-reachability study found least able to reach new successes: SmolVLA's
+flow noise drawn afresh at every inference solved 1/160 episodes on resistant states, held for the episode
+9/160 on the same states (drifting at correlation 0.5 per inference also 9/160), and 50/800 held over all of
+them, with noise drifting at correlation 0.9 per inference keeping 42/800 (step 18:
+`week6/noise_reachability_step18_kaggle/README.md`, `noise_reachability/README.md`). For an arm offset the same contrast was
+not shown (step 20: redrawn 19/400 against constant 25/400, p = 0.22), so the evidence is mixed. Run 2
+changes only how the exploration is drawn: the standard-normal draw inside the head's tanh-Gaussian follows
+an AR(1) process per step, `eps_t = rho eps_(t-1) + sqrt(1 - rho^2) xi_t`, with `rho = 1` (`--exploration_rho
+1`): one draw per episode, so the executed residual `tanh(mean(s) + std(s) eps)` keeps one direction of
+exploration for the episode while still depending on the state. Each step's draw is still N(0, 1), so the
+per-step distribution of the executed residual is the policy's own; only its correlation in time changes.
+The SAC updates are unchanged (SAC learns from any behaviour), and so is evaluation (deterministic, tanh of the
+mean). Everything else is run 1's: task 6, `n_action_steps` 10, training seeds 0, 1, 2, 100 episodes, 5
+warm-up episodes (which also use the persistent draw), the same flags. With the same training seeds, each
+episode starts from the same init state with the same environment seed as in run 1 (both come from the
+training seed and the episode only; a resumed session now draws the same init states as an unbroken one,
+which run 1, finished in one session, drew), so the two runs pair episode by episode.
+
+- H3 (primary for the question of exploration): pooled over the 3 seeds, training success over episodes
+  6-100 is higher than run 1's 106/285 on the same 285 (seed, episode) pairs, exact one-sided McNemar p < 0.05.
+  The net gain this needs depends on the number of discordant episodes: +14 (4.9 points) if 60, +18 (6.3
+  points) if 100, +22 (7.7 points) if 140.
+- H1' (held-out, same rule as H1, new evaluation seeds): on init states 0-9 x evaluation seeds 9-11, 12-14,
+  15-17 for training seeds 0, 1, 2 (90 distinct episodes never used before), the residual succeeds on at
+  least 10 more episodes than the base, is ahead for each training seed, and the exact McNemar p < 0.05.
+- H2' (as H2): per seed, training success over episodes 6-100 not below the base's 21/40 (one-sided Fisher
+  p >= 0.05).
+- Reported, not tested: run 1's residuals on the same 90 held-out episodes, and run 2 against run 1 there
+  (exact McNemar and 95% interval), with the per-dimension mean |delta|.
+- Caveat on H3: episodes within one training run are not independent (they share the learner), and the
+  pairing is by init state and environment seed, not by policy; the test treats them as independent pairs, as
+  H2 did.
+- Reading: H3 met means the form of exploration mattered for training success; H1' met means the residual
+  raises task 6 (then more tasks). H3 not met: no effect of persistent exploration shown at this budget, and
+  option 2 (replay seeded with successes found by persistent noise) is next. H1' not met with H3 met: better
+  exploration did not turn into a better deterministic residual at 100 episodes. `rho` is fixed at 1 before
+  the run and not tuned on any of these episodes.
+
 ## Files
 
 - `train_online_sac.py`: training and paired evaluation (thin CLI; `--help` lists every flag).

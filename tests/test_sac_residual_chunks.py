@@ -613,3 +613,167 @@ def test_train_stopped_at_the_time_limit_resumes_without_skipping_an_episode(tmp
     ck = torch.load(tmp_path / "latest_checkpoint.pt", weights_only=False)
     assert ck["episode"] == 2 and len(ck["success_history"]) == 3
     assert seen == [1_000_000 + e for e in range(3)]  # episode seeds 0, 1, 2: none skipped, none repeated
+
+
+def test_train_resumed_draws_the_same_init_state_per_episode_as_an_unbroken_run(tmp_path, monkeypatch):
+    """Runs compared episode by episode (run 2 against run 1) need each episode's init state to depend only on
+    the training seed and the episode, not on where a session resumed (it used to be reseeded with the resume
+    episode)."""
+    import functools
+    import signal
+
+    import sac_residual
+    import vla_core.evaluation as ev
+    monkeypatch.setattr(signal, "signal", lambda s, h: None)
+    monkeypatch.setenv("WANDB_MODE", "disabled")
+    monkeypatch.setattr(sac_residual, "HeadConfig", functools.partial(HeadConfig, pretrained_vision=False))
+    _fake_setup(monkeypatch)
+    now, seen, real = [0.0], [], ev.run_episode
+
+    def spy(env, init_state, seed, *a, **k):
+        seen.append((init_state, seed))
+        out = real(env, init_state, seed, *a, **k)
+        now[0] += 7200.0
+        return out
+    monkeypatch.setattr(ev, "run_episode", spy)
+    monkeypatch.setattr(t.time, "monotonic", lambda: now[0])
+
+    one = tmp_path / "unbroken"
+    assert t.train(_train_args(one, "--seed", "2")) == 0
+    unbroken, seen[:] = list(seen), []
+    two = tmp_path / "resumed"
+    assert t.train(_train_args(two, "--seed", "2", "--time_limit_hours", "1")) == t.EXIT_MORE_EPISODES
+    assert t.train(_train_args(two, "--seed", "2")) == 0
+    assert seen == unbroken and len(unbroken) == 3
+    rng = np.random.default_rng(2 * 7919)  # the formula run 1 used (it never resumed)
+    from vla_core.envs import parse_index_ranges
+    states = parse_index_ranges(t.parse_args([]).train_init_states)
+    assert [s for s, _ in unbroken] == [int(rng.choice(states)) for _ in range(3)]
+
+
+# ---- persistent exploration (--exploration_rho, run 2) ----------------------------------------------------------
+
+def test_sample_with_a_given_draw_is_what_rsample_does_with_that_draw():
+    head, b = make_head(chunk_len=10, seed=3), batch(chunk_len=10)
+    with torch.no_grad():  # a non-zero actor, so mean and std depend on the input
+        for m in (head.actor_mean, head.actor_log_std):
+            m.weight.normal_(0, 0.05)
+    feats = head.features(b["image"], b["state"], b["base_action"], b["chunk_pos"])
+    torch.manual_seed(11)
+    d_own, lp_own = head.sample(feats)
+    torch.manual_seed(11)
+    eps = torch.randn(8, 7)  # Normal.rsample draws loc + scale * standard normal from the global generator
+    d_eps, lp_eps = head.sample(feats, eps=eps)
+    assert torch.allclose(d_own, d_eps, atol=1e-6) and torch.allclose(lp_own, lp_eps, atol=1e-5)
+    h = head.actor_net(feats)
+    x = head.actor_mean(h) + head.actor_log_std(h).clamp(-20, 2).exp() * eps
+    assert torch.allclose(d_eps, torch.tanh(x), atol=1e-6)
+    assert not torch.allclose(head.sample(feats, eps=-eps)[0], d_eps)
+    # Deterministic ignores the draw; a draw of the wrong shape is refused.
+    assert torch.equal(head.sample(feats, deterministic=True, eps=eps)[0], head.sample(feats, deterministic=True)[0])
+    with pytest.raises(ValueError):
+        head.sample(feats, eps=torch.randn(1, 7))
+
+
+def test_exploration_noise_rho_one_holds_one_draw_and_rho_zero_redraws():
+    from sac_residual import ExplorationNoise
+    held = ExplorationNoise(7, 1.0, seed=5)
+    draws = [held.next() for _ in range(20)]
+    assert all(np.array_equal(d, draws[0]) for d in draws) and draws[0].dtype == np.float32
+    fresh = ExplorationNoise(7, 0.0, seed=5)
+    f = [fresh.next() for _ in range(20)]
+    assert np.array_equal(f[0], draws[0])  # same seed, same initial draw
+    assert all(not np.array_equal(f[i], f[i + 1]) for i in range(19))
+    # The same seed repeats the sequence; another seed does not.
+    again = ExplorationNoise(7, 0.0, seed=5)
+    assert all(np.array_equal(a, again.next()) for a in f)
+    assert not np.array_equal(ExplorationNoise(7, 1.0, seed=6).next(), draws[0])
+    for rho in (-0.1, 1.1):
+        with pytest.raises(ValueError):
+            ExplorationNoise(7, rho, seed=0)
+
+
+@pytest.mark.parametrize("rho", [0.0, 0.5, 0.9])
+def test_exploration_noise_is_standard_normal_with_lag_one_correlation_rho(rho):
+    from sac_residual import ExplorationNoise
+    x = np.stack([np.stack([p.next() for _ in range(5)]) for p in (ExplorationNoise(7, rho, seed=s)
+                                                                    for s in range(4000))])  # (runs, steps, dim)
+    assert abs(x.mean()) < 0.02 and abs(x[:, 4].std() - 1.0) < 0.03  # every step N(0, 1), the last one too
+    lag1 = np.mean([np.corrcoef(x[:, k, :].ravel(), x[:, k + 1, :].ravel())[0, 1] for k in range(4)])
+    assert abs(lag1 - rho) < 0.03
+    lag2 = np.corrcoef(x[:, 0, :].ravel(), x[:, 2, :].ravel())[0, 1]
+    assert abs(lag2 - rho ** 2) < 0.03
+
+
+def test_make_actor_uses_the_exploration_draw_only_when_stochastic():
+    from sac_residual import ExplorationNoise
+    head, scale = make_head(chunk_len=10), np.full(7, 0.05, dtype=np.float32)
+    held, own = [], []
+    c_held = t.make_actor(FakeBase(), "task", head, "cpu", scale, SIZE, deterministic=False,
+                          record=lambda *a: held.append(a[3]), exploration=ExplorationNoise(7, 1.0, seed=2))
+    c_own = t.make_actor(FakeBase(), "task", head, "cpu", scale, SIZE, deterministic=False,
+                         record=lambda *a: own.append(a[3]))
+    for step in range(6):
+        c_held({"t": step})
+        c_own({"t": step})
+    # The zero-initialised actor has a constant mean and std, so a held draw gives one residual for the episode.
+    eps = ExplorationNoise(7, 1.0, seed=2).next()
+    assert all(np.allclose(d, np.tanh(np.exp(-1.0) * eps), atol=1e-6) for d in held)
+    assert not all(np.array_equal(d, own[0]) for d in own)
+    det = []
+    c_det = t.make_actor(FakeBase(), "task", head, "cpu", scale, SIZE, deterministic=True,
+                         record=lambda *a: det.append(a[3]), exploration=ExplorationNoise(7, 1.0, seed=2))
+    c_det({"t": 0})
+    assert not det[0].any()
+
+
+def _spy_train_deltas(monkeypatch):
+    """Patches for train() on the fake env and base; returns the executed deltas of each episode."""
+    import functools
+    import signal
+
+    import sac_residual
+    monkeypatch.setattr(signal, "signal", lambda s, h: None)
+    monkeypatch.setenv("WANDB_MODE", "disabled")
+    monkeypatch.setattr(sac_residual, "HeadConfig", functools.partial(HeadConfig, pretrained_vision=False))
+    _fake_setup(monkeypatch)
+    episodes, real = [], t.make_actor
+
+    def spy(*a, record=None, **k):
+        episodes.append([])
+        return real(*a, record=lambda *r: (episodes[-1].append(np.array(r[3])), record(*r)), **k)
+    monkeypatch.setattr(t, "make_actor", spy)
+    return episodes
+
+
+def test_train_with_rho_one_holds_the_draw_within_an_episode_and_resumes_the_same_draws(tmp_path, monkeypatch):
+    episodes = _spy_train_deltas(monkeypatch)
+    # Warm-up episodes: the zero-initialised actor, so each episode's residual is tanh(std * eps) with its own eps.
+    assert t.train(_train_args(tmp_path, "--exploration_rho", "1", "--num_episodes", "2")) == 0
+    assert t.train(_train_args(tmp_path, "--exploration_rho", "1")) == 0  # resumes: episode 2
+    from sac_residual import ExplorationNoise
+    assert len(episodes) == 3 and all(len(e) == 3 for e in episodes)
+    for e, deltas in enumerate(episodes):
+        eps = ExplorationNoise(7, 1.0, t.exploration_seed(0, e)).next()
+        assert all(np.allclose(d, np.tanh(np.exp(-1.0) * eps), atol=1e-6) for d in deltas), e
+    assert not np.allclose(episodes[0][0], episodes[1][0])
+    ck = torch.load(tmp_path / "latest_checkpoint.pt", weights_only=False)
+    assert ck["run_config"]["exploration_rho"] == 1.0 and ck["episode"] == 2
+    # A resume with another setting is refused, and so is a value outside [0, 1].
+    with pytest.raises(SystemExit):
+        t.train(_train_args(tmp_path, "--num_episodes", "4"))
+    with pytest.raises(SystemExit):
+        t.train(_train_args(tmp_path / "other", "--exploration_rho", "1.5"))
+
+
+def test_train_default_exploration_redraws_every_step(tmp_path, monkeypatch):
+    episodes = _spy_train_deltas(monkeypatch)
+    assert t.train(_train_args(tmp_path, "--num_episodes", "1")) == 0
+    d = episodes[0]
+    assert len(d) == 3 and not np.allclose(d[0], d[1]) and not np.allclose(d[1], d[2])
+    assert torch.load(tmp_path / "latest_checkpoint.pt", weights_only=False)["run_config"]["exploration_rho"] is None
+
+
+def test_exploration_seed_known_values():
+    # The seed scheme is part of the run's record (README, run 2): 3,000,000 + 10,000 x training seed + episode.
+    assert [t.exploration_seed(s, e) for s, e in ((0, 0), (1, 2), (2, 99))] == [3_000_000, 3_010_002, 3_020_099]
