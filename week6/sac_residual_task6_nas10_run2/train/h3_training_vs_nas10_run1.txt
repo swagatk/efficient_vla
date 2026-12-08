@@ -1,0 +1,1 @@
+episodes 6-100, 285 pairs: nas10_run2 109, nas10_run1 106; only nas10_run2 62, only nas10_run1 59; one-sided exact McNemar p = 0.4279 -> H3 not met

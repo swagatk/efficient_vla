@@ -1,0 +1,3 @@
+seed 0: episodes 6-100 38/95 vs base 21/40; one-sided Fisher p (deficit) = 0.1258 -> H2 holds
+seed 1: episodes 6-100 40/95 vs base 21/40; one-sided Fisher p (deficit) = 0.1791 -> H2 holds
+seed 2: episodes 6-100 31/95 vs base 21/40; one-sided Fisher p (deficit) = 0.0249 -> H2 fails
