@@ -1,0 +1,22 @@
+A = base
+B = nas10_run1 residual (training seed 1)
+
+task | A successes | B successes | init states solved in A but never in B | in B but never in A
+   6 |  19/30 |  13/30 | [1, 6, 7] | []
+
+overall: A 19/30 (63.33%), B 13/30 (43.33%)
+episodes (paired by task, seed, init state) succeeding only in A: 11, only in B: 5; exact McNemar p = 0.2101
+init states solved in only one run: 3 of 10; permutation p = 0.1259
+summed |successes A - successes B| per init state: 12; permutation p = 0.1259 (20000 permutations)
+
+
+A = nas10_run1 residual
+B = nas10_run2 residual (training seed 1)
+
+task | A successes | B successes | init states solved in A but never in B | in B but never in A
+   6 |  13/30 |   6/30 | [0, 3, 4, 5] | [7]
+
+overall: A 13/30 (43.33%), B 6/30 (20.00%)
+episodes (paired by task, seed, init state) succeeding only in A: 11, only in B: 4; exact McNemar p = 0.1185
+init states solved in only one run: 5 of 10; permutation p = 0.0056
+summed |successes A - successes B| per init state: 13; permutation p = 0.0056 (20000 permutations)

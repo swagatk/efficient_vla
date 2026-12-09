@@ -87,6 +87,11 @@ which run 1, finished in one session, drew), so the two runs pair episode by epi
   exploration did not turn into a better deterministic residual at 100 episodes. `rho` is fixed at 1 before
   the run and not tuned on any of these episodes.
 
+Run 2 (`nas10_run2`, 2026-12-07/08, `week6/sac_residual_task6_nas10_run2/`): negative. H3 not met (109 vs run 1's
+106 of 285, one-sided p = 0.43); H2' fails for seed 2 (31/95); H1' not met, and the residual is behind the base
+(held-out, 90 pairs: base 55/90, residual 28/90, exact McNemar p = 2.5e-5, 95% interval -39.0 to -16.3 points;
+run 1's residuals on the same episodes 49/90).
+
 ## Files
 
 - `train_online_sac.py`: training and paired evaluation (thin CLI; `--help` lists every flag).
