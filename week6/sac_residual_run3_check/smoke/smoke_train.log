@@ -1,0 +1,128 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+gnome-session-inhibit not found. Power lock skipped.
+[train] seed replay: {'manifest_sha256': '13687bf40595bfaf092d2ef3e9cf25dcb1fc0aff930473447fb7c86f4073f724', 'episodes': 1, 'transitions': 356, 'states': [11]}
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  10%|▉         | 48/489 [00:00<00:01, 353.69it/s]Loading weights:  26%|██▌       | 128/489 [00:00<00:00, 582.41it/s]Loading weights:  44%|████▍     | 217/489 [00:00<00:00, 646.34it/s]Loading weights:  58%|█████▊    | 284/489 [00:00<00:00, 523.96it/s]Loading weights:  76%|███████▌  | 371/489 [00:00<00:00, 614.51it/s]Loading weights:  93%|█████████▎| 455/489 [00:00<00:00, 649.34it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 620.26it/s]
+Reducing the number of VLM layers to 16 ...
+[train] largest residual per action dimension (env units): [0.0502999983727932, 0.0568000003695488, 0.06669999659061432, 0.005900000222027302, 0.009499999694526196, 0.011699999682605267, 0.14980000257492065]
+[preflight] base success 0/0 on training init states
+[train] replay starts with 356 protected seed transitions; 356 flagged successes
+wandb: WARNING `resume` will be ignored since W&B syncing is set to `offline`. Starting a new run with run id 8a3235b2.
+wandb: Tracking run with wandb version 0.30.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /home/swagat/GIT/efficient_vla/wandb/offline-run-20261209_102548-8a3235b2
+wandb: View this run in the terminal with `wandb leet`
+[train] ep 1/2 init 44: success=0 steps=40 mean20=0.00 (warm-up) |delta| [0.3400000035762787, 0.30000001192092896, 0.27000001072883606, 0.28999999165534973, 0.25, 0.2800000011920929, 0.23999999463558197]
+[train] ep 2/2 init 35: success=0 steps=40 mean20=0.00 |delta| [0.25, 0.25, 0.25999999046325684, 0.23999999463558197, 0.25999999046325684, 0.25999999046325684, 0.27000001072883606]
+wandb: 
+wandb: Run history:
+wandb:       actor_loss ▁
+wandb:            alpha ▁▁
+wandb:      critic_loss █▁
+wandb: delta_abs_mean_0 █▁
+wandb: delta_abs_mean_1 █▁
+wandb: delta_abs_mean_2 █▁
+wandb: delta_abs_mean_3 █▁
+wandb: delta_abs_mean_4 ▁█
+wandb: delta_abs_mean_5 █▁
+wandb: delta_abs_mean_6 ▁█
+wandb:              +10 ...
+wandb: 
+wandb: Run summary:
+wandb:       actor_loss 0.07403
+wandb:            alpha 0.001
+wandb:      critic_loss 0.00074
+wandb: delta_abs_mean_0 0.24959
+wandb: delta_abs_mean_1 0.25066
+wandb: delta_abs_mean_2 0.2605
+wandb: delta_abs_mean_3 0.24136
+wandb: delta_abs_mean_4 0.25596
+wandb: delta_abs_mean_5 0.25919
+wandb: delta_abs_mean_6 0.27363
+wandb:              +10 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /home/swagat/GIT/efficient_vla/wandb/offline-run-20261209_102548-8a3235b2
+wandb: Find logs at: ./wandb/offline-run-20261209_102548-8a3235b2/logs
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+gnome-session-inhibit not found. Power lock skipped.
+[train] seed replay: {'manifest_sha256': '13687bf40595bfaf092d2ef3e9cf25dcb1fc0aff930473447fb7c86f4073f724', 'episodes': 1, 'transitions': 356, 'states': [11]}
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  36%|███▌      | 174/489 [00:00<00:00, 1700.74it/s]Loading weights:  72%|███████▏  | 351/489 [00:00<00:00, 1736.80it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 1783.04it/s]
+Reducing the number of VLM layers to 16 ...
+[train] largest residual per action dimension (env units): [0.0502999983727932, 0.0568000003695488, 0.06669999659061432, 0.005900000222027302, 0.009499999694526196, 0.011699999682605267, 0.14980000257492065]
+[train] resumed at episode 2, replay buffer 436 transitions
+[train] replay starts with 356 protected seed transitions; 356 flagged successes
+wandb: WARNING `resume` will be ignored since W&B syncing is set to `offline`. Starting a new run with run id 8a3235b2.
+wandb: Tracking run with wandb version 0.30.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in /home/swagat/GIT/efficient_vla/wandb/offline-run-20261209_102625-8a3235b2
+wandb: View this run in the terminal with `wandb leet`
+[train] ep 3/3 init 30: success=0 steps=40 mean20=0.00 |delta| [0.20999999344348907, 0.1899999976158142, 0.23999999463558197, 0.25, 0.3199999928474426, 0.25, 0.2800000011920929]
+wandb: 
+wandb: Run history:
+wandb:       actor_loss ▁
+wandb:            alpha ▁
+wandb:      critic_loss ▁
+wandb: delta_abs_mean_0 ▁
+wandb: delta_abs_mean_1 ▁
+wandb: delta_abs_mean_2 ▁
+wandb: delta_abs_mean_3 ▁
+wandb: delta_abs_mean_4 ▁
+wandb: delta_abs_mean_5 ▁
+wandb: delta_abs_mean_6 ▁
+wandb:              +10 ...
+wandb: 
+wandb: Run summary:
+wandb:       actor_loss 0.05669
+wandb:            alpha 0.001
+wandb:      critic_loss 2.76751
+wandb: delta_abs_mean_0 0.20961
+wandb: delta_abs_mean_1 0.19335
+wandb: delta_abs_mean_2 0.2379
+wandb: delta_abs_mean_3 0.2474
+wandb: delta_abs_mean_4 0.31951
+wandb: delta_abs_mean_5 0.24902
+wandb: delta_abs_mean_6 0.28353
+wandb:              +10 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync /home/swagat/GIT/efficient_vla/wandb/offline-run-20261209_102625-8a3235b2
+wandb: Find logs at: ./wandb/offline-run-20261209_102625-8a3235b2/logs
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  20%|█▉        | 96/489 [00:00<00:00, 908.53it/s]Loading weights:  38%|███▊      | 187/489 [00:00<00:00, 455.24it/s]Loading weights:  50%|████▉     | 244/489 [00:00<00:00, 420.24it/s]Loading weights:  60%|█████▉    | 292/489 [00:00<00:00, 394.06it/s]Loading weights:  91%|█████████▏| 447/489 [00:00<00:00, 664.38it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 568.05it/s]
+Reducing the number of VLM layers to 16 ...
+[episode] base: 60 steps, success False
+[check] ok   zero fixed delta = base policy (clipped to the action bounds), bit for bit: 60 steps, max |diff| 0.0
+[check] ok   zero fixed delta: same outcome: {'success': False, 'steps': 60} vs {'success': False, 'steps': 60}
+[check] ok   zero fixed delta: recorded deltas zero, positions 0..n-1
+[check] ok   offset: the same delta recorded at every step, gripper 0: delta [0.3240000009536743, 0.023000000044703484, 0.9919999837875366, -0.6620000004768372, -0.9020000100135803, 0.10400000214576721, 0.0]
+[check] ok   offset: executed = base underneath + cap * delta (action-bound clip): max |diff| 0.00e+00
+[check] ok   offset: base actions underneath = episode 1's for the first chunk
+[episode] offset 1: 60 steps, success False
+[check] ALL OK

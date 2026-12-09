@@ -1,0 +1,49 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:   7%|▋         | 34/489 [00:00<00:01, 306.53it/s]Loading weights:  13%|█▎        | 65/489 [00:00<00:01, 286.97it/s]Loading weights:  20%|██        | 100/489 [00:00<00:01, 289.28it/s]Loading weights:  30%|██▉       | 146/489 [00:00<00:00, 350.74it/s]Loading weights:  37%|███▋      | 182/489 [00:00<00:00, 311.43it/s]Loading weights:  44%|████▍     | 215/489 [00:00<00:01, 215.01it/s]Loading weights:  49%|████▉     | 241/489 [00:00<00:01, 222.24it/s]Loading weights:  57%|█████▋    | 277/489 [00:01<00:00, 253.24it/s]Loading weights:  69%|██████▊   | 335/489 [00:01<00:00, 328.36it/s]Loading weights:  88%|████████▊ | 429/489 [00:01<00:00, 485.34it/s]Loading weights:  99%|█████████▉| 483/489 [00:01<00:00, 492.02it/s]Loading weights: 100%|██████████| 489/489 [00:01<00:00, 356.79it/s]
+Reducing the number of VLM layers to 16 ...
+Traceback (most recent call last):
+  File "/home/swagat/GIT/efficient_vla/rl_based_tuning/train_online_sac.py", line 934, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/swagat/GIT/efficient_vla/rl_based_tuning/train_online_sac.py", line 922, in main
+    return collect_seeds(args)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/swagat/GIT/efficient_vla/rl_based_tuning/train_online_sac.py", line 441, in collect_seeds
+    env, base, device = setup(args, hard_reset=bool(args.train_hard_reset))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/swagat/GIT/efficient_vla/rl_based_tuning/train_online_sac.py", line 258, in setup
+    base = load_base_policy(args.policy_path, env_cfg, device=device, n_action_steps=args.n_action_steps,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/swagat/GIT/efficient_vla/vla_core/policy.py", line 94, in load_base_policy
+    policy = make_policy(cfg=cfg, env_cfg=env_cfg, rename_map=rename_map or None)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/swagat/lerobot/src/lerobot/policies/factory.py", line 383, in make_policy
+    policy = policy_cls.from_pretrained(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/swagat/lerobot/src/lerobot/policies/pretrained.py", line 197, in from_pretrained
+    policy = cls._load_as_safetensor(instance, model_file, config.device, strict)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/swagat/lerobot/src/lerobot/policies/pretrained.py", line 209, in _load_as_safetensor
+    missing_keys, unexpected_keys = load_model_as_safetensor(
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/safetensors/torch.py", line 228, in load_model
+    state_dict = load_file(filename, device=device, backend=backend)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/safetensors/torch.py", line 360, in load_file
+    return f.get_tensors()
+           ^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+

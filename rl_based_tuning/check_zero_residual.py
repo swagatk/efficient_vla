@@ -12,6 +12,15 @@ Three short episodes from the same init state and episode seed (three resets, FA
    episode 1's until the trajectories part, every residual stays within the per-dimension cap, and the residual
    is not zero.
 
+With ``--mode offset`` (run 3's seed collection, README "Run 3") the three episodes are instead:
+
+1. the base policy alone, the reference;
+2. ``make_actor`` with a zero ``fixed_delta`` (offset scale 0) and no head: every executed action equals episode 1's
+   (after the action-bound clip) bit for bit, the same outcome;
+3. offset ``--offset_id`` as the collection runs it (``offset_delta``): the recorded delta is the same at every step,
+   gripper 0, and every executed action is the base action underneath plus ``cap * delta`` (up to the action-bound
+   clip); the base actions underneath equal episode 1's for the first chunk.
+
 Exit code 1 if a check fails. Run from the repo root with the repo root on PYTHONPATH (FAIL-003).
 """
 import argparse
@@ -46,6 +55,8 @@ def main(argv=None) -> int:
     p.add_argument("--residual_image_size", type=int, default=128)
     p.add_argument("--pretrained_vision", type=int, default=1, help="ImageNet ResNet-18 as in training")
     p.add_argument("--out", default=None, help="also write the checks and provenance as JSON")
+    p.add_argument("--mode", choices=["residual", "offset"], default="residual")
+    p.add_argument("--offset_id", type=int, default=0, help="--mode offset: the offset of episode 3")
     args = p.parse_args(argv)
     t.require_mujoco_patch()
 
@@ -78,12 +89,12 @@ def main(argv=None) -> int:
 
     base.policy._get_action_chunk = counting
 
-    def episode(h, deterministic):
+    def episode(h, deterministic, fixed_delta=None):
         executed, recs = [], []
         inference_steps.clear()
         step[0] = 0
         choose = t.make_actor(base, task, h, device, scale, args.residual_image_size, deterministic,
-                              record=lambda *r: recs.append(r))
+                              record=lambda *r: recs.append(r), fixed_delta=fixed_delta, chunk_len=chunk_len)
 
         def run(obs):
             a = choose(obs)
@@ -95,6 +106,9 @@ def main(argv=None) -> int:
         return np.array(executed), recs, list(inference_steps), r
 
     try:
+        if args.mode == "offset":
+            return_code = offset_checks(args, t, episode, check, scale, chunk_len, failures, results)
+            return return_code
         ref, _, ref_inf, r1 = episode(None, True)
         print(f"[episode] base: {len(ref)} steps, success {r1['success']}, inferences at {ref_inf}", flush=True)
         det, recs, det_inf, r2 = episode(head, True)
@@ -135,6 +149,43 @@ def main(argv=None) -> int:
     finally:
         env.close()
 
+    print(f"[check] {'ALL OK' if not failures else 'FAILED: ' + ', '.join(failures)}", flush=True)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps({"provenance": collect(str(REPO_ROOT), vars(args)), "checks": results},
+                                             indent=1) + "\n")
+    return 1 if failures else 0
+
+
+def offset_checks(args, t, episode, check, scale, chunk_len, failures, results) -> int:
+    import numpy as np
+
+    from vla_core.envs import ACTION_HIGH, ACTION_LOW
+    from vla_core.provenance import collect
+
+    ref, _, _, r1 = episode(None, True)
+    print(f"[episode] base: {len(ref)} steps, success {r1['success']}", flush=True)
+    zero, zrecs, _, r2 = episode(None, False, fixed_delta=np.zeros(7, np.float32))
+    same_shape = zero.shape == ref.shape
+    diff = float(np.abs(zero - np.clip(ref, ACTION_LOW, ACTION_HIGH)).max()) if same_shape else float("inf")
+    check("zero fixed delta = base policy (clipped to the action bounds), bit for bit", same_shape and diff == 0.0,
+          f"{len(zero)} steps, max |diff| {diff}")
+    check("zero fixed delta: same outcome", r1 == r2, f"{r1} vs {r2}")
+    check("zero fixed delta: recorded deltas zero, positions 0..n-1",
+          all(not np.any(r[3]) for r in zrecs) and [r[4] for r in zrecs][:chunk_len] == list(range(chunk_len)))
+    delta = t.offset_delta(args.offset_id, scale)
+    off, orecs, _, r3 = episode(None, False, fixed_delta=delta)
+    rec_d = np.array([r[3] for r in orecs])
+    under = np.array([r[2] for r in orecs])
+    check("offset: the same delta recorded at every step, gripper 0",
+          bool((rec_d == delta).all()) and delta[6] == 0.0 and bool(np.any(delta)),
+          f"delta {np.round(delta, 3).tolist()}")
+    expected = np.clip(under + scale * delta, ACTION_LOW, ACTION_HIGH)
+    gap = float(np.abs(off - expected).max())
+    check("offset: executed = base underneath + cap * delta (action-bound clip)", gap < 1e-6, f"max |diff| {gap:.2e}")
+    n = min(chunk_len, len(ref), len(under))
+    check("offset: base actions underneath = episode 1's for the first chunk", np.array_equal(under[:n], ref[:n]))
+    print(f"[episode] offset {args.offset_id}: {len(off)} steps, success {r3['success']}", flush=True)
     print(f"[check] {'ALL OK' if not failures else 'FAILED: ' + ', '.join(failures)}", flush=True)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,140 @@
+rl_based_tuning/train_online_sac.py: 120 mutants; tests: tests/test_sac_residual_seed_replay.py tests/test_sac_residual_chunks.py tests/test_sac_residual.py
+[1/120] killed   line 270 in make_actor(): constant False -> True
+[2/120] killed   line 270 in make_actor(): constant False -> True
+[3/120] killed   line 287 in make_actor(): comparison IsNot -> Is
+[4/120] killed   line 289 in make_actor(): comparison Is -> IsNot
+[5/120] killed   line 289 in make_actor(): comparison Is -> IsNot
+[6/120] killed   line 291 in make_actor(): comparison IsNot -> Is
+[7/120] killed   line 295 in choose(): comparison Is -> IsNot
+[8/120] killed   line 295 in choose(): comparison Is -> IsNot
+[9/120] killed   line 299 in choose(): comparison Gt -> GtE
+[10/120] killed   line 299 in choose(): constant 1 -> 2
+[11/120] killed   line 299 in choose(): constant 0 -> 1
+[12/120] killed   line 300 in choose(): comparison IsNot -> Is
+[13/120] killed   line 305 in choose(): dropped USub
+[14/120] killed   line 305 in choose(): constant 1.0 -> 2.0
+[15/120] killed   line 305 in choose(): constant 1.0 -> 2.0
+[16/120] killed   line 310 in choose(): comparison Is -> IsNot
+[17/120] killed   line 311 in choose(): constant 0 -> 1
+[18/120] killed   line 311 in choose(): constant 0 -> 1
+[19/120] killed   line 312 in choose(): comparison IsNot -> Is
+[20/120] killed   line 313 in choose(): constant 0 -> 1
+[21/120] killed   line 313 in choose(): constant 0 -> 1
+[22/120] killed   line 380 in offset_delta(): constant 1.0 -> 2.0
+[23/120] killed   line 387 in offset_delta(): comparison NotEq -> Eq
+[24/120] killed   line 387 in offset_delta(): constant 7 -> 8
+[25/120] killed   line 387 in offset_delta(): attribute .any -> .all
+[26/120] killed   line 387 in offset_delta(): comparison LtE -> Lt
+[27/120] killed   line 387 in offset_delta(): constant 0 -> 1
+[28/120] killed   line 389 in offset_delta(): operator Add -> Sub
+[29/120] killed   line 390 in offset_delta(): constant 6 -> 7
+[30/120] killed   line 390 in offset_delta(): constant 0.0 -> 1.0
+[31/120] killed   line 391 in offset_delta(): operator Div -> Mult
+[32/120] killed   line 391 in offset_delta(): dropped USub
+[33/120] killed   line 391 in offset_delta(): constant 1.0 -> 2.0
+[34/120] killed   line 391 in offset_delta(): constant 1.0 -> 2.0
+[35/120] killed   line 398 in qualifying_states(): operator Add -> Sub
+[36/120] killed   line 399 in qualifying_states(): name all -> any
+[37/120] killed   line 399 in qualifying_states(): comparison IsNot -> Is
+[38/120] killed   line 399 in qualifying_states(): dropped Not
+[39/120] killed   line 399 in qualifying_states(): name any -> all
+[40/120] killed   line 407 in select_seed_episodes(): operator Sub -> Add
+[41/120] killed   line 410 in select_seed_episodes(): comparison Lt -> LtE
+[42/120] killed   line 410 in select_seed_episodes(): constant 0 -> 1
+[43/120] killed   line 412 in select_seed_episodes(): operator Add -> Sub
+[44/120] killed   line 412 in select_seed_episodes(): constant 0 -> 1
+[45/120] killed   line 412 in select_seed_episodes(): constant 1 -> 2
+[46/120] killed   line 417 in seed_gate(): comparison GtE -> Gt
+[47/120] killed   line 417 in seed_gate(): comparison GtE -> Gt
+[48/120] killed   line 439 in collect_seeds(): constant True -> False
+[49/120] killed   line 439 in collect_seeds(): constant True -> False
+[50/120] killed   line 440 in collect_seeds(): operator Div -> Mult
+[51/120] killed   line 440 in collect_seeds(): operator Div -> Mult
+[52/120] killed   line 445 in collect_seeds(): operator Div -> Mult
+[53/120] killed   line 451 in out_of_time(): comparison IsNot -> Is
+[54/120] killed   line 451 in out_of_time(): comparison Gt -> GtE
+[55/120] killed   line 451 in out_of_time(): operator Sub -> Add
+[56/120] killed   line 451 in out_of_time(): operator Mult -> Div
+[57/120] killed   line 451 in out_of_time(): constant 3600 -> 3601
+[58/120] killed   line 457 in collect_seeds(): comparison In -> NotIn
+[59/120] killed   line 457 in collect_seeds(): operator Add -> Sub
+[60/120] killed   line 462 in collect_seeds(): operator Add -> Sub
+[61/120] SURVIVED line 462 in collect_seeds(): constant 0.0 -> 1.0
+[62/120] SURVIVED line 462 in collect_seeds(): constant 0 -> 1
+[63/120] SURVIVED line 462 in collect_seeds(): constant True -> False
+[64/120] killed   line 464 in collect_seeds(): operator Add -> Sub
+[65/120] SURVIVED line 466 in collect_seeds(): constant True -> False
+[66/120] killed   line 467 in collect_seeds(): comparison NotIn -> In
+[67/120] killed   line 471 in collect_seeds(): comparison In -> NotIn
+[68/120] killed   line 471 in collect_seeds(): operator Add -> Sub
+[69/120] killed   line 476 in collect_seeds(): operator Add -> Sub
+[70/120] SURVIVED line 476 in collect_seeds(): constant 1 -> 2
+[71/120] SURVIVED line 480 in on_step(): constant False -> True
+[72/120] SURVIVED line 485 in collect_seeds(): constant False -> True
+[73/120] killed   line 487 in collect_seeds(): operator Add -> Sub
+[74/120] SURVIVED line 493 in collect_seeds(): constant True -> False
+[75/120] killed   line 493 in collect_seeds(): constant True -> False
+[76/120] killed   line 495 in collect_seeds(): operator Add -> Sub
+[77/120] SURVIVED line 497 in collect_seeds(): constant True -> False
+[78/120] killed   line 500 in collect_seeds(): constant 0 -> 1
+[79/120] killed   line 524 in finalize_seeds(): comparison IsNot -> Is
+[80/120] killed   line 526 in finalize_seeds(): dropped Not
+[81/120] killed   line 529 in finalize_seeds(): comparison Lt -> LtE
+[82/120] killed   line 535 in finalize_seeds(): operator Div -> Mult
+[83/120] SURVIVED line 538 in finalize_seeds(): constant 3 -> 4
+[84/120] killed   line 540 in finalize_seeds(): comparison Eq -> NotEq
+[85/120] killed   line 543 in finalize_seeds(): operator Sub -> Add
+[86/120] killed   line 544 in finalize_seeds(): name any -> all
+[87/120] killed   line 544 in finalize_seeds(): comparison NotIn -> In
+[88/120] killed   line 544 in finalize_seeds(): operator Add -> Sub
+[89/120] killed   line 547 in finalize_seeds(): comparison NotEq -> Eq
+[90/120] killed   line 547 in finalize_seeds(): constant 1 -> 2
+[91/120] killed   line 547 in finalize_seeds(): comparison Eq -> NotEq
+[92/120] killed   line 548 in finalize_seeds(): operator Sub -> Add
+[93/120] killed   line 556 in finalize_seeds(): operator Add -> Sub
+[94/120] killed   line 558 in finalize_seeds(): dropped Not
+[95/120] killed   line 558 in finalize_seeds(): dropped USub
+[96/120] killed   line 558 in finalize_seeds(): constant 1 -> 2
+[97/120] killed   line 558 in finalize_seeds(): constant 0 -> 1
+[98/120] killed   line 558 in finalize_seeds(): dropped Not
+[99/120] killed   line 558 in finalize_seeds(): attribute .all -> .any
+[100/120] killed   line 562 in finalize_seeds(): operator Add -> Sub
+[101/120] killed   line 564 in finalize_seeds(): comparison In -> NotIn
+[102/120] killed   line 564 in finalize_seeds(): operator Add -> Sub
+[103/120] killed   line 565 in finalize_seeds(): comparison Eq -> NotEq
+[104/120] killed   line 566 in finalize_seeds(): constant 1 -> 2
+[105/120] killed   line 566 in finalize_seeds(): comparison Eq -> NotEq
+[106/120] killed   line 573 in finalize_seeds(): operator Div -> Mult
+[107/120] killed   line 573 in finalize_seeds(): operator Add -> Sub
+[108/120] SURVIVED line 573 in finalize_seeds(): constant 1 -> 2
+[109/120] killed   line 579 in finalize_seeds(): constant 0 -> 1
+[110/120] killed   line 589 in load_seed_replay(): dropped Not
+[111/120] killed   line 591 in load_seed_replay(): dropped Not
+[112/120] killed   line 598 in load_seed_replay(): operator Div -> Mult
+[113/120] killed   line 599 in load_seed_replay(): comparison NotEq -> Eq
+[114/120] SURVIVED line 602 in load_seed_replay(): constant 0 -> 1
+[115/120] SURVIVED line 820 in on_step(): constant False -> True
+[116/120] SURVIVED line 823 in on_step(): constant 0 -> 1
+[117/120] SURVIVED line 826 in on_step(): constant 1 -> 2
+[118/120] SURVIVED line 827 in on_step(): comparison Gt -> GtE
+[119/120] SURVIVED line 827 in on_step(): comparison Gt -> GtE
+[120/120] killed   line 830 in on_step(): dropped Not
+
+103 of 120 mutants killed in 1009 s; 17 survived:
+  line 462 in collect_seeds(): constant 0.0 -> 1.0
+  line 462 in collect_seeds(): constant 0 -> 1
+  line 462 in collect_seeds(): constant True -> False
+  line 466 in collect_seeds(): constant True -> False
+  line 476 in collect_seeds(): constant 1 -> 2
+  line 480 in on_step(): constant False -> True
+  line 485 in collect_seeds(): constant False -> True
+  line 493 in collect_seeds(): constant True -> False
+  line 497 in collect_seeds(): constant True -> False
+  line 538 in finalize_seeds(): constant 3 -> 4
+  line 573 in finalize_seeds(): constant 1 -> 2
+  line 602 in load_seed_replay(): constant 0 -> 1
+  line 820 in on_step(): constant False -> True
+  line 823 in on_step(): constant 0 -> 1
+  line 826 in on_step(): constant 1 -> 2
+  line 827 in on_step(): comparison Gt -> GtE
+  line 827 in on_step(): comparison Gt -> GtE

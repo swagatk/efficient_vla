@@ -161,6 +161,8 @@ class ReplayBuffer:
 
     Memory is about ``2 * capacity * 3 * image_size**2`` bytes (2.0 GB for 20,000 transitions at 128 px).
     Transitions of successful episodes are flagged so a fraction of each minibatch can be drawn from them.
+    ``load_protected`` fills the first rows of an empty buffer with transitions the ring never overwrites
+    (``--seed_replay``, run 3): once full, ``add`` wraps to the first row after them, not to row 0.
     """
 
     def __init__(self, capacity: int, image_size: int, state_dim: int = 8, action_dim: int = 7, seed: int = 0):
@@ -178,6 +180,7 @@ class ReplayBuffer:
         self.chunk_pos = np.zeros((self.capacity, 1), dtype=np.int64)
         self.next_chunk_pos = np.zeros((self.capacity, 1), dtype=np.int64)
         self.from_success = np.zeros(self.capacity, dtype=bool)
+        self.protected = 0
         self.rng = np.random.default_rng(seed)
 
     def __len__(self):
@@ -192,9 +195,29 @@ class ReplayBuffer:
         self.base_action[i], self.next_base_action[i] = base_action, next_base_action
         self.delta[i], self.reward[i], self.terminal[i] = delta, reward, float(terminal)
         self.from_success[i] = False
-        self.pos = (self.pos + 1) % self.capacity
+        self.pos = self.pos + 1 if self.pos + 1 < self.capacity else self.protected
         self.size = min(self.size + 1, self.capacity)
         return i
+
+    def load_protected(self, arrays: dict, from_success: bool = True) -> int:
+        """Put the transitions in ``arrays`` (``ARRAYS`` names without ``from_success``, equal lengths) into rows
+        0..n-1 of this empty buffer, flagged ``from_success``, where ``add`` never overwrites them. Returns n."""
+        if self.size:
+            raise ValueError("load_protected needs an empty buffer")
+        names = [k for k in self.ARRAYS if k != "from_success"]
+        missing = [k for k in names if k not in arrays]
+        if missing:
+            raise ValueError(f"protected transitions lack {missing}")
+        n = len(arrays["reward"])
+        if any(len(arrays[k]) != n for k in names):
+            raise ValueError("protected arrays differ in length")
+        if n >= self.capacity:
+            raise ValueError(f"{n} protected transitions leave no room in a buffer of {self.capacity}")
+        for k in names:
+            getattr(self, k)[:n] = arrays[k]
+        self.from_success[:n] = bool(from_success)
+        self.protected = self.size = self.pos = n
+        return n
 
     def mark_success(self, indices) -> None:
         """Flag the transitions of an episode that ended in success (indices as returned by ``add``)."""
@@ -209,7 +232,7 @@ class ReplayBuffer:
         """Write the filled part of the buffer (uncompressed .npz; images dominate the size)."""
         n = self.size
         tmp = f"{path}.tmp.npz"
-        np.savez(tmp, size=n, pos=self.pos, capacity=self.capacity,
+        np.savez(tmp, size=n, pos=self.pos, capacity=self.capacity, protected=self.protected,
                  rng=np.frombuffer(repr(self.rng.bit_generator.state).encode(), dtype=np.uint8),
                  **{k: getattr(self, k)[:n] for k in self.ARRAYS})
         os.replace(tmp, path)
@@ -228,8 +251,25 @@ class ReplayBuffer:
                 else:
                     raise ValueError(f"saved buffer has no {k!r}")
             self.size = n
-            self.pos = int(z["pos"]) if int(z["capacity"]) == self.capacity else n % self.capacity
+            self.protected = int(z["protected"]) if "protected" in z.files else 0  # buffers before run 3: none
+            if self.protected >= self.capacity:
+                raise ValueError(f"saved buffer protects {self.protected} rows, capacity is {self.capacity}")
+            if int(z["capacity"]) == self.capacity:
+                self.pos = int(z["pos"])
+            else:
+                self.pos = n if n < self.capacity else self.protected
             self.rng.bit_generator.state = ast.literal_eval(bytes(z["rng"]).decode())
+
+    @classmethod
+    def read_transitions(cls, path) -> dict:
+        """The transitions of a buffer written by ``save``, as {name: array}, without building a buffer."""
+        with np.load(path) as z:
+            n = int(z["size"])
+            out = {k: np.array(z[k][:n]) for k in cls.ARRAYS if k in z.files}
+        missing = set(cls.ARRAYS) - set(out) - set(cls.OPTIONAL_ARRAYS)
+        if missing:
+            raise ValueError(f"{path} has no {sorted(missing)}")
+        return out
 
     def n_success(self) -> int:
         return int(self.from_success[: self.size].sum())

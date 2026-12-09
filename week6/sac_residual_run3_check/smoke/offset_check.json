@@ -1,0 +1,77 @@
+{
+ "provenance": {
+  "date": "2026-12-09T10:27:29+00:00",
+  "host": "aliensk",
+  "git_commit": "99afa1e3ba8a129d79911b2284a438f710465fa4",
+  "git_dirty": true,
+  "packages": {
+   "lerobot": {
+    "version": "0.6.2",
+    "commit": null
+   },
+   "torch": {
+    "version": "2.11.0",
+    "commit": null
+   },
+   "mujoco": {
+    "version": "3.13.0",
+    "commit": null
+   },
+   "robosuite": {
+    "version": "1.4.1",
+    "commit": null
+   }
+  },
+  "gpus": [
+   "NVIDIA GeForce RTX 4090 Laptop GPU"
+  ],
+  "env": {
+   "MUJOCO_GL": "egl",
+   "PYOPENGL_PLATFORM": "egl"
+  },
+  "settings": {
+   "task_id": 6,
+   "init_state": 11,
+   "seed": 3600001,
+   "steps": 60,
+   "policy_path": "lerobot/smolvla_libero",
+   "n_action_steps": 10,
+   "rename_map": {
+    "observation.images.image": "observation.images.camera1",
+    "observation.images.image2": "observation.images.camera2"
+   },
+   "residual_scale_std": 0.15,
+   "residual_image_size": 128,
+   "pretrained_vision": 1,
+   "out": "week6/sac_residual_run3_check/smoke/offset_check.json",
+   "mode": "offset",
+   "offset_id": 1
+  }
+ },
+ "checks": {
+  "zero fixed delta = base policy (clipped to the action bounds), bit for bit": {
+   "ok": true,
+   "detail": "60 steps, max |diff| 0.0"
+  },
+  "zero fixed delta: same outcome": {
+   "ok": true,
+   "detail": "{'success': False, 'steps': 60} vs {'success': False, 'steps': 60}"
+  },
+  "zero fixed delta: recorded deltas zero, positions 0..n-1": {
+   "ok": true,
+   "detail": ""
+  },
+  "offset: the same delta recorded at every step, gripper 0": {
+   "ok": true,
+   "detail": "delta [0.3240000009536743, 0.023000000044703484, 0.9919999837875366, -0.6620000004768372, -0.9020000100135803, 0.10400000214576721, 0.0]"
+  },
+  "offset: executed = base underneath + cap * delta (action-bound clip)": {
+   "ok": true,
+   "detail": "max |diff| 0.00e+00"
+  },
+  "offset: base actions underneath = episode 1's for the first chunk": {
+   "ok": true,
+   "detail": ""
+  }
+ }
+}

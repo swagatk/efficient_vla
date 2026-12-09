@@ -1,0 +1,32 @@
+rl_based_tuning/sac_residual.py: 29 mutants; tests: tests/test_sac_residual_seed_replay.py tests/test_sac_residual_chunks.py tests/test_sac_residual.py
+[1/29] killed   line 190 in add(): constant 0 -> 1
+[2/29] killed   line 190 in add(): constant 0 -> 1
+[3/29] killed   line 197 in add(): constant False -> True
+[4/29] killed   line 198 in add(): comparison Lt -> LtE
+[5/29] killed   line 198 in add(): operator Add -> Sub
+[6/29] killed   line 198 in add(): constant 1 -> 2
+[7/29] killed   line 198 in add(): operator Add -> Sub
+[8/29] killed   line 198 in add(): constant 1 -> 2
+[9/29] killed   line 199 in add(): name min -> max
+[10/29] killed   line 199 in add(): operator Add -> Sub
+[11/29] killed   line 199 in add(): constant 1 -> 2
+[12/29] killed   line 202 in load_protected(): constant True -> False
+[13/29] killed   line 207 in load_protected(): comparison NotEq -> Eq
+[14/29] killed   line 208 in load_protected(): comparison NotIn -> In
+[15/29] killed   line 212 in load_protected(): name any -> all
+[16/29] killed   line 212 in load_protected(): comparison NotEq -> Eq
+[17/29] killed   line 214 in load_protected(): comparison GtE -> Gt
+[18/29] killed   line 244 in load(): comparison Gt -> GtE
+[19/29] killed   line 247 in load(): comparison In -> NotIn
+[20/29] killed   line 249 in load(): comparison In -> NotIn
+[21/29] killed   line 250 in load(): constant 0 -> 1
+[22/29] killed   line 254 in load(): comparison In -> NotIn
+[23/29] killed   line 254 in load(): constant 0 -> 1
+[24/29] killed   line 255 in load(): comparison GtE -> Gt
+[25/29] killed   line 257 in load(): comparison Eq -> NotEq
+[26/29] killed   line 260 in load(): comparison Lt -> LtE
+[27/29] killed   line 268 in read_transitions(): comparison In -> NotIn
+[28/29] killed   line 269 in read_transitions(): operator Sub -> Add
+[29/29] killed   line 269 in read_transitions(): operator Sub -> Add
+
+29 of 29 mutants killed in 121 s; 0 survived:

@@ -12,6 +12,12 @@ position of the base action in its chunk (sac_residual.py).
 Diagnostics (--diagnostic base|noise): episodes on distinct training init states without learning, the base
 policy alone or with the untrained head's exploration noise; see pilot 1 in week6/sac_residual_task6_pilot1/.
 
+Seed collection (--collect_seeds, run 3; README "Run 3"): on training init states, the base alone for
+--collect_base_episodes episodes per state; on each state it fails every time, --collect_offset_ids episodes with a
+constant arm offset (step 19's) held as the residual's delta; the transitions of the successful offset episodes are
+stored. --collect_finalize merges the collection folders into seed_manifest.json, which --seed_replay loads into the
+replay buffer (protected, flagged as successes) before the first training episode.
+
 Evaluation (--eval): the base policy and/or the trained residual on --eval_init_states (default 0-9, the
 init states of baseline_performance/results_300926) x --eval_seeds, with the same environment and noise seed
 for both policies on each (seed, init state), hard resets, and the deterministic residual. Results are
@@ -38,6 +44,12 @@ from vla_core.policy import DEFAULT_RENAME_MAP
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXIT_MORE_EPISODES = 3
+# Episode seeds of the seed collection (run 3): run_episode seeds with seed * 1000 + init_state, which must stay below
+# 2**32 for NumPy; training uses 1,000,000 + ..., diagnostics 2,000,000 + ...
+COLLECT_BASE_SEED = 3_500_000
+COLLECT_OFFSET_SEED = 3_600_000
+COLLECT_OFFSET_ID_BASE = 100_000   # make_offset ids, apart from steps 19-20's
+SEED_MANIFEST = "seed_manifest.json"
 
 
 def parse_args(argv=None):
@@ -127,6 +139,22 @@ def parse_args(argv=None):
                         "Writes <checkpoint_dir>/diagnostic_<mode>.csv")
     p.add_argument("--diagnostic_episodes", type=int, default=20,
                    help="Distinct training init states to run (the same ones for both modes with the same --seed)")
+    # Seeded replay (run 3)
+    p.add_argument("--collect_seeds", action="store_true",
+                   help="Collect seed episodes on --collect_states into --checkpoint_dir instead of training")
+    p.add_argument("--collect_states", type=str, default=None, help="Default: --train_init_states")
+    p.add_argument("--collect_base_episodes", type=int, default=3,
+                   help="Base episodes per state; a state with no success among them gets offset episodes")
+    p.add_argument("--collect_offset_ids", type=int, default=20, help="Offset episodes per base-failing state")
+    p.add_argument("--collect_offset_scale", type=float, default=1.0,
+                   help="Offset size in units of step 19's matched per-dimension std (action_offset.ACTION_STD)")
+    p.add_argument("--collect_finalize", action="store_true",
+                   help="Merge the collection folders under --checkpoint_dir into seed_manifest.json")
+    p.add_argument("--seed_max_per_state", type=int, default=3, help="Stored successes kept per state, lowest ids")
+    p.add_argument("--seed_min_episodes", type=int, default=5, help="Gate: kept successes needed in all")
+    p.add_argument("--seed_min_states", type=int, default=2, help="Gate: states the kept successes must cover")
+    p.add_argument("--seed_replay", type=str, default=None,
+                   help="seed_manifest.json of a collection: its transitions start the replay buffer, protected")
     p.add_argument("--use_visual_prompting", action="store_true", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
     if args.use_visual_prompting:
@@ -239,13 +267,16 @@ def exploration_seed(seed: int, episode: int) -> int:
 
 
 def make_actor(base, task, head, device, residual_scale, image_size, deterministic, record=None,
-               random_delta=lambda: False, zero_delta=lambda: False, exploration=None):
+               random_delta=lambda: False, zero_delta=lambda: False, exploration=None, fixed_delta=None,
+               chunk_len=None):
     """choose_action(obs) for vla_core.evaluation.run_episode. ``head=None`` runs the base policy alone.
 
     ``record``, if given, receives (image, state, base_action, delta, chunk_pos) for every executed step.
     ``exploration``, if given (stochastic head only), is an ``ExplorationNoise`` whose draw replaces the head's own.
     ``residual_scale`` is a scalar or one value per action dimension (env units). The chunk position is read from
     the base policy only when the head uses it (``head.cfg.chunk_len > 1``) and is 0 otherwise.
+    ``fixed_delta``, if given, is executed at every step instead of the head's output (``head`` may then be None;
+    ``chunk_len`` gives the positions to record): the seed collection's constant offset.
     """
     import torch
 
@@ -253,14 +284,22 @@ def make_actor(base, task, head, device, residual_scale, image_size, determinist
     from vla_core.policy import AGENTVIEW_KEY
     from vla_core.residual import apply_residual
 
+    if fixed_delta is not None:
+        fixed_delta = np.array(fixed_delta, dtype=np.float32)
+        if head is None and chunk_len is None:
+            raise ValueError("fixed_delta without a head needs chunk_len")
+    positions = head.cfg.chunk_len if head is not None else chunk_len
+
     def choose(obs):
         base_action, env_obs = base.act(obs, task)
-        if head is None:
+        if head is None and fixed_delta is None:
             return base_action
         image = image_for_head(env_obs[AGENTVIEW_KEY], image_size)
         state = env_obs["observation.state"].detach().float().cpu()
-        chunk_pos = base.chunk_position() if head.cfg.chunk_len > 1 else 0
-        if zero_delta():
+        chunk_pos = base.chunk_position() if positions > 1 else 0
+        if fixed_delta is not None:
+            delta = fixed_delta.copy()
+        elif zero_delta():
             delta = np.zeros_like(base_action)
         elif random_delta():
             delta = np.random.uniform(-1.0, 1.0, size=base_action.shape).astype(np.float32)
@@ -334,6 +373,236 @@ def step_reward(env_reward: float, success: bool, success_bonus: float, step_pen
 def head_chunk_len(base) -> int:
     """Actions the base policy executes per inference, which the head's chunk-position input must match."""
     return int(base.policy.config.n_action_steps)
+
+
+# ---- seed collection and seeded replay (run 3) ------------------------------------------------------------------
+
+def offset_delta(offset_id: int, max_residual, scale: float = 1.0) -> np.ndarray:
+    """The residual delta in [-1, 1]^7 that executes offset ``offset_id`` of step 19 (``make_offset``) as far as the
+    residual's cap allows: gripper component 0 (the Panda gripper reads only the sign, step 19), each arm component
+    divided by the cap and clipped."""
+    from noise_reachability.action_offset import make_offset
+
+    max_residual = np.asarray(max_residual, dtype=np.float64)
+    if max_residual.shape != (7,) or np.any(max_residual <= 0):
+        raise ValueError(f"max_residual must be 7 positive values, got {max_residual}")
+    off = make_offset(COLLECT_OFFSET_ID_BASE + int(offset_id), scale).astype(np.float64)
+    off[6] = 0.0
+    return np.clip(off / max_residual, -1.0, 1.0).astype(np.float32)
+
+
+def qualifying_states(base_rows: dict, states, n_base: int) -> list[int]:
+    """States whose ``n_base`` base episodes are all recorded and all failed; ``base_rows`` as load_episode_rows."""
+    out = []
+    for i in states:
+        rows = [base_rows.get((COLLECT_BASE_SEED + k, i)) for k in range(n_base)]
+        if all(r is not None for r in rows) and not any(int(r["success"]) for r in rows):
+            out.append(int(i))
+    return out
+
+
+def select_seed_episodes(offset_rows: dict, max_per_state: int) -> list[tuple[int, int]]:
+    """(init state, offset id) of the successful offset episodes kept: at most ``max_per_state`` per state, lowest
+    ids first, sorted by state then id."""
+    wins = sorted((i, s - COLLECT_OFFSET_SEED) for (s, i), r in offset_rows.items() if int(r["success"]))
+    kept, per = [], {}
+    for i, j in wins:
+        if per.get(i, 0) < max_per_state:
+            kept.append((i, j))
+            per[i] = per.get(i, 0) + 1
+    return kept
+
+
+def seed_gate(kept, min_episodes: int, min_states: int) -> bool:
+    return len(kept) >= min_episodes and len({i for i, _ in kept}) >= min_states
+
+
+def seed_file(folder, init_state: int, offset_id: int) -> Path:
+    return Path(folder) / "seeds" / f"state{init_state:02d}_id{offset_id:03d}.npz"
+
+
+def collect_seeds(args) -> int:
+    """Base episodes, then offset episodes on the base-failing states, on --collect_states; resumable (episodes in
+    the CSVs are not rerun). Writes collect_base.csv, collect_offset.csv, seeds/*.npz (successes) and provenance."""
+    from sac_residual import ReplayBuffer
+    from vla_core.envs import parse_index_ranges
+    from vla_core.evaluation import append_episode_row, load_episode_rows, run_episode
+    from vla_core.provenance import append_jsonl, collect
+
+    if args.use_dense_shaping:
+        raise SystemExit("--collect_seeds stores the sparse training reward; --use_dense_shaping is not supported")
+    states = parse_index_ranges(args.collect_states or args.train_init_states)
+    overlap = set(states) & set(parse_index_ranges(args.eval_init_states))
+    if overlap:
+        raise SystemExit(f"collection and evaluation init states overlap: {sorted(overlap)}")
+    out = Path(args.checkpoint_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    base_csv, offset_csv = out / "collect_base.csv", out / "collect_offset.csv"
+    env, base, device = setup(args, hard_reset=bool(args.train_hard_reset))
+    task = env.task_description
+    max_residual = max_residual_per_dim(args, base_action_std(base))
+    chunk_len = head_chunk_len(base)
+    append_jsonl(str(out / "provenance.jsonl"), collect(str(REPO_ROOT), {
+        **vars(args), "collect_states_list": states, "max_residual": max_residual.tolist(),
+        "base_n_action_steps": chunk_len}))
+    started = time.monotonic()
+
+    def out_of_time():
+        return args.time_limit_hours is not None and time.monotonic() - started > 3600 * args.time_limit_hours
+
+    try:
+        for i in states:
+            done = load_episode_rows(base_csv)
+            for k in range(args.collect_base_episodes):
+                if (COLLECT_BASE_SEED + k, i) in done:
+                    continue
+                if out_of_time():
+                    return EXIT_MORE_EPISODES
+                base.reset()
+                r = run_episode(env, i, COLLECT_BASE_SEED + k, make_actor(base, task, None, device, 0.0, 0, True),
+                                args.max_steps)
+                append_episode_row(base_csv, {"task_id": args.task_id, "seed": COLLECT_BASE_SEED + k, "init_state": i,
+                                              "success": int(r["success"]), "steps": r["steps"]})
+                print(f"[collect] base init {i} k {k}: success={int(r['success'])} steps={r['steps']}", flush=True)
+            if i not in qualifying_states(load_episode_rows(base_csv), [i], args.collect_base_episodes):
+                continue
+            done = load_episode_rows(offset_csv)
+            for j in range(args.collect_offset_ids):
+                if (COLLECT_OFFSET_SEED + j, i) in done:
+                    continue
+                if out_of_time():
+                    return EXIT_MORE_EPISODES
+                delta = offset_delta(j, max_residual, args.collect_offset_scale)
+                buf = ReplayBuffer(args.max_steps + 1, args.residual_image_size)
+                transitions, last = TransitionAssembler(buf), {}
+
+                def on_step(obs, action, reward, next_obs, terminated, info):
+                    success = bool(info.get("is_success", False))
+                    transitions.step(step_reward(reward, success, args.success_bonus, args.step_penalty), success)
+                    last["next_obs"] = next_obs
+
+                base.reset()
+                choose = make_actor(base, task, None, device, max_residual, args.residual_image_size, False,
+                                    record=transitions.record, fixed_delta=delta, chunk_len=chunk_len)
+                r = run_episode(env, i, COLLECT_OFFSET_SEED + j, choose, args.max_steps, on_step=on_step)
+                indices = transitions.finish(lambda: next_inputs(base, task, last["next_obs"], args.residual_image_size,
+                                                                 chunk_len))
+                if r["success"]:  # the file first: a row without its file would be read as stored
+                    buf.mark_success(indices)
+                    path = seed_file(out, i, j)
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    buf.save(str(path))
+                append_episode_row(offset_csv, {"task_id": args.task_id, "seed": COLLECT_OFFSET_SEED + j,
+                                                "init_state": i, "success": int(r["success"]), "steps": r["steps"]})
+                print(f"[collect] offset init {i} id {j}: success={int(r['success'])} steps={r['steps']}", flush=True)
+    finally:
+        env.close()
+    return 0
+
+
+def _sha256(path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def finalize_seeds(args) -> int:
+    """Merge every collection folder under --checkpoint_dir into seed_manifest.json: per-state counts, the kept
+    successes with their files' sha256 and transition counts, and the gate. The states are those each folder's
+    provenance says it was asked to collect; every base and offset episode due on them must be recorded."""
+    from sac_residual import ReplayBuffer
+    from vla_core.evaluation import load_episode_rows
+
+    root = Path(args.checkpoint_dir)
+    planned = {}
+    for prov in root.rglob("provenance.jsonl"):
+        for line in prov.read_text().splitlines():
+            states = json.loads(line).get("settings", {}).get("collect_states_list")
+            if states is not None:
+                planned.setdefault(prov.parent, set()).update(int(i) for i in states)
+    if not planned:
+        raise SystemExit(f"no collection under {root}")
+    folders = sorted(planned)
+    shared = [i for a in folders for b in folders if a < b for i in planned[a] & planned[b]]
+    if shared:
+        raise SystemExit(f"states collected in more than one folder: {sorted(set(shared))}")
+    base_rows, offset_rows, where = {}, {}, {}
+    for f in folders:
+        for rows, name in ((base_rows, "collect_base.csv"), (offset_rows, "collect_offset.csv")):
+            new = load_episode_rows(f / name)
+            dup = set(new) & set(rows)
+            if dup:
+                raise SystemExit(f"episodes recorded twice ({name}): {sorted(dup)[:3]}")
+            rows.update(new)
+            if name == "collect_offset.csv":
+                where.update({key: f for key in new})
+    states = sorted(set().union(*planned.values()))
+    stray = sorted(({i for _, i in base_rows} | {i for _, i in offset_rows}) - set(states))
+    no_base = [i for i in states if any((COLLECT_BASE_SEED + k, i) not in base_rows
+                                        for k in range(args.collect_base_episodes))]
+    qualifying = qualifying_states(base_rows, states, args.collect_base_episodes)
+    incomplete = [i for i in qualifying if sum(1 for (_, s) in offset_rows if s == i) != args.collect_offset_ids]
+    unqualified = sorted({i for _, i in offset_rows} - set(qualifying))
+    if stray or no_base or incomplete or unqualified:
+        raise SystemExit(f"collection incomplete or inconsistent: episodes on unplanned states {stray}, base episodes "
+                         f"missing on {no_base}, offset episodes missing on {incomplete}, run on states that do not "
+                         f"qualify {unqualified}")
+    kept = select_seed_episodes(offset_rows, args.seed_max_per_state)
+    episodes = []
+    for i, j in kept:
+        path = seed_file(where[(COLLECT_OFFSET_SEED + j, i)], i, j)
+        tr = ReplayBuffer.read_transitions(path)
+        if not tr["terminal"][-1, 0] or not tr["from_success"].all():
+            raise SystemExit(f"{path} is not a successful episode")
+        episodes.append({"init_state": i, "offset_id": j, "file": str(path.relative_to(root)),
+                         "sha256": _sha256(path), "transitions": int(len(tr["reward"]))})
+    per_state = {str(i): {"base": sum(int(base_rows[(COLLECT_BASE_SEED + k, i)]["success"])
+                                      for k in range(args.collect_base_episodes)
+                                      if (COLLECT_BASE_SEED + k, i) in base_rows),
+                          "offset": sum(int(r["success"]) for (s, si), r in offset_rows.items() if si == i),
+                          "offset_episodes": sum(1 for (_, si) in offset_rows if si == i)} for i in states}
+    manifest = {"task_id": args.task_id, "states": states, "qualifying_states": qualifying,
+                "collect_base_episodes": args.collect_base_episodes, "collect_offset_ids": args.collect_offset_ids,
+                "seed_max_per_state": args.seed_max_per_state, "per_state": per_state, "episodes": episodes,
+                "transitions": sum(e["transitions"] for e in episodes),
+                "gate": {"min_episodes": args.seed_min_episodes, "min_states": args.seed_min_states,
+                         "passed": seed_gate(kept, args.seed_min_episodes, args.seed_min_states)}}
+    (root / SEED_MANIFEST).write_text(json.dumps(manifest, indent=1) + "\n")
+    n_base = sum(v["base"] for v in per_state.values())
+    print(f"[collect] base {n_base}/{len(base_rows)} on {len(states)} states; {len(qualifying)} states fail every "
+          f"base episode: {qualifying}; offsets {sum(v['offset'] for v in per_state.values())}/{len(offset_rows)}; "
+          f"kept {len(kept)} episodes on {len({i for i, _ in kept})} states, {manifest['transitions']} transitions; "
+          f"gate {'passed' if manifest['gate']['passed'] else 'NOT passed'}")
+    return 0
+
+
+def load_seed_replay(path, eval_states) -> tuple[dict, dict]:
+    """(transitions of every kept episode concatenated, summary for run_config) from a seed manifest; refuses a
+    manifest whose gate failed, a changed file, or seed states among the evaluation states."""
+    from sac_residual import ReplayBuffer
+
+    path = Path(path)
+    m = json.loads(path.read_text())
+    if not m["gate"]["passed"]:
+        raise SystemExit(f"{path}: the collection did not pass its gate; there is no seeded run")
+    if not m["episodes"]:
+        raise SystemExit(f"{path}: no seed episodes")
+    leak = {e["init_state"] for e in m["episodes"]} & set(eval_states)
+    if leak:
+        raise SystemExit(f"{path}: seed episodes on evaluation init states {sorted(leak)}")
+    parts = []
+    for e in m["episodes"]:
+        f = path.parent / e["file"]
+        if _sha256(f) != e["sha256"]:
+            raise SystemExit(f"{f} differs from the manifest")
+        parts.append(ReplayBuffer.read_transitions(f))
+    arrays = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
+    summary = {"manifest_sha256": _sha256(path), "episodes": len(parts), "transitions": int(len(arrays["reward"])),
+               "states": sorted({e["init_state"] for e in m["episodes"]})}
+    return arrays, summary
 
 
 def evaluate(args) -> int:
@@ -431,6 +700,11 @@ def train(args) -> int:
                                                 "residual_scale", "residual_scale_std", "warmup_episodes",
                                                 "warmup_exploration", "max_steps", "train_init_states",
                                                 "exploration_rho")}
+    seed_arrays, run_config["seed_replay"] = None, None
+    if args.seed_replay:
+        seed_arrays, run_config["seed_replay"] = load_seed_replay(args.seed_replay,
+                                                                 parse_index_ranges(args.eval_init_states))
+        print(f"[train] seed replay: {run_config['seed_replay']}")
 
     env, base, device = setup(args, hard_reset=bool(args.train_hard_reset))
     task = env.task_description
@@ -448,7 +722,8 @@ def train(args) -> int:
                                          target_entropy=args.target_entropy, min_alpha=args.min_alpha,
                                          max_alpha=args.max_alpha, action_l2_penalty_coef=args.action_l2_penalty_coef),
                          lr=args.learning_rate, alpha_lr=args.alpha_lr)
-    buffer = ReplayBuffer(args.buffer_size, args.residual_image_size, seed=args.seed)
+    n_seed = 0 if seed_arrays is None else len(seed_arrays["reward"])
+    buffer = ReplayBuffer(args.buffer_size + n_seed, args.residual_image_size, seed=args.seed)  # online room unchanged
     replay_path = os.path.join(args.checkpoint_dir, "replay_buffer.npz")
     start_episode, global_step, history, run_id = 0, 0, [], args.wandb_run_id
 
@@ -458,6 +733,8 @@ def train(args) -> int:
         if ckpt["run_config"].get("exploration_rho") != args.exploration_rho:
             raise SystemExit(f"checkpoint was trained with exploration_rho={ckpt['run_config'].get('exploration_rho')!r}, "
                              f"this run has {args.exploration_rho!r}")
+        if ckpt["run_config"].get("seed_replay") != run_config["seed_replay"]:
+            raise SystemExit("checkpoint was trained with another --seed_replay than this run")
         if ckpt["learner"]["head_config"].get("chunk_len", 1) != chunk_len:
             raise SystemExit("checkpoint head has another chunk length than this run")
         learner.load_state_dict(ckpt["learner"])
@@ -479,6 +756,12 @@ def train(args) -> int:
         if args.preflight_episodes and rate < args.preflight_min_success:
             raise SystemExit(f"preflight: base success {rate:.2f} < {args.preflight_min_success}; "
                              "the rollout stack or the task choice is wrong")
+    if seed_arrays is not None:
+        if len(buffer) == 0:  # a new run, or a resumed one that kept no replay (--save_replay 0)
+            buffer.load_protected({k: v for k, v in seed_arrays.items() if k != "from_success"})
+        elif buffer.protected != n_seed:
+            raise SystemExit(f"resumed replay protects {buffer.protected} transitions, the seed replay has {n_seed}")
+        print(f"[train] replay starts with {n_seed} protected seed transitions; {buffer.n_success()} flagged successes")
 
     append_jsonl(os.path.join(args.checkpoint_dir, "provenance.jsonl"), collect(str(REPO_ROOT), vars(args)))
     wandb.init(project=args.wandb_project, name=args.wandb_name or f"sac_residual_task{args.task_id}_seed{args.seed}",
@@ -633,6 +916,10 @@ def main(argv=None) -> int:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     if args.eval:
         return evaluate(args)
+    if args.collect_finalize:
+        return finalize_seeds(args)
+    if args.collect_seeds:
+        return collect_seeds(args)
     if args.diagnostic:
         return diagnose(args)
     try:

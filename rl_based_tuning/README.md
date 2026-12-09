@@ -92,6 +92,53 @@ Run 2 (`nas10_run2`, 2026-12-07/08, `week6/sac_residual_task6_nas10_run2/`): neg
 (held-out, 90 pairs: base 55/90, residual 28/90, exact McNemar p = 2.5e-5, 95% interval -39.0 to -16.3 points;
 run 1's residuals on the same episodes 49/90).
 
+### Run 3: replay seeded with successes found by a persistent arm offset (option 2, stated 2026-12-09, before any code)
+
+Run 2 read as stated: persistent exploration inside SAC changed nothing in training and its deterministic residual
+fell below the base. Option 2 keeps SAC's own exploration (run 1, `--exploration_rho` unset) and instead puts, before
+the first update, transitions of successful episodes on training init states the base fails, found by a constant
+perturbation held for the episode. Reason: the noise-reachability study found that a perturbation held for the
+episode and found by search solves resistant states that per-step perturbation does not (steps 8, 11, 18), and that a
+constant *arm offset* does about as well as constant flow noise (step 19: 55/800 against 50/800; on task 6, states 12
+and 8, 7 and 8 of 100). The offset, not the flow noise, is used because it lives in the residual's own action space:
+an episode run with delta held at `offset / max_residual` is exactly an episode of some residual policy, so its
+transitions are valid replay with the delta actually executed. Flow-noise successes have no such delta.
+
+Collection (stage `"collect"`, once, shared by all training seeds; `train_online_sac.py --collect_seeds`):
+
+1. Base alone on each training init state 10-49, 3 episodes each (episode seeds 3,500,000 + k), soft resets as in
+   training (120 episodes). A state qualifies if the base fails all 3.
+2. On each qualifying state, 20 constant offsets (ids 0-19): `make_offset(100_000 + id, 1)` of
+   `noise_reachability/action_offset.py` (step 19's matched size), gripper component set to 0 (inert, step 19), divided
+   by the residual cap per dimension and clipped to [-1, 1], so the residual's cap bounds it (the matched sizes are
+   0.33-0.8 of the cap on the arm dimensions). Episode seeds 3,600,000 + id.
+3. The transitions of each successful offset episode are stored with the reward training uses; at most 3 per state
+   (lowest ids first), so no single state dominates the replay. Failed offset episodes are not stored.
+
+Gate: at least 5 stored successful episodes, over at least 2 states. Otherwise there is no run 3: the reading is that
+the offset did not reach task 6's base-failing training states at this budget, and the residual-SAC line is closed.
+
+Training (`--seed_replay <collection folder>`): every stored transition is loaded into the replay before episode 1,
+flagged as from a successful episode (so it enters the 20% success share of each minibatch), and kept for the whole
+run (a protected part of the buffer the ring never overwrites; the online capacity stays 20,000). Everything else is
+run 1's: task 6, `n_action_steps` 10, training seeds 0, 1, 2, 100 episodes, 5 warm-up episodes, the same flags and
+the same training init state and environment seed per episode, so run 3 pairs with run 1 episode by episode. No
+setting is tuned on these episodes.
+
+- H4 (primary, training): pooled over the 3 seeds, training success over episodes 6-100 is higher than run 1's
+  106/285 on the same 285 pairs, exact one-sided McNemar p < 0.05 (same test and caveat as H3).
+- H1'' (held-out, same rule as H1): on init states 0-9 x evaluation seeds 18-20, 21-23, 24-26 for training seeds
+  0, 1, 2 (90 episodes never used before), the residual succeeds on at least 10 more episodes than the base, is ahead
+  for each training seed, and the exact McNemar p < 0.05.
+- H2'' (as H2): per seed, training success over episodes 6-100 not below the base's 21/40 (one-sided Fisher p >= 0.05).
+- Reported, not tested: the collection (base and offset counts per state); run 1's residuals on the same 90 held-out
+  episodes and run 3 against run 1 there; training success of runs 1 and 3 on the seeded states alone.
+- Reading: H4 met means successes found by a persistent perturbation, given to the learner, raise training success;
+  H1'' met means the residual raises task 6 on held-out states. Neither met: seeding the replay with such successes
+  does not help at this budget, and with runs 1 and 2 this closes residual SAC on task 6 (Stage 2 is next). H4 met
+  without H1'': the gain stays on the training states. The residual below the base on held-out episodes with
+  p < 0.05 is reported as a negative result, as run 2's was.
+
 ## Files
 
 - `train_online_sac.py`: training and paired evaluation (thin CLI; `--help` lists every flag).

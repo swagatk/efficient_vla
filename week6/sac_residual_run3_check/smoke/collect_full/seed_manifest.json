@@ -1,0 +1,41 @@
+{
+ "task_id": 6,
+ "states": [
+  11,
+  12
+ ],
+ "qualifying_states": [
+  11,
+  12
+ ],
+ "collect_base_episodes": 0,
+ "collect_offset_ids": 2,
+ "seed_max_per_state": 3,
+ "per_state": {
+  "11": {
+   "base": 0,
+   "offset": 1,
+   "offset_episodes": 2
+  },
+  "12": {
+   "base": 0,
+   "offset": 0,
+   "offset_episodes": 2
+  }
+ },
+ "episodes": [
+  {
+   "init_state": 11,
+   "offset_id": 1,
+   "file": "shard_0/seeds/state11_id001.npz",
+   "sha256": "f71718a0d5042a253d0e280a73880f88ab413aea4d4446b44feebdf19f29a5dc",
+   "transitions": 356
+  }
+ ],
+ "transitions": 356,
+ "gate": {
+  "min_episodes": 1,
+  "min_states": 1,
+  "passed": true
+ }
+}

@@ -6,7 +6,8 @@ from datetime import datetime, timezone
 from importlib import metadata
 
 # Paths whose uncommitted changes can affect evaluation numbers.
-DEFAULT_TRACKED_PATHS = ("baseline_performance", "hybrid_diffusion", "vla_core", "robosuite_mujoco_patch.py", "sitecustomize.py")
+DEFAULT_TRACKED_PATHS = ("baseline_performance", "hybrid_diffusion", "vla_core", "rl_based_tuning", "noise_reachability",
+                         "robosuite_mujoco_patch.py", "sitecustomize.py")
 
 
 def git_state(repo_root: str, paths=DEFAULT_TRACKED_PATHS) -> dict:
