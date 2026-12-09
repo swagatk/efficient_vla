@@ -1,0 +1,293 @@
+[{"stream_name":"stderr","time":6.915534336,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.915576695,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.915584042,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.915599729,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.517322258,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.517351827,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.517358107,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.517365262,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":8.631554664,"data":"$ nvidia-smi --query-gpu=name,memory.total,compute_cap,driver_version --format=csv,noheader\n"}
+,{"stream_name":"stdout","time":8.671571493,"data":"Tesla T4, 15360 MiB, 7.5, 580.178.04\n"}
+,{"stream_name":"stdout","time":8.671596463,"data":"Tesla T4, 15360 MiB, 7.5, 580.178.04\n"}
+,{"stream_name":"stdout","time":8.673187194,"data":"$ nvidia-smi\n"}
+,{"stream_name":"stdout","time":9.069006401,"data":"Wed Dec  9 14:52:13 2026       \n"}
+,{"stream_name":"stdout","time":9.069034626,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":9.069040623,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":9.069044694,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":9.06904876,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":9.069052649,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":9.069056673,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":9.069060526,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":9.069075621,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":9.069089878,"data":"| N/A   54C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":9.06909293,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":9.069095509,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":9.06909817,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":9.069100807,"data":"| N/A   53C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":9.069121854,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":9.069124753,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":9.069139289,"data":"\n"}
+,{"stream_name":"stdout","time":9.069142034,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":9.069144907,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":9.06914753,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":9.069150251,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":9.069152898,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":9.069155607,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":9.069159457,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":9.070968017,"data":"2 GPU(s), driver supports CUDA 13.0; 4 CPU cores; RAM 33 GB (31 GB available) -\u003e 3 evaluations at a time on GPUs 0,1\n"}
+,{"stream_name":"stdout","time":9.090994404,"data":"$ git clone https://github.com/swagatk/efficient_vla.git /tmp/efficient_vla\n"}
+,{"stream_name":"stdout","time":11.290229208,"data":"Cloning into '/tmp/efficient_vla'...\n"}
+,{"stream_name":"stdout","time":11.291192852,"data":"$ git -C /tmp/efficient_vla fetch origin \u0026\u0026 git -C /tmp/efficient_vla checkout -q 9c5a146cd14ee69f2584c659c1303b2c84ad132a\n"}
+,{"stream_name":"stdout","time":11.906005756,"data":"\n"}
+,{"stream_name":"stdout","time":11.906917228,"data":"$ git -C /tmp/efficient_vla status --porcelain\n"}
+,{"stream_name":"stdout","time":11.985772804,"data":"\n"}
+,{"stream_name":"stdout","time":11.986550483,"data":"$ git -C /tmp/efficient_vla log -1 --format='%H %s'\n"}
+,{"stream_name":"stdout","time":11.992134631,"data":"9c5a146cd14ee69f2584c659c1303b2c84ad132a Residual SAC run 3: fixes from the fresh-context review of 1ea1f0a\n"}
+,{"stream_name":"stdout","time":12.021244387,"data":"$ apt-get install -y -qq libegl1 libgles2 libgl1 \u003e /dev/null\n"}
+,{"stream_name":"stdout","time":14.424533768,"data":"\n"}
+,{"stream_name":"stdout","time":14.425320652,"data":"$ python -m pip install -q uv\n"}
+,{"stream_name":"stdout","time":18.842899526,"data":"\n"}
+,{"stream_name":"stdout","time":18.843847296,"data":"$ uv venv /tmp/venv --python 3.12\n"}
+,{"stream_name":"stdout","time":19.140794375,"data":"warning: The `--system` flag has no effect, `uv venv` always ignores virtual environments when finding a Python interpreter; did you mean `--no-managed-python`?\n"}
+,{"stream_name":"stdout","time":19.140821443,"data":"Using CPython 3.12.3 interpreter at: /usr/bin/python3.12\n"}
+,{"stream_name":"stdout","time":19.140826453,"data":"Creating virtual environment at: /tmp/venv\n"}
+,{"stream_name":"stdout","time":19.140829763,"data":"Activate with: source /tmp/venv/bin/activate\n"}
+,{"stream_name":"stdout","time":19.142625927,"data":"PyTorch build: cu130 (as pinned)\n"}
+,{"stream_name":"stdout","time":19.142647093,"data":"$ uv pip install -q --python /tmp/venv/bin/python --no-deps -r /tmp/requirements.txt\n"}
+,{"stream_name":"stdout","time":83.020395198,"data":"\n"}
+,{"stream_name":"stdout","time":83.021398905,"data":"$ uv pip install -q --python /tmp/venv/bin/python --no-deps 'lerobot @ git+https://github.com/huggingface/lerobot@b6ec0060779550c0a157ae34feb89e0cf86012a8'\n"}
+,{"stream_name":"stdout","time":92.613076441,"data":"\n"}
+,{"stream_name":"stdout","time":92.613104614,"data":"$ git clone https://github.com/Lifelong-Robot-Learning/LIBERO.git /root/LIBERO\n"}
+,{"stream_name":"stdout","time":107.008228748,"data":"Cloning into '/root/LIBERO'...\n"}
+,{"stream_name":"stdout","time":107.008254959,"data":"Updating files:  36% (405/1116)\n"}
+,{"stream_name":"stdout","time":107.008267844,"data":"Updating files:  37% (413/1116)\n"}
+,{"stream_name":"stdout","time":107.00827252,"data":"Updating files:  38% (425/1116)\n"}
+,{"stream_name":"stdout","time":107.008277013,"data":"Updating files:  39% (436/1116)\n"}
+,{"stream_name":"stdout","time":107.008281697,"data":"Updating files:  40% (447/1116)\n"}
+,{"stream_name":"stdout","time":107.008285404,"data":"Updating files:  41% (458/1116)\n"}
+,{"stream_name":"stdout","time":107.008288652,"data":"Updating files:  42% (469/1116)\n"}
+,{"stream_name":"stdout","time":107.008291829,"data":"Updating files:  43% (480/1116)\n"}
+,{"stream_name":"stdout","time":107.008295446,"data":"Updating files:  44% (492/1116)\n"}
+,{"stream_name":"stdout","time":107.008298984,"data":"Updating files:  45% (503/1116)\n"}
+,{"stream_name":"stdout","time":107.008302542,"data":"Updating files:  46% (514/1116)\n"}
+,{"stream_name":"stdout","time":107.008306545,"data":"Updating files:  47% (525/1116)\n"}
+,{"stream_name":"stdout","time":107.008309829,"data":"Updating files:  48% (536/1116)\n"}
+,{"stream_name":"stdout","time":107.008313071,"data":"Updating files:  49% (547/1116)\n"}
+,{"stream_name":"stdout","time":107.008316581,"data":"Updating files:  50% (558/1116)\n"}
+,{"stream_name":"stdout","time":107.008320085,"data":"Updating files:  51% (570/1116)\n"}
+,{"stream_name":"stdout","time":107.008323575,"data":"Updating files:  52% (581/1116)\n"}
+,{"stream_name":"stdout","time":107.008327374,"data":"Updating files:  53% (592/1116)\n"}
+,{"stream_name":"stdout","time":107.008330979,"data":"Updating files:  54% (603/1116)\n"}
+,{"stream_name":"stdout","time":107.008334512,"data":"Updating files:  55% (614/1116)\n"}
+,{"stream_name":"stdout","time":107.008338054,"data":"Updating files:  56% (625/1116)\n"}
+,{"stream_name":"stdout","time":107.00834159,"data":"Updating files:  57% (637/1116)\n"}
+,{"stream_name":"stdout","time":107.008345101,"data":"Updating files:  58% (648/1116)\n"}
+,{"stream_name":"stdout","time":107.008348576,"data":"Updating files:  59% (659/1116)\n"}
+,{"stream_name":"stdout","time":107.008352124,"data":"Updating files:  60% (670/1116)\n"}
+,{"stream_name":"stdout","time":107.008356656,"data":"Updating files:  61% (681/1116)\n"}
+,{"stream_name":"stdout","time":107.008359989,"data":"Updating files:  62% (692/1116)\n"}
+,{"stream_name":"stdout","time":107.008363614,"data":"Updating files:  63% (704/1116)\n"}
+,{"stream_name":"stdout","time":107.008367103,"data":"Updating files:  64% (715/1116)\n"}
+,{"stream_name":"stdout","time":107.008370593,"data":"Updating files:  65% (726/1116)\n"}
+,{"stream_name":"stdout","time":107.008374132,"data":"Updating files:  66% (737/1116)\n"}
+,{"stream_name":"stdout","time":107.008377527,"data":"Updating files:  67% (748/1116)\n"}
+,{"stream_name":"stdout","time":107.008380947,"data":"Updating files:  68% (759/1116)\n"}
+,{"stream_name":"stdout","time":107.008384359,"data":"Updating files:  69% (771/1116)\n"}
+,{"stream_name":"stdout","time":107.008387809,"data":"Updating files:  70% (782/1116)\n"}
+,{"stream_name":"stdout","time":107.008391395,"data":"Updating files:  71% (793/1116)\n"}
+,{"stream_name":"stdout","time":107.008394919,"data":"Updating files:  72% (804/1116)\n"}
+,{"stream_name":"stdout","time":107.008398461,"data":"Updating files:  73% (815/1116)\n"}
+,{"stream_name":"stdout","time":107.008411402,"data":"Updating files:  74% (826/1116)\n"}
+,{"stream_name":"stdout","time":107.008415276,"data":"Updating files:  75% (837/1116)\n"}
+,{"stream_name":"stdout","time":107.008418752,"data":"Updating files:  76% (849/1116)\n"}
+,{"stream_name":"stdout","time":107.00842252,"data":"Updating files:  77% (860/1116)\n"}
+,{"stream_name":"stdout","time":107.008425881,"data":"Updating files:  78% (871/1116)\n"}
+,{"stream_name":"stdout","time":107.008429069,"data":"Updating files:  79% (882/1116)\n"}
+,{"stream_name":"stdout","time":107.008432759,"data":"Updating files:  80% (893/1116)\n"}
+,{"stream_name":"stdout","time":107.008436228,"data":"Updating files:  81% (904/1116)\n"}
+,{"stream_name":"stdout","time":107.008439871,"data":"Updating files:  82% (916/1116)\n"}
+,{"stream_name":"stdout","time":107.008443814,"data":"Updating files:  83% (927/1116)\n"}
+,{"stream_name":"stdout","time":107.00844748,"data":"Updating files:  84% (938/1116)\n"}
+,{"stream_name":"stdout","time":107.008450816,"data":"Updating files:  85% (949/1116)\n"}
+,{"stream_name":"stdout","time":107.008454035,"data":"Updating files:  86% (960/1116)\n"}
+,{"stream_name":"stdout","time":107.00845733,"data":"Updating files:  87% (971/1116)\n"}
+,{"stream_name":"stdout","time":107.008461096,"data":"Updating files:  88% (983/1116)\n"}
+,{"stream_name":"stdout","time":107.008465174,"data":"Updating files:  89% (994/1116)\n"}
+,{"stream_name":"stdout","time":107.008468669,"data":"Updating files:  90% (1005/1116)\n"}
+,{"stream_name":"stdout","time":107.008472102,"data":"Updating files:  91% (1016/1116)\n"}
+,{"stream_name":"stdout","time":107.008475819,"data":"Updating files:  92% (1027/1116)\n"}
+,{"stream_name":"stdout","time":107.008479237,"data":"Updating files:  93% (1038/1116)\n"}
+,{"stream_name":"stdout","time":107.008483282,"data":"Updating files:  94% (1050/1116)\n"}
+,{"stream_name":"stdout","time":107.008487279,"data":"Updating files:  95% (1061/1116)\n"}
+,{"stream_name":"stdout","time":107.008490885,"data":"Updating files:  96% (1072/1116)\n"}
+,{"stream_name":"stdout","time":107.00849475,"data":"Updating files:  97% (1083/1116)\n"}
+,{"stream_name":"stdout","time":107.008500218,"data":"Updating files:  98% (1094/1116)\n"}
+,{"stream_name":"stdout","time":107.008504674,"data":"Updating files:  99% (1105/1116)\n"}
+,{"stream_name":"stdout","time":107.008528067,"data":"Updating files: 100% (1116/1116)\n"}
+,{"stream_name":"stdout","time":107.00853273,"data":"Updating files: 100% (1116/1116), done.\n"}
+,{"stream_name":"stdout","time":107.00922973,"data":"$ git -C /root/LIBERO checkout -q 8f1084e3132a39270c3a13ebe37270a43ece2a01\n"}
+,{"stream_name":"stdout","time":107.561094405,"data":"\n"}
+,{"stream_name":"stdout","time":107.562065833,"data":"$ uv pip install -q --python /tmp/venv/bin/python --no-deps -e /root/LIBERO\n"}
+,{"stream_name":"stdout","time":108.582141586,"data":"\n"}
+,{"stream_name":"stdout","time":108.609383338,"data":"$ /tmp/venv/bin/python -c \"\n"}
+,{"stream_name":"stdout","time":108.609407855,"data":"import torch\n"}
+,{"stream_name":"stdout","time":108.609413435,"data":"print('torch', torch.__version__, '| cuda', torch.cuda.is_available(), '|', [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())])\n"}
+,{"stream_name":"stdout","time":108.609419007,"data":"\" \n"}
+,{"stream_name":"stdout","time":118.935724499,"data":"torch 2.11.0+cu130 | cuda True | ['Tesla T4', 'Tesla T4']\n"}
+,{"stream_name":"stdout","time":118.93578409,"data":"/tmp/venv/lib/python3.12/site-packages/robosuite/__init__.py:22: SyntaxWarning: invalid escape sequence '\\ '\n"}
+,{"stream_name":"stdout","time":118.935804393,"data":"  __logo__ = \"\"\"\n"}
+,{"stream_name":"stdout","time":118.935810423,"data":"[robosuite WARNING] No private macro file found! (macros.py:53)\n"}
+,{"stream_name":"stdout","time":118.935814774,"data":"[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)\n"}
+,{"stream_name":"stdout","time":118.935820039,"data":"[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)\n"}
+,{"stream_name":"stdout","time":118.936574933,"data":"$ /tmp/venv/bin/python -c \"import mujoco; c = mujoco.GLContext(64, 64); c.make_current(); print('EGL context ok')\"\n"}
+,{"stream_name":"stdout","time":121.752113117,"data":"EGL context ok\n"}
+,{"stream_name":"stdout","time":121.752153228,"data":"[robosuite WARNING] No private macro file found! (macros.py:53)\n"}
+,{"stream_name":"stdout","time":121.752160348,"data":"[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)\n"}
+,{"stream_name":"stdout","time":121.752168918,"data":"[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)\n"}
+,{"stream_name":"stdout","time":121.752171956,"data":"Exception ignored in: \u003cfunction GLContext.__del__ at 0x7b22bc5689a0\u003e\n"}
+,{"stream_name":"stdout","time":121.752193014,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":121.752195587,"data":"  File \"/tmp/venv/lib/python3.12/site-packages/mujoco/egl/__init__.py\", line 138, in __del__\n"}
+,{"stream_name":"stdout","time":121.752198511,"data":"  File \"/tmp/venv/lib/python3.12/site-packages/mujoco/egl/__init__.py\", line 129, in free\n"}
+,{"stream_name":"stdout","time":121.752201233,"data":"TypeError: 'NoneType' object is not callable\n"}
+,{"stream_name":"stdout","time":121.752203781,"data":"$ cd /tmp/efficient_vla \u0026\u0026 /tmp/venv/bin/python -m pytest tests/ -q -p no:cacheprovider\n"}
+,{"stream_name":"stdout","time":558.458873185,"data":"........................................................................ [  5%]\n"}
+,{"stream_name":"stdout","time":558.458921878,"data":"........................................................................ [ 11%]\n"}
+,{"stream_name":"stdout","time":558.45892857,"data":"........................................................................ [ 17%]\n"}
+,{"stream_name":"stdout","time":558.458933195,"data":"........................................................................ [ 23%]\n"}
+,{"stream_name":"stdout","time":558.458938005,"data":"........................................................................ [ 28%]\n"}
+,{"stream_name":"stdout","time":558.458942982,"data":"........................................................................ [ 34%]\n"}
+,{"stream_name":"stdout","time":558.458947502,"data":"........................................................................ [ 40%]\n"}
+,{"stream_name":"stdout","time":558.458951547,"data":"........................................................................ [ 46%]\n"}
+,{"stream_name":"stdout","time":558.458955797,"data":"........................................................................ [ 51%]\n"}
+,{"stream_name":"stdout","time":558.458960106,"data":"............................................................s........... [ 57%]\n"}
+,{"stream_name":"stdout","time":558.458965626,"data":"........................................................................ [ 63%]\n"}
+,{"stream_name":"stdout","time":558.458969916,"data":"........................................................................ [ 69%]\n"}
+,{"stream_name":"stdout","time":558.45897419,"data":"........................................................................ [ 75%]\n"}
+,{"stream_name":"stdout","time":558.45898764,"data":"........................................................................ [ 80%]\n"}
+,{"stream_name":"stdout","time":558.458991837,"data":"........................................................................ [ 86%]\n"}
+,{"stream_name":"stdout","time":558.458995936,"data":"........................................................................ [ 92%]\n"}
+,{"stream_name":"stdout","time":558.45899967,"data":"........................................................................ [ 98%]\n"}
+,{"stream_name":"stdout","time":558.459003152,"data":"........................                                                 [100%]\n"}
+,{"stream_name":"stdout","time":558.459007348,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":558.459010802,"data":"tests/test_step5b.py::test_features_that_overflow_float16_are_refused\n"}
+,{"stream_name":"stdout","time":558.459014955,"data":"  /tmp/efficient_vla/noise_reachability/train_noise_awr.py:120: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stdout","time":558.459019522,"data":"    stored = np.stack(feats).astype(np.float16)\n"}
+,{"stream_name":"stdout","time":558.459023269,"data":"\n"}
+,{"stream_name":"stdout","time":558.459026571,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":558.459030332,"data":"1247 passed, 1 skipped, 1 warning in 431.63s (0:07:11)\n"}
+,{"stream_name":"stdout","time":558.459033731,"data":"[robosuite WARNING] No private macro file found! (macros.py:53)\n"}
+,{"stream_name":"stdout","time":558.459037096,"data":"[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)\n"}
+,{"stream_name":"stdout","time":558.459042284,"data":"[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)\n"}
+,{"stream_name":"stdout","time":558.459774733,"data":"$ /tmp/venv/bin/python -c \"from huggingface_hub import snapshot_download; print(snapshot_download('lerobot/smolvla_libero', revision='a24f1f380461b665158d52acd140152c79e8b36d'))\" \n"}
+,{"stream_name":"stdout","time":571.989638288,"data":"/root/.cache/huggingface/hub/models--lerobot--smolvla_libero/snapshots/a24f1f380461b665158d52acd140152c79e8b36d\n"}
+,{"stream_name":"stdout","time":571.989690647,"data":"[robosuite WARNING] No private macro file found! (macros.py:53)\n"}
+,{"stream_name":"stdout","time":571.989697255,"data":"[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)\n"}
+,{"stream_name":"stdout","time":571.989701629,"data":"[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)\n"}
+,{"stream_name":"stdout","time":571.989706211,"data":"\n"}
+,{"stream_name":"stdout","time":571.989710149,"data":"Fetching 9 files:   0%|          | 0/9 [00:00\u003c?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":571.989716826,"data":"\n"}
+,{"stream_name":"stdout","time":571.989720726,"data":"Fetching 9 files:  22%|██▏       | 2/9 [00:00\u003c00:00, 13.96it/s]\n"}
+,{"stream_name":"stdout","time":571.989725305,"data":"Fetching 9 files:  78%|███████▊  | 7/9 [00:00\u003c00:00, 15.18it/s]\n"}
+,{"stream_name":"stdout","time":571.989729199,"data":"Fetching 9 files: 100%|██████████| 9/9 [00:10\u003c00:00,  1.56s/it]\n"}
+,{"stream_name":"stdout","time":571.98973297,"data":"Fetching 9 files: 100%|██████████| 9/9 [00:10\u003c00:00,  1.15s/it]\n"}
+,{"stream_name":"stdout","time":571.990010286,"data":"base policy: /root/.cache/huggingface/hub/models--lerobot--smolvla_libero/snapshots/a24f1f380461b665158d52acd140152c79e8b36d | n_action_steps 10\n"}
+,{"stream_name":"stdout","time":576.561111042,"data":"copying /kaggle/input/sac-residual-nas10-run3/sac_residual_task6\n"}
+,{"stream_name":"stdout","time":590.53678776,"data":"['collect_run3', 'logs', 'notebook_settings.jsonl', 'wandb']\n"}
+,{"stream_name":"stdout","time":590.536817166,"data":"$ git -C /tmp/efficient_vla rev-parse HEAD\n"}
+,{"stream_name":"stdout","time":590.543389651,"data":"9c5a146cd14ee69f2584c659c1303b2c84ad132a\n"}
+,{"stream_name":"stdout","time":590.569320317,"data":"stage is train\n"}
+,{"stream_name":"stdout","time":590.594610754,"data":"stage is train\n"}
+,{"stream_name":"stdout","time":590.626332019,"data":"stage is train\n"}
+,{"stream_name":"stdout","time":590.655031964,"data":"stage is train\n"}
+,{"stream_name":"stdout","time":590.692227136,"data":"seed replay: 6255 transitions, about 0.6 GB more per training process\n"}
+,{"stream_name":"stdout","time":590.692248427,"data":"15:01 started train_nas10_run3_seed0 on GPU 0\n"}
+,{"stream_name":"stdout","time":595.695030871,"data":"15:02 started train_nas10_run3_seed1 on GPU 1\n"}
+,{"stream_name":"stdout","time":600.700449418,"data":"15:02 started train_nas10_run3_seed2 on GPU 0\n"}
+,{"stream_name":"stdout","time":1205.714857175,"data":"15:12 train_nas10_run3_seed0 ['[train] ep 4/100 init 20: success=0 steps=520 mean20=0.50 (warm-up) |delta| [0.27000001072883606, 0.27000001072883606, 0.27000001072883606, 0.2800000011920929, 0.2800000011920929, 0.27000001072883606, 0.27000001072883606]']\n"}
+,{"stream_name":"stdout","time":1205.718253791,"data":"15:12 train_nas10_run3_seed1 ['[train] ep 5/100 init 26: success=0 steps=520 mean20=0.20 (warm-up) |delta| [0.27000001072883606, 0.25, 0.27000001072883606, 0.27000001072883606, 0.28999999165534973, 0.27000001072883606, 0.25999999046325684]']\n"}
+,{"stream_name":"stdout","time":1205.718279607,"data":"15:12 train_nas10_run3_seed2 ['[train] ep 3/100 init 12: success=0 steps=520 mean20=0.33 (warm-up) |delta| [0.2800000011920929, 0.2800000011920929, 0.27000001072883606, 0.27000001072883606, 0.2800000011920929, 0.27000001072883606, 0.2800000011920929]']\n"}
+,{"stream_name":"stdout","time":1805.734907305,"data":"15:22 train_nas10_run3_seed0 ['[train] ep 8/100 init 10: success=0 steps=520 mean20=0.38 |delta| [0.36000001430511475, 0.3400000035762787, 0.36000001430511475, 0.20999999344348907, 0.5, 0.3799999952316284, 0.5400000214576721]']\n"}
+,{"stream_name":"stdout","time":1805.737006616,"data":"15:22 train_nas10_run3_seed1 ['[train] ep 10/100 init 37: success=0 steps=520 mean20=0.10 |delta| [0.4099999964237213, 0.8799999952316284, 0.5400000214576721, 0.41999998688697815, 0.6800000071525574, 0.7799999713897705, 0.7099999785423279]']\n"}
+,{"stream_name":"stdout","time":1805.738491616,"data":"15:22 train_nas10_run3_seed2 ['[train] ep 7/100 init 12: success=0 steps=520 mean20=0.29 |delta| [0.23000000417232513, 0.36000001430511475, 0.28999999165534973, 0.25999999046325684, 0.5299999713897705, 0.41999998688697815, 0.7400000095367432]']\n"}
+,{"stream_name":"stdout","time":2405.735833477,"data":"15:32 train_nas10_run3_seed0 ['[train] ep 13/100 init 30: success=1 steps=214 mean20=0.54 |delta| [0.27000001072883606, 0.30000001192092896, 0.4300000071525574, 0.23000000417232513, 0.3700000047683716, 0.3199999928474426, 0.25]']\n"}
+,{"stream_name":"stdout","time":2405.736970311,"data":"15:32 train_nas10_run3_seed1 ['[train] ep 17/100 init 19: success=1 steps=283 mean20=0.29 |delta| [0.5899999737739563, 0.8199999928474426, 0.6299999952316284, 0.7300000190734863, 0.6600000262260437, 0.5099999904632568, 0.6399999856948853]']\n"}
+,{"stream_name":"stdout","time":2405.737927194,"data":"15:32 train_nas10_run3_seed2 ['[train] ep 10/100 init 13: success=0 steps=520 mean20=0.20 |delta| [0.3100000023841858, 0.49000000953674316, 0.5899999737739563, 0.2199999988079071, 0.49000000953674316, 0.4099999964237213, 0.5600000023841858]']\n"}
+,{"stream_name":"stdout","time":3005.75174017,"data":"15:42 train_nas10_run3_seed0 ['[train] ep 17/100 init 35: success=0 steps=520 mean20=0.47 |delta| [0.41999998688697815, 0.5199999809265137, 0.46000000834465027, 0.4699999988079071, 0.36000001430511475, 0.33000001311302185, 0.44999998807907104]']\n"}
+,{"stream_name":"stdout","time":3005.753203106,"data":"15:42 train_nas10_run3_seed1 ['[train] ep 23/100 init 28: success=0 steps=520 mean20=0.30 |delta| [0.6600000262260437, 0.7200000286102295, 0.699999988079071, 0.44999998807907104, 0.6399999856948853, 0.3799999952316284, 0.5799999833106995]']\n"}
+,{"stream_name":"stdout","time":3005.754433534,"data":"15:42 train_nas10_run3_seed2 ['[train] ep 15/100 init 20: success=0 steps=520 mean20=0.27 |delta| [0.7599999904632568, 0.38999998569488525, 0.5699999928474426, 0.41999998688697815, 0.3400000035762787, 0.6499999761581421, 0.3400000035762787]']\n"}
+,{"stream_name":"stdout","time":3605.760486432,"data":"15:52 train_nas10_run3_seed0 ['[train] ep 20/100 init 47: success=0 steps=520 mean20=0.40 |delta| [0.3499999940395355, 0.4699999988079071, 0.2800000011920929, 0.5, 0.3799999952316284, 0.7300000190734863, 0.5]']\n"}
+,{"stream_name":"stdout","time":3605.76193781,"data":"15:52 train_nas10_run3_seed1 ['[train] ep 29/100 init 22: success=0 steps=520 mean20=0.35 |delta| [0.5, 0.699999988079071, 0.49000000953674316, 0.5199999809265137, 0.7300000190734863, 0.46000000834465027, 0.36000001430511475]']\n"}
+,{"stream_name":"stdout","time":3605.763254261,"data":"15:52 train_nas10_run3_seed2 ['[train] ep 18/100 init 24: success=0 steps=520 mean20=0.22 |delta| [0.6100000143051147, 0.6499999761581421, 0.4699999988079071, 0.41999998688697815, 0.7699999809265137, 0.5699999928474426, 0.47999998927116394]']\n"}
+,{"stream_name":"stdout","time":4205.768685338,"data":"16:02 train_nas10_run3_seed0 ['[train] ep 26/100 init 44: success=1 steps=382 mean20=0.45 |delta| [0.4000000059604645, 0.6700000166893005, 0.46000000834465027, 0.3100000023841858, 0.550000011920929, 0.699999988079071, 0.7699999809265137]']\n"}
+,{"stream_name":"stdout","time":4205.768721479,"data":"16:02 train_nas10_run3_seed1 ['[train] ep 35/100 init 11: success=0 steps=520 mean20=0.40 |delta| [0.6700000166893005, 0.4699999988079071, 0.6499999761581421, 0.5899999737739563, 0.6000000238418579, 0.6399999856948853, 0.5600000023841858]']\n"}
+,{"stream_name":"stdout","time":4205.769271368,"data":"16:02 train_nas10_run3_seed2 ['[train] ep 22/100 init 35: success=0 steps=520 mean20=0.15 |delta| [0.4000000059604645, 0.699999988079071, 0.7099999785423279, 0.7200000286102295, 0.6800000071525574, 0.4399999976158142, 0.5199999809265137]']\n"}
+,{"stream_name":"stdout","time":4805.781635284,"data":"16:12 train_nas10_run3_seed0 ['[train] ep 31/100 init 43: success=0 steps=520 mean20=0.50 |delta| [0.5899999737739563, 0.5199999809265137, 0.6100000143051147, 0.4000000059604645, 0.36000001430511475, 0.49000000953674316, 0.46000000834465027]']\n"}
+,{"stream_name":"stdout","time":4805.781671457,"data":"16:12 train_nas10_run3_seed1 ['[train] ep 43/100 init 34: success=1 steps=199 mean20=0.55 |delta| [0.4300000071525574, 0.4399999976158142, 0.5, 0.5, 0.4399999976158142, 0.47999998927116394, 0.6299999952316284]']\n"}
+,{"stream_name":"stdout","time":4805.78167562,"data":"16:12 train_nas10_run3_seed2 ['[train] ep 25/100 init 32: success=1 steps=274 mean20=0.15 |delta| [0.3700000047683716, 0.5299999713897705, 0.3700000047683716, 0.47999998927116394, 0.4000000059604645, 0.3700000047683716, 0.5]']\n"}
+,{"stream_name":"stdout","time":5405.793745522,"data":"16:22 train_nas10_run3_seed0 ['[train] ep 35/100 init 10: success=0 steps=520 mean20=0.45 |delta| [0.6399999856948853, 0.6200000047683716, 0.6100000143051147, 0.3700000047683716, 0.6100000143051147, 0.4399999976158142, 0.6800000071525574]']\n"}
+,{"stream_name":"stdout","time":5405.793794843,"data":"16:22 train_nas10_run3_seed1 ['[train] ep 50/100 init 17: success=1 steps=217 mean20=0.55 |delta| [0.4000000059604645, 0.38999998569488525, 0.36000001430511475, 0.46000000834465027, 0.5600000023841858, 0.4099999964237213, 0.4099999964237213]']\n"}
+,{"stream_name":"stdout","time":5405.794704406,"data":"16:22 train_nas10_run3_seed2 ['[train] ep 29/100 init 32: success=1 steps=305 mean20=0.20 |delta| [0.3100000023841858, 0.3499999940395355, 0.3700000047683716, 0.41999998688697815, 0.5699999928474426, 0.6299999952316284, 0.36000001430511475]']\n"}
+,{"stream_name":"stdout","time":6005.800353584,"data":"16:32 train_nas10_run3_seed0 ['[train] ep 39/100 init 29: success=0 steps=520 mean20=0.50 |delta| [0.6200000047683716, 0.25999999046325684, 0.5299999713897705, 0.3199999928474426, 0.5099999904632568, 0.6299999952316284, 0.41999998688697815]']\n"}
+,{"stream_name":"stdout","time":6005.801473058,"data":"16:32 train_nas10_run3_seed1 ['[train] ep 55/100 init 13: success=0 steps=520 mean20=0.55 |delta| [0.5, 0.6000000238418579, 0.6399999856948853, 0.5699999928474426, 0.6700000166893005, 0.44999998807907104, 0.5400000214576721]']\n"}
+,{"stream_name":"stdout","time":6005.803604989,"data":"16:32 train_nas10_run3_seed2 ['[train] ep 35/100 init 38: success=1 steps=224 mean20=0.30 |delta| [0.4699999988079071, 0.38999998569488525, 0.5299999713897705, 0.3799999952316284, 0.33000001311302185, 0.49000000953674316, 0.49000000953674316]']\n"}
+,{"stream_name":"stdout","time":6605.810592695,"data":"16:42 train_nas10_run3_seed0 ['[train] ep 43/100 init 10: success=0 steps=520 mean20=0.40 |delta| [0.5899999737739563, 0.3199999928474426, 0.5400000214576721, 0.5299999713897705, 0.699999988079071, 0.6800000071525574, 0.4300000071525574]']\n"}
+,{"stream_name":"stdout","time":6605.811903575,"data":"16:42 train_nas10_run3_seed1 ['[train] ep 62/100 init 44: success=0 steps=520 mean20=0.40 |delta| [0.4699999988079071, 0.7200000286102295, 0.8299999833106995, 0.7799999713897705, 0.5400000214576721, 0.6200000047683716, 0.6200000047683716]']\n"}
+,{"stream_name":"stdout","time":6605.812893948,"data":"16:42 train_nas10_run3_seed2 ['[train] ep 39/100 init 28: success=0 steps=520 mean20=0.35 |delta| [0.6700000166893005, 0.7599999904632568, 0.3499999940395355, 0.6899999976158142, 0.6000000238418579, 0.7200000286102295, 0.6299999952316284]']\n"}
+,{"stream_name":"stdout","time":7205.821746295,"data":"16:52 train_nas10_run3_seed0 ['[train] ep 47/100 init 31: success=1 steps=274 mean20=0.35 |delta| [0.4699999988079071, 0.5099999904632568, 0.3199999928474426, 0.4699999988079071, 0.4699999988079071, 0.5799999833106995, 0.3100000023841858]']\n"}
+,{"stream_name":"stdout","time":7205.821802111,"data":"16:52 train_nas10_run3_seed1 ['[train] ep 68/100 init 43: success=0 steps=520 mean20=0.45 |delta| [0.5199999809265137, 0.550000011920929, 0.4399999976158142, 0.5199999809265137, 0.7799999713897705, 0.550000011920929, 0.5]']\n"}
+,{"stream_name":"stdout","time":7205.823020133,"data":"16:52 train_nas10_run3_seed2 ['[train] ep 44/100 init 49: success=1 steps=300 mean20=0.50 |delta| [0.3199999928474426, 0.38999998569488525, 0.28999999165534973, 0.38999998569488525, 0.27000001072883606, 0.47999998927116394, 0.25]']\n"}
+,{"stream_name":"stdout","time":7805.834381788,"data":"17:02 train_nas10_run3_seed0 ['[train] ep 50/100 init 34: success=0 steps=520 mean20=0.25 |delta| [0.550000011920929, 0.7200000286102295, 0.4099999964237213, 0.5400000214576721, 0.5, 0.3499999940395355, 0.4300000071525574]']\n"}
+,{"stream_name":"stdout","time":7805.836215468,"data":"17:02 train_nas10_run3_seed1 ['[train] ep 75/100 init 34: success=0 steps=520 mean20=0.40 |delta| [0.5699999928474426, 0.5799999833106995, 0.6000000238418579, 0.5099999904632568, 0.5199999809265137, 0.4099999964237213, 0.5600000023841858]']\n"}
+,{"stream_name":"stdout","time":7805.837610795,"data":"17:02 train_nas10_run3_seed2 ['[train] ep 48/100 init 10: success=0 steps=520 mean20=0.60 |delta| [0.47999998927116394, 0.5799999833106995, 0.41999998688697815, 0.6399999856948853, 0.6100000143051147, 0.7200000286102295, 0.5699999928474426]']\n"}
+,{"stream_name":"stdout","time":8405.842229297,"data":"17:12 train_nas10_run3_seed0 ['[train] ep 53/100 init 28: success=0 steps=520 mean20=0.15 |delta| [0.38999998569488525, 0.6499999761581421, 0.6399999856948853, 0.5199999809265137, 0.3499999940395355, 0.6600000262260437, 0.4300000071525574]']\n"}
+,{"stream_name":"stdout","time":8405.843447976,"data":"17:12 train_nas10_run3_seed1 ['[train] ep 82/100 init 39: success=0 steps=520 mean20=0.50 |delta| [0.5899999737739563, 0.550000011920929, 0.5600000023841858, 0.5299999713897705, 0.7599999904632568, 0.5, 0.5299999713897705]']\n"}
+,{"stream_name":"stdout","time":8405.84445476,"data":"17:12 train_nas10_run3_seed2 ['[train] ep 51/100 init 38: success=0 steps=520 mean20=0.55 |delta| [0.7900000214576721, 0.49000000953674316, 0.5899999737739563, 0.8199999928474426, 0.44999998807907104, 0.3400000035762787, 0.38999998569488525]']\n"}
+,{"stream_name":"stdout","time":9005.851402804,"data":"17:22 train_nas10_run3_seed0 ['[train] ep 58/100 init 37: success=0 steps=520 mean20=0.20 |delta| [0.4399999976158142, 0.46000000834465027, 0.4000000059604645, 0.6600000262260437, 0.7400000095367432, 0.4099999964237213, 0.550000011920929]']\n"}
+,{"stream_name":"stdout","time":9005.851439985,"data":"17:22 train_nas10_run3_seed1 ['[train] ep 89/100 init 28: success=0 steps=520 mean20=0.50 |delta| [0.7300000190734863, 0.5199999809265137, 0.5799999833106995, 0.46000000834465027, 0.699999988079071, 0.8999999761581421, 0.4000000059604645]']\n"}
+,{"stream_name":"stdout","time":9005.851445672,"data":"17:22 train_nas10_run3_seed2 ['[train] ep 55/100 init 22: success=0 steps=520 mean20=0.40 |delta| [0.6100000143051147, 0.7300000190734863, 0.46000000834465027, 0.4699999988079071, 0.6000000238418579, 0.5, 0.6600000262260437]']\n"}
+,{"stream_name":"stdout","time":9605.862031917,"data":"17:32 train_nas10_run3_seed0 ['[train] ep 62/100 init 37: success=0 steps=520 mean20=0.25 |delta| [0.550000011920929, 0.5, 0.5600000023841858, 0.3199999928474426, 0.6399999856948853, 0.5600000023841858, 0.5]']\n"}
+,{"stream_name":"stdout","time":9605.863742525,"data":"17:32 train_nas10_run3_seed1 ['[train] ep 95/100 init 11: success=0 steps=520 mean20=0.45 |delta| [0.6600000262260437, 0.4699999988079071, 0.49000000953674316, 0.4000000059604645, 0.5099999904632568, 0.5600000023841858, 0.7400000095367432]']\n"}
+,{"stream_name":"stdout","time":9605.864928534,"data":"17:32 train_nas10_run3_seed2 ['[train] ep 59/100 init 49: success=0 steps=520 mean20=0.45 |delta| [0.7099999785423279, 0.5099999904632568, 0.5699999928474426, 0.6299999952316284, 0.6299999952316284, 0.6700000166893005, 0.5]']\n"}
+,{"stream_name":"stdout","time":10085.867797856,"data":"17:40 train_nas10_run3_seed1 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":10205.870823188,"data":"17:42 train_nas10_run3_seed0 ['[train] ep 66/100 init 15: success=0 steps=520 mean20=0.25 |delta| [0.6600000262260437, 0.6000000238418579, 0.6200000047683716, 0.7400000095367432, 0.4699999988079071, 0.6800000071525574, 0.550000011920929]']\n"}
+,{"stream_name":"stdout","time":10205.871496345,"data":"17:42 train_nas10_run3_seed2 ['[train] ep 63/100 init 29: success=0 steps=520 mean20=0.35 |delta| [0.699999988079071, 0.49000000953674316, 0.8100000023841858, 0.7900000214576721, 0.5299999713897705, 0.5, 0.5899999737739563]']\n"}
+,{"stream_name":"stdout","time":10805.875882757,"data":"17:52 train_nas10_run3_seed0 ['[train] ep 70/100 init 31: success=0 steps=520 mean20=0.25 |delta| [0.6700000166893005, 0.44999998807907104, 0.4699999988079071, 0.33000001311302185, 0.5099999904632568, 0.7099999785423279, 0.7099999785423279]']\n"}
+,{"stream_name":"stdout","time":10805.87708887,"data":"17:52 train_nas10_run3_seed2 ['[train] ep 66/100 init 21: success=1 steps=273 mean20=0.25 |delta| [0.3100000023841858, 0.3100000023841858, 0.6100000143051147, 0.6499999761581421, 0.47999998927116394, 0.33000001311302185, 0.7099999785423279]']\n"}
+,{"stream_name":"stdout","time":11405.880236971,"data":"18:02 train_nas10_run3_seed0 ['[train] ep 74/100 init 29: success=0 steps=520 mean20=0.35 |delta| [0.47999998927116394, 0.6800000071525574, 0.5899999737739563, 0.4399999976158142, 0.699999988079071, 0.6499999761581421, 0.6700000166893005]']\n"}
+,{"stream_name":"stdout","time":11405.88134771,"data":"18:02 train_nas10_run3_seed2 ['[train] ep 70/100 init 10: success=0 steps=520 mean20=0.25 |delta| [0.4399999976158142, 0.44999998807907104, 0.5199999809265137, 0.6200000047683716, 0.5199999809265137, 0.4399999976158142, 0.6600000262260437]']\n"}
+,{"stream_name":"stdout","time":12005.887770458,"data":"18:12 train_nas10_run3_seed0 ['[train] ep 78/100 init 47: success=1 steps=234 mean20=0.30 |delta| [0.44999998807907104, 0.5400000214576721, 0.4300000071525574, 0.4699999988079071, 0.4300000071525574, 0.4399999976158142, 0.5]']\n"}
+,{"stream_name":"stdout","time":12005.888909496,"data":"18:12 train_nas10_run3_seed2 ['[train] ep 74/100 init 31: success=0 steps=520 mean20=0.25 |delta| [0.3799999952316284, 0.38999998569488525, 0.6499999761581421, 0.5600000023841858, 0.4399999976158142, 0.3400000035762787, 0.47999998927116394]']\n"}
+,{"stream_name":"stdout","time":12605.897931739,"data":"18:22 train_nas10_run3_seed0 ['[train] ep 83/100 init 20: success=0 steps=520 mean20=0.35 |delta| [0.41999998688697815, 0.4699999988079071, 0.6700000166893005, 0.3700000047683716, 0.5, 0.8199999928474426, 0.5299999713897705]']\n"}
+,{"stream_name":"stdout","time":12605.899248018,"data":"18:22 train_nas10_run3_seed2 ['[train] ep 78/100 init 27: success=0 steps=520 mean20=0.20 |delta| [0.3199999928474426, 0.33000001311302185, 0.7799999713897705, 0.800000011920929, 0.4399999976158142, 0.6700000166893005, 0.47999998927116394]']\n"}
+,{"stream_name":"stdout","time":13205.902687985,"data":"18:32 train_nas10_run3_seed0 ['[train] ep 88/100 init 23: success=0 steps=520 mean20=0.45 |delta| [0.5, 0.4300000071525574, 0.6299999952316284, 0.5, 0.7400000095367432, 0.44999998807907104, 0.7300000190734863]']\n"}
+,{"stream_name":"stdout","time":13205.903849065,"data":"18:32 train_nas10_run3_seed2 ['[train] ep 84/100 init 30: success=0 steps=520 mean20=0.35 |delta| [0.6299999952316284, 0.4399999976158142, 0.5400000214576721, 0.5299999713897705, 0.5099999904632568, 0.6700000166893005, 0.5199999809265137]']\n"}
+,{"stream_name":"stdout","time":13805.906657559,"data":"18:42 train_nas10_run3_seed0 ['[train] ep 92/100 init 45: success=0 steps=520 mean20=0.35 |delta| [0.8700000047683716, 0.7099999785423279, 0.8199999928474426, 0.75, 0.6700000166893005, 0.5600000023841858, 0.5899999737739563]']\n"}
+,{"stream_name":"stdout","time":13805.90781349,"data":"18:42 train_nas10_run3_seed2 ['[train] ep 88/100 init 18: success=1 steps=209 mean20=0.35 |delta| [0.38999998569488525, 0.4099999964237213, 0.41999998688697815, 0.4099999964237213, 0.7200000286102295, 0.5899999737739563, 0.5400000214576721]']\n"}
+,{"stream_name":"stdout","time":14405.913670315,"data":"18:52 train_nas10_run3_seed0 ['[train] ep 96/100 init 34: success=0 steps=520 mean20=0.40 |delta| [0.5799999833106995, 0.5, 0.75, 0.5299999713897705, 0.7400000095367432, 0.5099999904632568, 0.4699999988079071]']\n"}
+,{"stream_name":"stdout","time":14405.914364552,"data":"18:52 train_nas10_run3_seed2 ['[train] ep 91/100 init 26: success=0 steps=520 mean20=0.35 |delta| [0.44999998807907104, 0.8199999928474426, 0.4099999964237213, 0.550000011920929, 0.5299999713897705, 0.6299999952316284, 0.6600000262260437]']\n"}
+,{"stream_name":"stdout","time":14945.918495603,"data":"19:01 train_nas10_run3_seed0 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":15005.915280558,"data":"19:02 train_nas10_run3_seed2 ['[train] ep 95/100 init 23: success=0 steps=520 mean20=0.30 |delta| [0.5, 0.5899999737739563, 0.5400000214576721, 0.6299999952316284, 0.5099999904632568, 0.46000000834465027, 0.3100000023841858]']\n"}
+,{"stream_name":"stdout","time":15425.916463791,"data":"19:09 train_nas10_run3_seed2 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":15487.633702882,"data":"{'train_nas10_run3_seed1': 0, 'train_nas10_run3_seed0': 0, 'train_nas10_run3_seed2': 0} (0 = all episodes done, 3 = time limit: add this output as input and run again)\n"}
+,{"stream_name":"stdout","time":15493.336606333,"data":"seed 0: 100/100 episodes done (last episode index 99), 36 successes; last 20: 8/20\n"}
+,{"stream_name":"stdout","time":15494.010273409,"data":"seed 1: 100/100 episodes done (last episode index 99), 41 successes; last 20: 8/20\n"}
+,{"stream_name":"stdout","time":15494.010314965,"data":"seed 2: 100/100 episodes done (last episode index 99), 30 successes; last 20: 6/20\n"}
+,{"stream_name":"stdout","time":15494.01033052,"data":"seed 0: episodes 6-100 33/95 vs base 21/40; one-sided Fisher p (deficit) = 0.0423 -\u003e H2 fails\n"}
+,{"stream_name":"stdout","time":15494.010336677,"data":"seed 1: episodes 6-100 40/95 vs base 21/40; one-sided Fisher p (deficit) = 0.1791 -\u003e H2 holds\n"}
+,{"stream_name":"stdout","time":15494.010342396,"data":"seed 2: episodes 6-100 28/95 vs base 21/40; one-sided Fisher p (deficit) = 0.0100 -\u003e H2 fails\n"}
+,{"stream_name":"stdout","time":15494.010347195,"data":"episodes 6-100, 285 pairs: nas10_run3 101, nas10_run1 106; only nas10_run3 56, only nas10_run1 61; one-sided exact McNemar p = 0.7104 -\u003e H4 not met\n"}
+,{"stream_name":"stdout","time":15494.054467616,"data":"stage is train\n"}
+,{"stream_name":"stdout","time":15494.089245171,"data":"$ cd '/kaggle/working/sac_residual_task6' \u0026\u0026 zip -q -r /kaggle/working/sac_residual_task6_results.zip . -x '*.pt' '*.npz' '*/videos/*' '*.mp4' 'wandb/*'\n"}
+,{"stream_name":"stdout","time":15494.131407354,"data":"\n"}
+,{"stream_name":"stdout","time":15494.13143249,"data":"$ du -h /kaggle/working/sac_residual_task6_results.zip; du -sh /kaggle/working/sac_residual_task6\n"}
+,{"stream_name":"stdout","time":15494.141738836,"data":"40K\t/kaggle/working/sac_residual_task6_results.zip\n"}
+,{"stream_name":"stdout","time":15494.141763063,"data":"8.9G\t/kaggle/working/sac_residual_task6\n"}
+,{"stream_name":"stderr","time":15499.709554706,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":15499.709595416,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":15499.916319195,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":15499.916349206,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":15500.720767923,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":15500.828333628,"data":"[NbConvertApp] Writing 86550 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":15503.617497469,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":15504.499399882,"data":"[NbConvertApp] Writing 468162 bytes to __results__.html\n"}
+]

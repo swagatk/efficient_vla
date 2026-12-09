@@ -1,0 +1,145 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 14851.88it/s]
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+[collect] base init 20 k 0: success=0 steps=520
+[collect] base init 20 k 1: success=0 steps=520
+[collect] base init 20 k 2: success=0 steps=520
+[collect] offset init 20 id 0: success=0 steps=520
+[collect] offset init 20 id 1: success=0 steps=520
+[collect] offset init 20 id 2: success=0 steps=520
+[collect] offset init 20 id 3: success=0 steps=520
+[collect] offset init 20 id 4: success=0 steps=520
+[collect] offset init 20 id 5: success=0 steps=520
+[collect] offset init 20 id 6: success=0 steps=520
+[collect] offset init 20 id 7: success=0 steps=520
+[collect] offset init 20 id 8: success=0 steps=520
+[collect] offset init 20 id 9: success=0 steps=520
+[collect] offset init 20 id 10: success=0 steps=520
+[collect] offset init 20 id 11: success=0 steps=520
+[collect] offset init 20 id 12: success=0 steps=520
+[collect] offset init 20 id 13: success=0 steps=520
+[collect] offset init 20 id 14: success=0 steps=520
+[collect] offset init 20 id 15: success=0 steps=520
+[collect] offset init 20 id 16: success=0 steps=520
+[collect] offset init 20 id 17: success=0 steps=520
+[collect] offset init 20 id 18: success=0 steps=520
+[collect] offset init 20 id 19: success=0 steps=520
+[collect] base init 21 k 0: success=0 steps=520
+[collect] base init 21 k 1: success=0 steps=520
+[collect] base init 21 k 2: success=0 steps=520
+[collect] offset init 21 id 0: success=1 steps=201
+[collect] offset init 21 id 1: success=0 steps=520
+[collect] offset init 21 id 2: success=0 steps=520
+[collect] offset init 21 id 3: success=0 steps=520
+[collect] offset init 21 id 4: success=1 steps=200
+[collect] offset init 21 id 5: success=0 steps=520
+[collect] offset init 21 id 6: success=0 steps=520
+[collect] offset init 21 id 7: success=0 steps=520
+[collect] offset init 21 id 8: success=1 steps=266
+[collect] offset init 21 id 9: success=1 steps=312
+[collect] offset init 21 id 10: success=1 steps=273
+[collect] offset init 21 id 11: success=0 steps=520
+[collect] offset init 21 id 12: success=0 steps=520
+[collect] offset init 21 id 13: success=0 steps=520
+[collect] offset init 21 id 14: success=0 steps=520
+[collect] offset init 21 id 15: success=0 steps=520
+[collect] offset init 21 id 16: success=1 steps=358
+[collect] offset init 21 id 17: success=1 steps=258
+[collect] offset init 21 id 18: success=0 steps=520
+[collect] offset init 21 id 19: success=0 steps=520
+[collect] base init 22 k 0: success=0 steps=520
+[collect] base init 22 k 1: success=0 steps=520
+[collect] base init 22 k 2: success=0 steps=520
+[collect] offset init 22 id 0: success=1 steps=201
+[collect] offset init 22 id 1: success=0 steps=520
+[collect] offset init 22 id 2: success=0 steps=520
+[collect] offset init 22 id 3: success=1 steps=218
+[collect] offset init 22 id 4: success=0 steps=520
+[collect] offset init 22 id 5: success=1 steps=201
+[collect] offset init 22 id 6: success=0 steps=520
+[collect] offset init 22 id 7: success=1 steps=193
+[collect] offset init 22 id 8: success=0 steps=520
+[collect] offset init 22 id 9: success=0 steps=520
+[collect] offset init 22 id 10: success=1 steps=268
+[collect] offset init 22 id 11: success=1 steps=207
+[collect] offset init 22 id 12: success=1 steps=202
+[collect] offset init 22 id 13: success=1 steps=213
+[collect] offset init 22 id 14: success=1 steps=226
+[collect] offset init 22 id 15: success=0 steps=520
+[collect] offset init 22 id 16: success=0 steps=520
+[collect] offset init 22 id 17: success=1 steps=222
+[collect] offset init 22 id 18: success=0 steps=520
+[collect] offset init 22 id 19: success=1 steps=196
+[collect] base init 23 k 0: success=1 steps=205
+[collect] base init 23 k 1: success=0 steps=520
+[collect] base init 23 k 2: success=1 steps=232
+[collect] base init 24 k 0: success=1 steps=276
+[collect] base init 24 k 1: success=1 steps=222
+[collect] base init 24 k 2: success=1 steps=224
+[collect] base init 25 k 0: success=0 steps=520
+[collect] base init 25 k 1: success=1 steps=203
+[collect] base init 25 k 2: success=0 steps=520
+[collect] base init 26 k 0: success=0 steps=520
+[collect] base init 26 k 1: success=1 steps=213
+[collect] base init 26 k 2: success=0 steps=520
+[collect] base init 27 k 0: success=0 steps=520
+[collect] base init 27 k 1: success=0 steps=520
+[collect] base init 27 k 2: success=0 steps=520
+[collect] offset init 27 id 0: success=0 steps=520
+[collect] offset init 27 id 1: success=0 steps=520
+[collect] offset init 27 id 2: success=0 steps=520
+[collect] offset init 27 id 3: success=0 steps=520
+[collect] offset init 27 id 4: success=1 steps=251
+[collect] offset init 27 id 5: success=0 steps=520
+[collect] offset init 27 id 6: success=0 steps=520
+[collect] offset init 27 id 7: success=0 steps=520
+[collect] offset init 27 id 8: success=0 steps=520
+[collect] offset init 27 id 9: success=0 steps=520
+[collect] offset init 27 id 10: success=0 steps=520
+[collect] offset init 27 id 11: success=0 steps=520
+[collect] offset init 27 id 12: success=0 steps=520
+[collect] offset init 27 id 13: success=0 steps=520
+[collect] offset init 27 id 14: success=0 steps=520
+[collect] offset init 27 id 15: success=0 steps=520
+[collect] offset init 27 id 16: success=0 steps=520
+[collect] offset init 27 id 17: success=0 steps=520
+[collect] offset init 27 id 18: success=0 steps=520
+[collect] offset init 27 id 19: success=0 steps=520
+[collect] base init 28 k 0: success=0 steps=520
+[collect] base init 28 k 1: success=0 steps=520
+[collect] base init 28 k 2: success=1 steps=392
+[collect] base init 29 k 0: success=0 steps=520
+[collect] base init 29 k 1: success=0 steps=520
+[collect] base init 29 k 2: success=0 steps=520
+[collect] offset init 29 id 0: success=0 steps=520
+[collect] offset init 29 id 1: success=0 steps=520
+[collect] offset init 29 id 2: success=0 steps=520
+[collect] offset init 29 id 3: success=1 steps=312
+[collect] offset init 29 id 4: success=0 steps=520
+[collect] offset init 29 id 5: success=1 steps=455
+[collect] offset init 29 id 6: success=0 steps=520
+[collect] offset init 29 id 7: success=0 steps=520
+[collect] offset init 29 id 8: success=0 steps=520
+[collect] offset init 29 id 9: success=0 steps=520
+[collect] offset init 29 id 10: success=0 steps=520
+[collect] offset init 29 id 11: success=1 steps=212
+[collect] offset init 29 id 12: success=1 steps=201
+[collect] offset init 29 id 13: success=1 steps=492
+[collect] offset init 29 id 14: success=0 steps=520
+[collect] offset init 29 id 15: success=0 steps=520
+[collect] offset init 29 id 16: success=0 steps=520
+[collect] offset init 29 id 17: success=0 steps=520
+[collect] offset init 29 id 18: success=0 steps=520
+[collect] offset init 29 id 19: success=0 steps=520

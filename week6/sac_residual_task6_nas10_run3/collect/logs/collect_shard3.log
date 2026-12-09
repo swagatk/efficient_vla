@@ -1,0 +1,85 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 61/489 [00:00<00:00, 595.44it/s]Loading weights:  27%|██▋       | 131/489 [00:00<00:00, 623.80it/s]Loading weights:  40%|███▉      | 194/489 [00:00<00:00, 578.69it/s]Loading weights:  52%|█████▏    | 253/489 [00:00<00:00, 565.81it/s]Loading weights:  70%|███████   | 343/489 [00:00<00:00, 673.91it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 764.94it/s]
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+[collect] base init 40 k 0: success=1 steps=222
+[collect] base init 40 k 1: success=0 steps=520
+[collect] base init 40 k 2: success=1 steps=227
+[collect] base init 41 k 0: success=1 steps=214
+[collect] base init 41 k 1: success=1 steps=210
+[collect] base init 41 k 2: success=1 steps=205
+[collect] base init 42 k 0: success=0 steps=520
+[collect] base init 42 k 1: success=0 steps=520
+[collect] base init 42 k 2: success=0 steps=520
+[collect] offset init 42 id 0: success=0 steps=520
+[collect] offset init 42 id 1: success=1 steps=235
+[collect] offset init 42 id 2: success=1 steps=232
+[collect] offset init 42 id 3: success=1 steps=196
+[collect] offset init 42 id 4: success=1 steps=206
+[collect] offset init 42 id 5: success=1 steps=201
+[collect] offset init 42 id 6: success=0 steps=520
+[collect] offset init 42 id 7: success=1 steps=208
+[collect] offset init 42 id 8: success=1 steps=237
+[collect] offset init 42 id 9: success=0 steps=520
+[collect] offset init 42 id 10: success=1 steps=210
+[collect] offset init 42 id 11: success=1 steps=204
+[collect] offset init 42 id 12: success=1 steps=213
+[collect] offset init 42 id 13: success=0 steps=520
+[collect] offset init 42 id 14: success=0 steps=520
+[collect] offset init 42 id 15: success=0 steps=520
+[collect] offset init 42 id 16: success=1 steps=222
+[collect] offset init 42 id 17: success=0 steps=520
+[collect] offset init 42 id 18: success=0 steps=520
+[collect] offset init 42 id 19: success=0 steps=520
+[collect] base init 43 k 0: success=0 steps=520
+[collect] base init 43 k 1: success=1 steps=222
+[collect] base init 43 k 2: success=0 steps=520
+[collect] base init 44 k 0: success=1 steps=414
+[collect] base init 44 k 1: success=0 steps=520
+[collect] base init 44 k 2: success=1 steps=210
+[collect] base init 45 k 0: success=1 steps=217
+[collect] base init 45 k 1: success=0 steps=520
+[collect] base init 45 k 2: success=0 steps=520
+[collect] base init 46 k 0: success=0 steps=520
+[collect] base init 46 k 1: success=0 steps=520
+[collect] base init 46 k 2: success=0 steps=520
+[collect] offset init 46 id 0: success=0 steps=520
+[collect] offset init 46 id 1: success=1 steps=340
+[collect] offset init 46 id 2: success=0 steps=520
+[collect] offset init 46 id 3: success=0 steps=520
+[collect] offset init 46 id 4: success=0 steps=520
+[collect] offset init 46 id 5: success=0 steps=520
+[collect] offset init 46 id 6: success=0 steps=520
+[collect] offset init 46 id 7: success=0 steps=520
+[collect] offset init 46 id 8: success=0 steps=520
+[collect] offset init 46 id 9: success=1 steps=288
+[collect] offset init 46 id 10: success=0 steps=520
+[collect] offset init 46 id 11: success=0 steps=520
+[collect] offset init 46 id 12: success=0 steps=520
+[collect] offset init 46 id 13: success=0 steps=520
+[collect] offset init 46 id 14: success=1 steps=231
+[collect] offset init 46 id 15: success=0 steps=520
+[collect] offset init 46 id 16: success=0 steps=520
+[collect] offset init 46 id 17: success=0 steps=520
+[collect] offset init 46 id 18: success=1 steps=209
+[collect] offset init 46 id 19: success=0 steps=520
+[collect] base init 47 k 0: success=0 steps=520
+[collect] base init 47 k 1: success=1 steps=233
+[collect] base init 47 k 2: success=0 steps=520
+[collect] base init 48 k 0: success=1 steps=198
+[collect] base init 48 k 1: success=0 steps=520
+[collect] base init 48 k 2: success=1 steps=198
+[collect] base init 49 k 0: success=1 steps=353
+[collect] base init 49 k 1: success=0 steps=520
+[collect] base init 49 k 2: success=1 steps=261
