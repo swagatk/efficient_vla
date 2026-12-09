@@ -132,7 +132,10 @@ setting is tuned on these episodes.
   for each training seed, and the exact McNemar p < 0.05.
 - H2'' (as H2): per seed, training success over episodes 6-100 not below the base's 21/40 (one-sided Fisher p >= 0.05).
 - Reported, not tested: the collection (base and offset counts per state); run 1's residuals on the same 90 held-out
-  episodes and run 3 against run 1 there; training success of runs 1 and 3 on the seeded states alone.
+  episodes and run 3 against run 1 there; training success of runs 1 and 3 on the seeded states alone. Added
+  2026-12-09 after the code review, before any collection episode: per kept episode, how many arm components of the
+  offset exceed the cap and are executed clipped (9 of offset ids 0-19 have at least one), so the seeds are step 19's
+  offsets only up to that clip; and H4 per training seed alongside the pooled test.
 - Reading: H4 met means successes found by a persistent perturbation, given to the learner, raise training success;
   H1'' met means the residual raises task 6 on held-out states. Neither met: seeding the replay with such successes
   does not help at this budget, and with runs 1 and 2 this closes residual SAC on task 6 (Stage 2 is next). H4 met

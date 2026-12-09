@@ -53,3 +53,33 @@ and part 2 run when the GPU was free.
   (`smoke/offset_check.json`).
 
 Not committed: `smoke/**/*.npz`, `smoke/**/*.pt`, `smoke/**/wandb/` (260 MB).
+
+## Fresh-context review (2026-12-09, of `1ea1f0a`)
+
+No blocker in the method: README, code and notebook agree; no path from evaluation states or seeds into the seed
+data; collection, training and evaluation episode seeds are disjoint and below 2**32; run 3 pairs with run 1
+(init state and environment seed per episode unchanged); runs 1-2 code paths unchanged. Acted on:
+
+- Notebook pinned to run 2's commit (`REPO_REF`): pinned to the run-3 commit before the kernel push.
+- RAM: training kept a second copy of the seed rows for the whole run; now freed after loading, and the train
+  stage's RAM check counts the seed rows.
+- Collection settings were not checked between shards or against training: the manifest now records them
+  (`SEED_SETTING_KEYS`: task, policy, chunk length, cap, image size, reward, offset scale, ...), finalize refuses
+  shards that differ, and training refuses a seed replay collected with other settings (`check_seed_settings`).
+- A resumed replay was checked only for the number of protected rows; their content is now compared with the seed
+  files.
+- Offset ids per state must be exactly 0..N-1 (a count could hide a wrong id).
+- Offsets beyond the cap are executed clipped (9 of ids 0-19 have an arm component beyond it): the manifest records
+  the clipped components per kept episode, and the README lists them as reported.
+- Time estimate of the collect stage raised from 2-3 h to 3-9 h (the time limit and resume cover a second session).
+
+Not changed: the H4 test treats training episodes as independent (caveat already stated for H3); H4 is reported per
+seed as well. Tests for the fixes in `tests/test_sac_residual_seed_replay.py` (44 in all).
+
+
+Mutation check of the review fixes (`mutation/train_online_sac_review_fixes.txt`: `finalize_seeds`,
+`check_seed_settings`, `load_seed_replay`): 44 of 51 killed in the first pass; the one real gap (the settings
+message's list of differing keys, line 535 `!=` to `==`) is killed after the test was tightened. The rest change
+nothing observable: `settings[1]` for `settings[0]` (lists the same keys), the error message's list length, the
+first row's delta for another row's (constant over the episode) or all 7 components for the 6 arm ones (gripper 0),
+JSON indent, and `parts[1]` for `parts[0]`.

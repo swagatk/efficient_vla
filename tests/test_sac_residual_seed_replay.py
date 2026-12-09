@@ -571,3 +571,69 @@ def test_a_changed_file_in_rl_or_offset_code_marks_the_run_dirty(tmp_path, folde
     assert git_state(str(tmp_path))["git_dirty"] is False
     f.write_text("x = 2\n")
     assert git_state(str(tmp_path))["git_dirty"] is True
+
+
+# ---- review of 1ea1f0a: settings, ids, clipped components, resumed content ----------------------------------------
+
+def test_manifest_records_the_collection_settings_and_clipped_components(tmp_path, monkeypatch):
+    path = _manifest(tmp_path, monkeypatch)
+    m = json.loads(path.read_text())
+    assert m["settings"]["task_id"] == 3 and m["settings"]["base_n_action_steps"] == 10
+    assert np.allclose(m["settings"]["max_residual"], 0.06) and m["settings"]["residual_image_size"] == SIZE
+    cap = t.max_residual_per_dim(t.parse_args([]), [0.4] * 7)
+    for e in m["episodes"]:
+        assert e["clipped_arm_dims"] == int((np.abs(t.offset_delta(e["offset_id"], cap)[:6]) == 1.0).sum())
+
+
+def test_finalize_refuses_shards_run_with_other_settings(tmp_path, monkeypatch):
+    _setup(monkeypatch)
+    assert t.collect_seeds(_collect_args(tmp_path / "a", "--collect_states", "10-11")) == 0
+    assert t.collect_seeds(_collect_args(tmp_path / "b", "--collect_states", "12",
+                                         "--residual_scale_std", "0.2")) == 0
+    args = t.parse_args(["--collect_finalize", "--collect_offset_ids", "10", "--checkpoint_dir", str(tmp_path)])
+    with pytest.raises(SystemExit, match=r"different settings: \[.max_residual., .residual_scale_std.\]$"):
+        t.finalize_seeds(args)
+
+
+def test_finalize_refuses_offset_ids_other_than_0_to_n_minus_1(tmp_path, monkeypatch):
+    _collect_in_shards(tmp_path, monkeypatch)
+    f = tmp_path / "shard_1" / "collect_offset.csv"
+    f.write_text(f.read_text().replace(f",{t.COLLECT_OFFSET_SEED + 9},12,", f",{t.COLLECT_OFFSET_SEED + 10},12,"))
+    args = t.parse_args(["--collect_finalize", "--collect_offset_ids", "10", "--checkpoint_dir", str(tmp_path)])
+    with pytest.raises(SystemExit, match=r"offset episodes missing on \[12\]"):
+        t.finalize_seeds(args)
+
+
+@pytest.mark.parametrize("flag, value", [("--residual_scale_std", "0.2"), ("--success_bonus", "10"),
+                                         ("--task_id", "4")])
+def test_train_refuses_a_seed_replay_collected_with_other_settings(tmp_path, monkeypatch, flag, value):
+    path = _manifest(tmp_path, monkeypatch)
+    _patch_train(monkeypatch)
+    _setup(monkeypatch, wins=lambda i, s: False)
+    with pytest.raises(SystemExit, match="other settings"):
+        t.train(_train_args(tmp_path / "run", "--seed_replay", str(path), flag, value))
+
+
+def test_check_seed_settings_accepts_the_collection_settings():
+    args = t.parse_args([])
+    cap = t.max_residual_per_dim(args, [0.4] * 7)
+    settings = {k: getattr(args, k, None) for k in t.SEED_SETTING_KEYS}
+    settings.update(max_residual=cap.tolist(), base_n_action_steps=10)
+    t.check_seed_settings(settings, args, cap, 10)
+    with pytest.raises(SystemExit, match="base_n_action_steps"):
+        t.check_seed_settings(settings, args, cap, 5)
+
+
+def test_train_refuses_a_resumed_replay_whose_protected_rows_changed(tmp_path, monkeypatch):
+    path = _manifest(tmp_path, monkeypatch)
+    _patch_train(monkeypatch)
+    _setup(monkeypatch, wins=lambda i, s: False)
+    run = tmp_path / "run"
+    assert t.train(_train_args(run, "--seed_replay", str(path), "--num_episodes", "1")) == 0
+    f = run / "replay_buffer.npz"
+    with np.load(f) as z:
+        d = {k: z[k].copy() for k in z.files}
+    d["delta"][3] += 0.5
+    np.savez(f, **d)
+    with pytest.raises(SystemExit, match="protected rows"):
+        t.train(_train_args(run, "--seed_replay", str(path)))

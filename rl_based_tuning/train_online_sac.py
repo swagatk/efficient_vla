@@ -50,6 +50,11 @@ COLLECT_BASE_SEED = 3_500_000
 COLLECT_OFFSET_SEED = 3_600_000
 COLLECT_OFFSET_ID_BASE = 100_000   # make_offset ids, apart from steps 19-20's
 SEED_MANIFEST = "seed_manifest.json"
+# Collection settings that fix what a stored transition means; every shard must agree, and training must match.
+SEED_SETTING_KEYS = ("task_id", "policy_path", "n_action_steps", "rename_map", "residual_scale", "residual_scale_std",
+                     "residual_image_size", "max_steps", "train_hard_reset", "success_bonus", "step_penalty",
+                     "collect_base_episodes", "collect_offset_ids", "collect_offset_scale", "max_residual",
+                     "base_n_action_steps")
 
 
 def parse_args(argv=None):
@@ -517,14 +522,22 @@ def finalize_seeds(args) -> int:
     from vla_core.evaluation import load_episode_rows
 
     root = Path(args.checkpoint_dir)
-    planned = {}
+    planned, settings = {}, []
     for prov in root.rglob("provenance.jsonl"):
         for line in prov.read_text().splitlines():
-            states = json.loads(line).get("settings", {}).get("collect_states_list")
-            if states is not None:
-                planned.setdefault(prov.parent, set()).update(int(i) for i in states)
+            rec = json.loads(line).get("settings", {})
+            if rec.get("collect_states_list") is not None:
+                planned.setdefault(prov.parent, set()).update(int(i) for i in rec["collect_states_list"])
+                settings.append({k: rec.get(k) for k in SEED_SETTING_KEYS})
     if not planned:
         raise SystemExit(f"no collection under {root}")
+    if any(x != settings[0] for x in settings):
+        diff = sorted({k for x in settings for k in SEED_SETTING_KEYS if x[k] != settings[0][k]})
+        raise SystemExit(f"collection folders were run with different settings: {diff}")
+    settings = settings[0]
+    for k in ("task_id", "collect_base_episodes", "collect_offset_ids"):
+        if settings[k] != getattr(args, k):
+            raise SystemExit(f"the collection ran with {k}={settings[k]!r}, finalize was given {getattr(args, k)!r}")
     folders = sorted(planned)
     shared = [i for a in folders for b in folders if a < b for i in planned[a] & planned[b]]
     if shared:
@@ -544,7 +557,8 @@ def finalize_seeds(args) -> int:
     no_base = [i for i in states if any((COLLECT_BASE_SEED + k, i) not in base_rows
                                         for k in range(args.collect_base_episodes))]
     qualifying = qualifying_states(base_rows, states, args.collect_base_episodes)
-    incomplete = [i for i in qualifying if sum(1 for (_, s) in offset_rows if s == i) != args.collect_offset_ids]
+    incomplete = [i for i in qualifying if {s - COLLECT_OFFSET_SEED for (s, si) in offset_rows if si == i}
+                  != set(range(args.collect_offset_ids))]
     unqualified = sorted({i for _, i in offset_rows} - set(qualifying))
     if stray or no_base or incomplete or unqualified:
         raise SystemExit(f"collection incomplete or inconsistent: episodes on unplanned states {stray}, base episodes "
@@ -558,13 +572,15 @@ def finalize_seeds(args) -> int:
         if not tr["terminal"][-1, 0] or not tr["from_success"].all():
             raise SystemExit(f"{path} is not a successful episode")
         episodes.append({"init_state": i, "offset_id": j, "file": str(path.relative_to(root)),
-                         "sha256": _sha256(path), "transitions": int(len(tr["reward"]))})
+                         "sha256": _sha256(path), "transitions": int(len(tr["reward"])),
+                         # arm components of the offset beyond the residual's cap, executed clipped to it
+                         "clipped_arm_dims": int((np.abs(tr["delta"][0, :6]) >= 1.0).sum())})
     per_state = {str(i): {"base": sum(int(base_rows[(COLLECT_BASE_SEED + k, i)]["success"])
                                       for k in range(args.collect_base_episodes)
                                       if (COLLECT_BASE_SEED + k, i) in base_rows),
                           "offset": sum(int(r["success"]) for (s, si), r in offset_rows.items() if si == i),
                           "offset_episodes": sum(1 for (_, si) in offset_rows if si == i)} for i in states}
-    manifest = {"task_id": args.task_id, "states": states, "qualifying_states": qualifying,
+    manifest = {"task_id": args.task_id, "settings": settings, "states": states, "qualifying_states": qualifying,
                 "collect_base_episodes": args.collect_base_episodes, "collect_offset_ids": args.collect_offset_ids,
                 "seed_max_per_state": args.seed_max_per_state, "per_state": per_state, "episodes": episodes,
                 "transitions": sum(e["transitions"] for e in episodes),
@@ -601,8 +617,22 @@ def load_seed_replay(path, eval_states) -> tuple[dict, dict]:
         parts.append(ReplayBuffer.read_transitions(f))
     arrays = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
     summary = {"manifest_sha256": _sha256(path), "episodes": len(parts), "transitions": int(len(arrays["reward"])),
-               "states": sorted({e["init_state"] for e in m["episodes"]})}
+               "states": sorted({e["init_state"] for e in m["episodes"]}), "settings": m["settings"]}
     return arrays, summary
+
+
+def check_seed_settings(settings: dict, args, max_residual, chunk_len: int) -> None:
+    """Refuse training whose settings give the seed transitions another meaning than at collection: another task,
+    base policy, chunk length, image size, cap or reward."""
+    wrong = [k for k in ("task_id", "policy_path", "n_action_steps", "rename_map", "residual_image_size",
+                         "success_bonus", "step_penalty") if settings.get(k) != getattr(args, k)]
+    if settings.get("base_n_action_steps") != chunk_len:
+        wrong.append("base_n_action_steps")
+    cap = settings.get("max_residual")
+    if cap is None or not np.array_equal(np.asarray(cap, np.float32), np.asarray(max_residual, np.float32)):
+        wrong.append("max_residual")
+    if wrong:
+        raise SystemExit(f"the seed replay was collected with other settings: {wrong}")
 
 
 def evaluate(args) -> int:
@@ -710,6 +740,8 @@ def train(args) -> int:
     task = env.task_description
     max_residual = max_residual_per_dim(args, base_action_std(base))
     run_config["max_residual"] = max_residual.tolist()
+    if run_config["seed_replay"] is not None:
+        check_seed_settings(run_config["seed_replay"]["settings"], args, max_residual, head_chunk_len(base))
     print("[train] largest residual per action dimension (env units):", np.round(max_residual, 4).tolist())
     stats = state_stats(base)
     if stats is None:
@@ -759,9 +791,12 @@ def train(args) -> int:
     if seed_arrays is not None:
         if len(buffer) == 0:  # a new run, or a resumed one that kept no replay (--save_replay 0)
             buffer.load_protected({k: v for k, v in seed_arrays.items() if k != "from_success"})
-        elif buffer.protected != n_seed:
-            raise SystemExit(f"resumed replay protects {buffer.protected} transitions, the seed replay has {n_seed}")
+        elif buffer.protected != n_seed or not all(np.array_equal(getattr(buffer, k)[:n_seed], seed_arrays[k])
+                                                   for k in ("delta", "reward", "terminal", "state", "base_action")):
+            raise SystemExit(f"the resumed replay's protected rows ({buffer.protected}) are not the seed replay's "
+                             f"{n_seed} transitions")
         print(f"[train] replay starts with {n_seed} protected seed transitions; {buffer.n_success()} flagged successes")
+        del seed_arrays  # the buffer holds them now; a second copy would cost ~0.1 MB per transition for the run
 
     append_jsonl(os.path.join(args.checkpoint_dir, "provenance.jsonl"), collect(str(REPO_ROOT), vars(args)))
     wandb.init(project=args.wandb_project, name=args.wandb_name or f"sac_residual_task{args.task_id}_seed{args.seed}",
