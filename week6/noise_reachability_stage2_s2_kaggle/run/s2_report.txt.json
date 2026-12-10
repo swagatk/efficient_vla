@@ -1,0 +1,256 @@
+{
+ "provenance": {
+  "records": 191,
+  "commit": "8b4e72af3d774294175a7df3f153d6de4eb8ac0b"
+ },
+ "harness": {
+  "same": {
+   "session0": 12
+  },
+  "episodes": 12,
+  "passes": true
+ },
+ "eligible": [
+  [
+   0,
+   33
+  ],
+  [
+   0,
+   35
+  ],
+  [
+   0,
+   39
+  ],
+  [
+   0,
+   42
+  ],
+  [
+   0,
+   49
+  ]
+ ],
+ "selected": [
+  [
+   0,
+   33
+  ],
+  [
+   0,
+   35
+  ],
+  [
+   0,
+   39
+  ],
+  [
+   0,
+   42
+  ],
+  [
+   0,
+   49
+  ]
+ ],
+ "per_state": {
+  "0/33": {
+   "sampled": [
+    0,
+    40
+   ],
+   "repeat": [
+    5,
+    40
+   ],
+   "ticket": [
+    7,
+    40
+   ],
+   "offset": [
+    1,
+    40
+   ]
+  },
+  "0/35": {
+   "sampled": [
+    0,
+    40
+   ],
+   "repeat": [
+    0,
+    40
+   ],
+   "ticket": [
+    6,
+    40
+   ],
+   "offset": [
+    1,
+    40
+   ]
+  },
+  "0/39": {
+   "sampled": [
+    0,
+    40
+   ],
+   "repeat": [
+    2,
+    40
+   ],
+   "ticket": [
+    0,
+    40
+   ],
+   "offset": [
+    0,
+    40
+   ]
+  },
+  "0/42": {
+   "sampled": [
+    0,
+    40
+   ],
+   "repeat": [
+    1,
+    40
+   ],
+   "ticket": [
+    3,
+    40
+   ],
+   "offset": [
+    0,
+    40
+   ]
+  },
+  "0/49": {
+   "sampled": [
+    0,
+    40
+   ],
+   "repeat": [
+    5,
+    40
+   ],
+   "ticket": [
+    6,
+    40
+   ],
+   "offset": [
+    3,
+    40
+   ]
+  }
+ },
+ "first_success": {
+  "0/33": {
+   "sampled": null,
+   "repeat": 2,
+   "ticket": 6,
+   "offset": 25
+  },
+  "0/35": {
+   "sampled": null,
+   "repeat": null,
+   "ticket": 3,
+   "offset": 1
+  },
+  "0/39": {
+   "sampled": null,
+   "repeat": 19,
+   "ticket": null,
+   "offset": null
+  },
+  "0/42": {
+   "sampled": null,
+   "repeat": 31,
+   "ticket": 12,
+   "offset": null
+  },
+  "0/49": {
+   "sampled": null,
+   "repeat": 25,
+   "ticket": 2,
+   "offset": 10
+  }
+ },
+ "rule": {
+  "read": true,
+  "pooled": {
+   "sampled": [
+    0,
+    200
+   ],
+   "repeat": [
+    13,
+    200
+   ],
+   "ticket": [
+    22,
+    200
+   ],
+   "offset": [
+    5,
+    200
+   ]
+  },
+  "t1_p": 9.246350819742067e-05,
+  "t1_passes": true,
+  "reading": "T1 passes: constant noise found by search yields more successes than sampling on unsearched resistant states at equal episodes",
+  "intervals_read": true,
+  "ratio_to_repeat": {
+   "ticket": [
+    0.8156437600984945,
+    3.656965193568731
+   ],
+   "offset": [
+    0.10735743091116375,
+    1.1496221523234726
+   ],
+   "sampled": [
+    0.0,
+    0.3281140893360686
+   ]
+  },
+  "ticket_reading": "the ticket keeps at least half of `repeat`'s rate (descriptive: ids shared across a task's states make this interval too narrow)",
+  "offset_reading": "the offset at least twice `repeat` is excluded"
+ },
+ "reading": "T1 passes: constant noise found by search yields more successes than sampling on unsearched resistant states at equal episodes",
+ "reported": {
+  "intervals": {
+   "sampled": [
+    0.0,
+    0.018275340355136335
+   ],
+   "repeat": [
+    0.035060708656979,
+    0.10858723650381517
+   ],
+   "ticket": [
+    0.07023316352921173,
+    0.16179621556950008
+   ],
+   "offset": [
+    0.008166166190842518,
+    0.05737435112684585
+   ]
+  },
+  "per_1000": {
+   "sampled": 0.0,
+   "repeat": 65.0,
+   "ticket": 110.0,
+   "offset": 25.0
+  },
+  "coverage": {
+   "sampled": 0,
+   "repeat": 4,
+   "ticket": 4,
+   "offset": 3
+  },
+  "mantel_haenszel_or_repeat_vs_sampled": Infinity
+ }
+}
