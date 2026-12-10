@@ -1,0 +1,202 @@
+{
+ "rows": [
+  {
+   "task": 0,
+   "state": 2,
+   "source": "step1 0/16",
+   "all50": 4,
+   "ticket_top5": 0,
+   "ticket_top10": 1,
+   "ticket_top16": 1,
+   "ticket_top25": 2,
+   "ticket_top50": 4
+  },
+  {
+   "task": 0,
+   "state": 5,
+   "source": "step1 0/16",
+   "all50": 1,
+   "ticket_top5": 0,
+   "ticket_top10": 0,
+   "ticket_top16": 0,
+   "ticket_top25": 0,
+   "ticket_top50": 1
+  },
+  {
+   "task": 0,
+   "state": 6,
+   "source": "step1 0/16",
+   "all50": 5,
+   "ticket_top5": 1,
+   "ticket_top10": 2,
+   "ticket_top16": 3,
+   "ticket_top25": 4,
+   "ticket_top50": 5
+  },
+  {
+   "task": 0,
+   "state": 7,
+   "source": "step1 0/16",
+   "all50": 0,
+   "ticket_top5": 0,
+   "ticket_top10": 0,
+   "ticket_top16": 0,
+   "ticket_top25": 0,
+   "ticket_top50": 0
+  },
+  {
+   "task": 0,
+   "state": 8,
+   "source": "step1 0/16",
+   "all50": 8,
+   "ticket_top5": 1,
+   "ticket_top10": 2,
+   "ticket_top16": 4,
+   "ticket_top25": 5,
+   "ticket_top50": 8
+  },
+  {
+   "task": 0,
+   "state": 11,
+   "source": "step8 0/32",
+   "all50": 0,
+   "ticket_top5": 0,
+   "ticket_top10": 0,
+   "ticket_top16": 0,
+   "ticket_top25": 0,
+   "ticket_top50": 0
+  },
+  {
+   "task": 0,
+   "state": 14,
+   "source": "step8 0/32",
+   "all50": 11,
+   "ticket_top5": 1,
+   "ticket_top10": 4,
+   "ticket_top16": 7,
+   "ticket_top25": 8,
+   "ticket_top50": 11
+  },
+  {
+   "task": 0,
+   "state": 27,
+   "source": "step8 0/32",
+   "all50": 0,
+   "ticket_top5": 0,
+   "ticket_top10": 0,
+   "ticket_top16": 0,
+   "ticket_top25": 0,
+   "ticket_top50": 0
+  },
+  {
+   "task": 4,
+   "state": 2,
+   "source": "step1 0/16",
+   "all50": 6,
+   "ticket_top5": 1,
+   "ticket_top10": 3,
+   "ticket_top16": 4,
+   "ticket_top25": 5,
+   "ticket_top50": 6
+  },
+  {
+   "task": 4,
+   "state": 11,
+   "source": "step8 0/32",
+   "all50": 3,
+   "ticket_top5": 0,
+   "ticket_top10": 0,
+   "ticket_top16": 0,
+   "ticket_top25": 1,
+   "ticket_top50": 3
+  },
+  {
+   "task": 4,
+   "state": 18,
+   "source": "step8 0/32",
+   "all50": 1,
+   "ticket_top5": 0,
+   "ticket_top10": 0,
+   "ticket_top16": 0,
+   "ticket_top25": 0,
+   "ticket_top50": 1
+  },
+  {
+   "task": 4,
+   "state": 26,
+   "source": "step8 0/32",
+   "all50": 1,
+   "ticket_top5": 0,
+   "ticket_top10": 0,
+   "ticket_top16": 0,
+   "ticket_top25": 0,
+   "ticket_top50": 1
+  },
+  {
+   "task": 6,
+   "state": 8,
+   "source": "step1 0/16",
+   "all50": 2,
+   "ticket_top5": 0,
+   "ticket_top10": 0,
+   "ticket_top16": 0,
+   "ticket_top25": 1,
+   "ticket_top50": 2
+  },
+  {
+   "task": 6,
+   "state": 12,
+   "source": "step8 0/32",
+   "all50": 1,
+   "ticket_top5": 0,
+   "ticket_top10": 0,
+   "ticket_top16": 0,
+   "ticket_top25": 0,
+   "ticket_top50": 1
+  },
+  {
+   "task": 6,
+   "state": 14,
+   "source": "step8 0/32",
+   "all50": 0,
+   "ticket_top5": 0,
+   "ticket_top10": 0,
+   "ticket_top16": 0,
+   "ticket_top25": 0,
+   "ticket_top50": 0
+  },
+  {
+   "task": 6,
+   "state": 20,
+   "source": "step8 0/32",
+   "all50": 1,
+   "ticket_top5": 0,
+   "ticket_top10": 0,
+   "ticket_top16": 0,
+   "ticket_top25": 0,
+   "ticket_top50": 1
+  }
+ ],
+ "pooled": {
+  "5": [
+   4,
+   80
+  ],
+  "10": [
+   12,
+   160
+  ],
+  "16": [
+   19,
+   256
+  ],
+  "25": [
+   26,
+   400
+  ],
+  "50": [
+   44,
+   800
+  ]
+ }
+}

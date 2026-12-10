@@ -2199,3 +2199,109 @@ no "keeps half" clause). The hypothesis (a redrawn offset near sampling's rate, 
 `sampled_offset1_rho0.5` 33/400 (8.2%; ratio to constant 0.76-2.32); the constant arm replicates step 19 (55/800, other
 ids; two-sided Fisher p 0.783). Unlike the noise in step 18, redrawing the arm offset does not bring success down to
 sampling's level; the run cannot tell "keeps most of the rate" from "loses some of it".
+
+## Stage 2 S2: which explorer finds successes on unseen resistant states, at equal budget? (E1, DRAFT 2026-12-10)
+
+*The user chose on 2026-12-10, before any S2 episode: held-out states 30-49, 40 episodes per state per arm, and the
+data-based hypothesis below. Final once the code passes its review and is committed.*
+
+The paper's explorer claim is that a perturbation held for the episode, found by search, solves states that ordinary
+sampling almost never solves (steps 8, 11, 18, 19). A referee will ask two things the earlier steps did not measure at
+equal cost on states nobody has searched (unsearched, not unseen: step 13 ran base `sampled` episodes, seeds
+200-207, on states 30-49 of tasks 0, 6 and 7; S2 does not use them for anything): does a per-task "golden ticket" (arXiv 2603.15757) do as well without any
+per-state search, and does sampling catch up with the same number of episodes? S2 answers with yield (successes per
+episode) and coverage (states with at least one success) per explorer, each given the same episodes on the same states.
+Coverage is what a self-improvement method needs: a state with no success gives it nothing to learn from.
+
+**Design input, no new episodes (`calibration/stage2_s2_ticket_rate.py`, `week6/stage2_s2/ticket_rate_on_resistant_states.txt`;
+exploratory).** On the 16 states of 0-29 that resisted sampling before step 16 (step 1's 0 of 16, step 8's 0 of 32),
+step 16's 50 constant noises per state succeed 44/800 (5.5%) in random order. Taken in per-task ticket order (ranked on
+the task's other map states, the state left out), the first 10, 16 and 25 ids succeed 7.5%, 7.4% and 6.5%. So the
+ticket's order helps little on these states, and the plan's E1 hypothesis ("constant noise yields at least twice the
+ticket") is not expected to hold. These states are of tasks 0, 4 and 6 only (task 7's resistant states, 33, 38 and
+47, are above 29), so the expected rates leave task 7 out.
+
+**Hypothesis.** Written before any S2 episode. On held-out states that resist sampling, at equal episodes:
+(H-a) constant noise found by search yields more successes than sampling (expected about 5.5% against under 1%);
+(H-b) a per-task ticket order yields about as many as blind constant-noise search (expected ratio 1.0-1.4, not 2 or
+more); (H-c) a constant arm offset yields about as many as constant noise (steps 19 and 20).
+
+**States.** Step 16 reserved states 30-49 of tasks 0, 4, 6, 7 (without 7/33, 7/38, 7/47) "for
+testing a method later". The ticket is such a method (chosen on 0-29), so S2 would use them, as no other unsearched
+states of these tasks exist; the cost is that a later transfer test (S6) shares them. *Screen* as step 8: the 77 states
+in rounds over tasks 0, 4, 6, 7 with the lowest state first, `sampled` ids 50000 + 40i + j (i = the state's place in
+that order, j = 0-7), then j = 8-31 on the first 30 states at 0 of 8 in screen order (a cap on cost; about 18 are
+expected, so it should not bind); *eligible* = 0 of 32. Up to S eligible states are taken in the
+same rounds, each after `check_scene.py`. The screen's episodes do not count in any arm (they selected the states).
+Expected about 10 eligible states (16 of 120 among 0-29, an estimate).
+
+**Arms**, B episodes per eligible state each, on Kaggle T4 (fixed noises are deterministic per GPU type), episode
+seed 1000 + id:
+
+| Arm | What runs | Ids on the e-th eligible state |
+|---|---|---|
+| `sampled` | base policy, ordinary sampled noise | 56000 + 100e + j, j < B |
+| `repeat` | a fresh constant noise per episode (blind search) | the same ids |
+| `ticket` | constant noise, the task's step-16 ids in ticket order: ranked by success over the task's 30 map states, ties by id | first B of 10000-10049 |
+| `offset` | base with a constant arm offset, scale 1 (step 19's `sampled_offset1`) | the same ids as `sampled` |
+
+**Budget:** up to S = 10 eligible states, B = 40 episodes per state per arm (1,600 arm episodes). B is at most 50 (the
+ticket has 50 ranked ids).
+
+**Harness, first, stops the run:** step 16's 12 committed 7/38 episodes, at least 11 of 12 equal (success and steps).
+
+**Rule.** Stratified by state (`stratified_tests`), reported with Mantel-Haenszel odds ratios and pooled rate
+ratios (`analyze_step18.ratio_interval`).
+- *Gate:* at least 4 selected states (eligible and through the scene check); otherwise not read.
+- *T1 (H-a):* `repeat` above `sampled`, exact stratified one-sided, at 0.05, read whatever `repeat`'s count (few
+  `repeat` successes are evidence against H-a, not a reason to withhold the test).
+- *H-b, H-c: interval readings, not tests* (power below), made only if `repeat` has at least 5 successes: the
+  ticket/`repeat` and offset/`repeat` rate ratios with 95% intervals; "ticket at least twice" is excluded if the upper
+  end is below 2, "offset keeps half" if the lower end is above 0.5. The ticket's interval is descriptive only: it
+  runs the same ids on every selected state of a task, and step 16's T1 showed a noise's success is shared within a
+  task, so its episodes are clustered and the interval (which treats them as independent) is too narrow.
+- *Reported:* per state and arm, successes and first-success index; coverage per arm (states with at least one
+  success); yield per 1,000 episodes with exact intervals.
+
+**Power (`calibration/stage2_s2_power.py`, `week6/stage2_s2/power.txt`; pooled exact binomials, an estimate).**
+`repeat` at 5.5%. T1 at 0.025 (stricter than the rule's 0.05, so conservative) against sampling at 0.4% (steps 8 and
+11) or a pessimistic 1%: 10 x 25: 0.94 /
+0.78; 12 x 25: 0.98 / 0.87; 10 x 40: 1.00 / 0.96. The interval readings are weak: with the ticket equal to `repeat`,
+the upper end falls below 2 with probability 0.37 (10 x 25) or 0.56 (10 x 40); a ticket truly twice as good is shown
+above `repeat` with 0.52 or 0.76; an offset equal to `repeat` "keeps half" with 0.37 or 0.56. S2 therefore measures
+H-a well and can only bound H-b and H-c.
+
+**What it cannot show.** One checkpoint and four tasks; eligible states are those the screen yields, not a random
+sample of hard states; the ticket is the step-16 ranking, not the paper's procedure (which picks one noise per task),
+because one fixed noise on one state is a single deterministic draw; budgets of 25-40 per state say nothing about
+sampling at thousands of episodes.
+
+**Compute (estimate, about 170 episodes per hour on Kaggle 2 x T4).** Screen 616 + about 430 episodes (step 8 sent 14
+of 60 states to its second part; about 6 h); arms 1,600 (about 9.5 h); about 17 h with checks: two sessions, the screen
+in the first.
+
+**Code.** `analyze_stage2_s2.py` (screen order and ids, selection, the ticket order from step 16's committed table
+(sha256-checked), the arms' ids, flags and blocks, the per-session harness, the rule and the report;
+`tests/test_analyze_stage2_s2.py`), `build_stage2_s2_notebook.py` (`tests/test_build_stage2_s2_notebook.py`), which
+writes `kaggle_stage2_s2_explorer_yield.ipynb` pinned to a clean commit; `calibration/stage2_s2_ticket_rate.py`,
+`calibration/stage2_s2_power.py`. Episodes run through the existing `deep_noise_search.py` and `check_scene.py`
+unchanged. Ids: screen 50000 + 40i + j (i = place in the screen order, j < 32), arms 56000 + 100e + j (e = place in the
+selection, j < 40), the ticket's step-16 ids 10000-10049; one fixed noise is one deterministic episode, so each block
+runs its ids sorted and the ticket's order enters only the reported first-success index.
+
+**Checks before the run (2026-12-10).**
+- Tests: the new tests and the full suite pass; the invariant checker passes.
+- Fresh-context review (research-code-reviewer, 2026-12-10): nothing wrong in T1's number. Fixed: the arms stage
+  sent all four arms of a block to one GPU (now alternating job by job, as steps 18-19); a `repeat` count under 5
+  withheld T1 (now T1 is always read and only the interval readings wait for 5); the ticket interval's clustering
+  (stated, descriptive only); the screen's cap of 30 (now stated); provenance checked at the screen and selection
+  gates; a guard on the scene-check loop; the report prints the rate intervals and the MH odds ratio; README wording
+  (selected, not eligible, states; the power level; step 13's episodes on these states; task 7 absent from the design
+  inputs).
+- Mutation check (`tools/mutation_check.py`) of `analyze_stage2_s2.py`: 162 of 167 killed (after the review's fixes) once tests were added for
+  the survivors; the five left are equivalent (a uniform shift of every id's win count, rounding digits of the offset
+  std, p exactly 0.05, and a default argument whose fallback gives the same ticket).
+- Smoke run through the real entry points (local RTX 4090, one 40-step episode per command form and one scene check;
+  `week6/stage2_s2/smoke/`): all exit 0, the result files are the ones the analysis reads, and the real provenance
+  records pass the settings check (the screen's once its protocol ids are used).
+- A cross-check: the ticket order's best ids per task are step 16's reported best tickets (10009, 10004, 10036, 10017).
