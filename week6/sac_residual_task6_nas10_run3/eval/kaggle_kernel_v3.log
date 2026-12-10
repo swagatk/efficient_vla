@@ -1,0 +1,423 @@
+[{"stream_name":"stderr","time":6.665773238,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.665825401,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.66583246,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.665837851,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.224981048,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.225017571,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.225023235,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.225027519,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":8.295560657,"data":"$ nvidia-smi --query-gpu=name,memory.total,compute_cap,driver_version --format=csv,noheader\n"}
+,{"stream_name":"stdout","time":8.33232483,"data":"Tesla T4, 15360 MiB, 7.5, 580.178.04\n"}
+,{"stream_name":"stdout","time":8.332349405,"data":"Tesla T4, 15360 MiB, 7.5, 580.178.04\n"}
+,{"stream_name":"stdout","time":8.333103542,"data":"$ nvidia-smi\n"}
+,{"stream_name":"stdout","time":8.731011337,"data":"Wed Dec  9 21:01:59 2026       \n"}
+,{"stream_name":"stdout","time":8.731035917,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":8.731040551,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":8.731044217,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":8.731047595,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":8.731050939,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":8.731054311,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":8.731057939,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":8.731061245,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":8.731064639,"data":"| N/A   57C    P8             11W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":8.731068196,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":8.731071546999999,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":8.731075297,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":8.73120292,"data":"| N/A   52C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":8.731207034,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":8.731211016,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":8.731228924,"data":"\n"}
+,{"stream_name":"stdout","time":8.731233177,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":8.731237261,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":8.731241114,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":8.731245091,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":8.731248999,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":8.731253012,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":8.73125919,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":8.732938109,"data":"2 GPU(s), driver supports CUDA 13.0; 4 CPU cores; RAM 33 GB (32 GB available) -\u003e 3 evaluations at a time on GPUs 0,1\n"}
+,{"stream_name":"stdout","time":8.750013213999999,"data":"$ git clone https://github.com/swagatk/efficient_vla.git /tmp/efficient_vla\n"}
+,{"stream_name":"stdout","time":10.697759516,"data":"Cloning into '/tmp/efficient_vla'...\n"}
+,{"stream_name":"stdout","time":10.698691268,"data":"$ git -C /tmp/efficient_vla fetch origin \u0026\u0026 git -C /tmp/efficient_vla checkout -q 9c5a146cd14ee69f2584c659c1303b2c84ad132a\n"}
+,{"stream_name":"stdout","time":11.355005979,"data":"\n"}
+,{"stream_name":"stdout","time":11.355851063,"data":"$ git -C /tmp/efficient_vla status --porcelain\n"}
+,{"stream_name":"stdout","time":11.445061624,"data":"\n"}
+,{"stream_name":"stdout","time":11.446480582,"data":"$ git -C /tmp/efficient_vla log -1 --format='%H %s'\n"}
+,{"stream_name":"stdout","time":11.45090037,"data":"9c5a146cd14ee69f2584c659c1303b2c84ad132a Residual SAC run 3: fixes from the fresh-context review of 1ea1f0a\n"}
+,{"stream_name":"stdout","time":11.477207389,"data":"$ apt-get install -y -qq libegl1 libgles2 libgl1 \u003e /dev/null\n"}
+,{"stream_name":"stdout","time":13.746280842,"data":"\n"}
+,{"stream_name":"stdout","time":13.746330636,"data":"$ python -m pip install -q uv\n"}
+,{"stream_name":"stdout","time":17.652160564,"data":"\n"}
+,{"stream_name":"stdout","time":17.652934019,"data":"$ uv venv /tmp/venv --python 3.12\n"}
+,{"stream_name":"stdout","time":17.948924021,"data":"warning: The `--system` flag has no effect, `uv venv` always ignores virtual environments when finding a Python interpreter; did you mean `--no-managed-python`?\n"}
+,{"stream_name":"stdout","time":17.948949885,"data":"Using CPython 3.12.3 interpreter at: /usr/bin/python3.12\n"}
+,{"stream_name":"stdout","time":17.948954418,"data":"Creating virtual environment at: /tmp/venv\n"}
+,{"stream_name":"stdout","time":17.948958287,"data":"Activate with: source /tmp/venv/bin/activate\n"}
+,{"stream_name":"stdout","time":17.949919686,"data":"PyTorch build: cu130 (as pinned)\n"}
+,{"stream_name":"stdout","time":17.949935692,"data":"$ uv pip install -q --python /tmp/venv/bin/python --no-deps -r /tmp/requirements.txt\n"}
+,{"stream_name":"stdout","time":66.590641568,"data":"\n"}
+,{"stream_name":"stdout","time":66.591406237,"data":"$ uv pip install -q --python /tmp/venv/bin/python --no-deps 'lerobot @ git+https://github.com/huggingface/lerobot@b6ec0060779550c0a157ae34feb89e0cf86012a8'\n"}
+,{"stream_name":"stdout","time":75.838993162,"data":"\n"}
+,{"stream_name":"stdout","time":75.839409987,"data":"$ git clone https://github.com/Lifelong-Robot-Learning/LIBERO.git /root/LIBERO\n"}
+,{"stream_name":"stdout","time":88.225098557,"data":"Cloning into '/root/LIBERO'...\n"}
+,{"stream_name":"stdout","time":88.225129088,"data":"Updating files:  37% (421/1116)\n"}
+,{"stream_name":"stdout","time":88.225134193,"data":"Updating files:  38% (425/1116)\n"}
+,{"stream_name":"stdout","time":88.225137932,"data":"Updating files:  39% (436/1116)\n"}
+,{"stream_name":"stdout","time":88.225141571,"data":"Updating files:  40% (447/1116)\n"}
+,{"stream_name":"stdout","time":88.225145012,"data":"Updating files:  41% (458/1116)\n"}
+,{"stream_name":"stdout","time":88.225148325,"data":"Updating files:  42% (469/1116)\n"}
+,{"stream_name":"stdout","time":88.225151905,"data":"Updating files:  43% (480/1116)\n"}
+,{"stream_name":"stdout","time":88.225155468,"data":"Updating files:  44% (492/1116)\n"}
+,{"stream_name":"stdout","time":88.22515945,"data":"Updating files:  45% (503/1116)\n"}
+,{"stream_name":"stdout","time":88.22516353,"data":"Updating files:  46% (514/1116)\n"}
+,{"stream_name":"stdout","time":88.225167609,"data":"Updating files:  47% (525/1116)\n"}
+,{"stream_name":"stdout","time":88.22517184,"data":"Updating files:  48% (536/1116)\n"}
+,{"stream_name":"stdout","time":88.225175607,"data":"Updating files:  49% (547/1116)\n"}
+,{"stream_name":"stdout","time":88.22517967,"data":"Updating files:  50% (558/1116)\n"}
+,{"stream_name":"stdout","time":88.225183234,"data":"Updating files:  51% (570/1116)\n"}
+,{"stream_name":"stdout","time":88.225187471,"data":"Updating files:  52% (581/1116)\n"}
+,{"stream_name":"stdout","time":88.225190947,"data":"Updating files:  53% (592/1116)\n"}
+,{"stream_name":"stdout","time":88.225194637,"data":"Updating files:  54% (603/1116)\n"}
+,{"stream_name":"stdout","time":88.225198446,"data":"Updating files:  55% (614/1116)\n"}
+,{"stream_name":"stdout","time":88.225202077,"data":"Updating files:  56% (625/1116)\n"}
+,{"stream_name":"stdout","time":88.225205993,"data":"Updating files:  57% (637/1116)\n"}
+,{"stream_name":"stdout","time":88.225210482,"data":"Updating files:  58% (648/1116)\n"}
+,{"stream_name":"stdout","time":88.225214007,"data":"Updating files:  59% (659/1116)\n"}
+,{"stream_name":"stdout","time":88.225217587,"data":"Updating files:  60% (670/1116)\n"}
+,{"stream_name":"stdout","time":88.225221336,"data":"Updating files:  61% (681/1116)\n"}
+,{"stream_name":"stdout","time":88.225225403,"data":"Updating files:  62% (692/1116)\n"}
+,{"stream_name":"stdout","time":88.225229057,"data":"Updating files:  63% (704/1116)\n"}
+,{"stream_name":"stdout","time":88.225232655,"data":"Updating files:  64% (715/1116)\n"}
+,{"stream_name":"stdout","time":88.225236736,"data":"Updating files:  65% (726/1116)\n"}
+,{"stream_name":"stdout","time":88.225240596,"data":"Updating files:  66% (737/1116)\n"}
+,{"stream_name":"stdout","time":88.225244536,"data":"Updating files:  67% (748/1116)\n"}
+,{"stream_name":"stdout","time":88.225248265,"data":"Updating files:  68% (759/1116)\n"}
+,{"stream_name":"stdout","time":88.225251738,"data":"Updating files:  69% (771/1116)\n"}
+,{"stream_name":"stdout","time":88.22525565,"data":"Updating files:  70% (782/1116)\n"}
+,{"stream_name":"stdout","time":88.225259508,"data":"Updating files:  71% (793/1116)\n"}
+,{"stream_name":"stdout","time":88.225263345,"data":"Updating files:  72% (804/1116)\n"}
+,{"stream_name":"stdout","time":88.225267216,"data":"Updating files:  73% (815/1116)\n"}
+,{"stream_name":"stdout","time":88.225271236,"data":"Updating files:  74% (826/1116)\n"}
+,{"stream_name":"stdout","time":88.22528453,"data":"Updating files:  75% (837/1116)\n"}
+,{"stream_name":"stdout","time":88.225288488,"data":"Updating files:  76% (849/1116)\n"}
+,{"stream_name":"stdout","time":88.225292419,"data":"Updating files:  77% (860/1116)\n"}
+,{"stream_name":"stdout","time":88.225296235,"data":"Updating files:  78% (871/1116)\n"}
+,{"stream_name":"stdout","time":88.225299791,"data":"Updating files:  79% (882/1116)\n"}
+,{"stream_name":"stdout","time":88.225303462,"data":"Updating files:  80% (893/1116)\n"}
+,{"stream_name":"stdout","time":88.225307352,"data":"Updating files:  81% (904/1116)\n"}
+,{"stream_name":"stdout","time":88.225311306,"data":"Updating files:  82% (916/1116)\n"}
+,{"stream_name":"stdout","time":88.22531517,"data":"Updating files:  83% (927/1116)\n"}
+,{"stream_name":"stdout","time":88.225318825,"data":"Updating files:  84% (938/1116)\n"}
+,{"stream_name":"stdout","time":88.225321947,"data":"Updating files:  85% (949/1116)\n"}
+,{"stream_name":"stdout","time":88.225325385,"data":"Updating files:  86% (960/1116)\n"}
+,{"stream_name":"stdout","time":88.225329353,"data":"Updating files:  87% (971/1116)\n"}
+,{"stream_name":"stdout","time":88.225332669,"data":"Updating files:  88% (983/1116)\n"}
+,{"stream_name":"stdout","time":88.225336303,"data":"Updating files:  89% (994/1116)\n"}
+,{"stream_name":"stdout","time":88.225339791,"data":"Updating files:  90% (1005/1116)\n"}
+,{"stream_name":"stdout","time":88.225343669,"data":"Updating files:  91% (1016/1116)\n"}
+,{"stream_name":"stdout","time":88.225347625,"data":"Updating files:  92% (1027/1116)\n"}
+,{"stream_name":"stdout","time":88.22535146,"data":"Updating files:  93% (1038/1116)\n"}
+,{"stream_name":"stdout","time":88.225355609,"data":"Updating files:  94% (1050/1116)\n"}
+,{"stream_name":"stdout","time":88.22535964,"data":"Updating files:  95% (1061/1116)\n"}
+,{"stream_name":"stdout","time":88.225363213,"data":"Updating files:  96% (1072/1116)\n"}
+,{"stream_name":"stdout","time":88.225367108,"data":"Updating files:  97% (1083/1116)\n"}
+,{"stream_name":"stdout","time":88.225370693,"data":"Updating files:  98% (1094/1116)\n"}
+,{"stream_name":"stdout","time":88.225377035,"data":"Updating files:  99% (1105/1116)\n"}
+,{"stream_name":"stdout","time":88.225381113,"data":"Updating files: 100% (1116/1116)\n"}
+,{"stream_name":"stdout","time":88.225384807,"data":"Updating files: 100% (1116/1116), done.\n"}
+,{"stream_name":"stdout","time":88.225982819,"data":"$ git -C /root/LIBERO checkout -q 8f1084e3132a39270c3a13ebe37270a43ece2a01\n"}
+,{"stream_name":"stdout","time":88.654146422,"data":"\n"}
+,{"stream_name":"stdout","time":88.655307725,"data":"$ uv pip install -q --python /tmp/venv/bin/python --no-deps -e /root/LIBERO\n"}
+,{"stream_name":"stdout","time":89.591126108,"data":"\n"}
+,{"stream_name":"stdout","time":89.61645134,"data":"$ /tmp/venv/bin/python -c \"\n"}
+,{"stream_name":"stdout","time":89.616471057,"data":"import torch\n"}
+,{"stream_name":"stdout","time":89.616475852,"data":"print('torch', torch.__version__, '| cuda', torch.cuda.is_available(), '|', [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())])\n"}
+,{"stream_name":"stdout","time":89.616480491,"data":"\" \n"}
+,{"stream_name":"stdout","time":95.877906931,"data":"torch 2.11.0+cu130 | cuda True | ['Tesla T4', 'Tesla T4']\n"}
+,{"stream_name":"stdout","time":95.877940813,"data":"/tmp/venv/lib/python3.12/site-packages/robosuite/__init__.py:22: SyntaxWarning: invalid escape sequence '\\ '\n"}
+,{"stream_name":"stdout","time":95.877946755,"data":"  __logo__ = \"\"\"\n"}
+,{"stream_name":"stdout","time":95.877963079,"data":"[robosuite WARNING] No private macro file found! (macros.py:53)\n"}
+,{"stream_name":"stdout","time":95.877967255,"data":"[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)\n"}
+,{"stream_name":"stdout","time":95.877971307,"data":"[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)\n"}
+,{"stream_name":"stdout","time":95.878773491,"data":"$ /tmp/venv/bin/python -c \"import mujoco; c = mujoco.GLContext(64, 64); c.make_current(); print('EGL context ok')\"\n"}
+,{"stream_name":"stdout","time":98.444955368,"data":"EGL context ok\n"}
+,{"stream_name":"stdout","time":98.444994042,"data":"[robosuite WARNING] No private macro file found! (macros.py:53)\n"}
+,{"stream_name":"stdout","time":98.444999962,"data":"[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)\n"}
+,{"stream_name":"stdout","time":98.44500454,"data":"[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)\n"}
+,{"stream_name":"stdout","time":98.445009277,"data":"Exception ignored in: \u003cfunction GLContext.__del__ at 0x7a6e56c2c9a0\u003e\n"}
+,{"stream_name":"stdout","time":98.445014345,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":98.445018688,"data":"  File \"/tmp/venv/lib/python3.12/site-packages/mujoco/egl/__init__.py\", line 138, in __del__\n"}
+,{"stream_name":"stdout","time":98.445023283,"data":"  File \"/tmp/venv/lib/python3.12/site-packages/mujoco/egl/__init__.py\", line 129, in free\n"}
+,{"stream_name":"stdout","time":98.445028351,"data":"TypeError: 'NoneType' object is not callable\n"}
+,{"stream_name":"stdout","time":98.445767913,"data":"$ cd /tmp/efficient_vla \u0026\u0026 /tmp/venv/bin/python -m pytest tests/ -q -p no:cacheprovider\n"}
+,{"stream_name":"stdout","time":491.545538137,"data":"........................................................................ [  5%]\n"}
+,{"stream_name":"stdout","time":491.545606984,"data":"........................................................................ [ 11%]\n"}
+,{"stream_name":"stdout","time":491.545613643,"data":"........................................................................ [ 17%]\n"}
+,{"stream_name":"stdout","time":491.545619492,"data":"........................................................................ [ 23%]\n"}
+,{"stream_name":"stdout","time":491.54562453,"data":"........................................................................ [ 28%]\n"}
+,{"stream_name":"stdout","time":491.545630242,"data":"........................................................................ [ 34%]\n"}
+,{"stream_name":"stdout","time":491.545635272,"data":"........................................................................ [ 40%]\n"}
+,{"stream_name":"stdout","time":491.545639991,"data":"........................................................................ [ 46%]\n"}
+,{"stream_name":"stdout","time":491.545644574,"data":"........................................................................ [ 51%]\n"}
+,{"stream_name":"stdout","time":491.545649404,"data":"............................................................s........... [ 57%]\n"}
+,{"stream_name":"stdout","time":491.545653757,"data":"........................................................................ [ 63%]\n"}
+,{"stream_name":"stdout","time":491.545675535,"data":"........................................................................ [ 69%]\n"}
+,{"stream_name":"stdout","time":491.54568128,"data":"........................................................................ [ 75%]\n"}
+,{"stream_name":"stdout","time":491.545695547,"data":"........................................................................ [ 80%]\n"}
+,{"stream_name":"stdout","time":491.545699884,"data":"........................................................................ [ 86%]\n"}
+,{"stream_name":"stdout","time":491.545704051,"data":"........................................................................ [ 92%]\n"}
+,{"stream_name":"stdout","time":491.545708297,"data":"........................................................................ [ 98%]\n"}
+,{"stream_name":"stdout","time":491.545712723,"data":"........................                                                 [100%]\n"}
+,{"stream_name":"stdout","time":491.545724954,"data":"=============================== warnings summary ===============================\n"}
+,{"stream_name":"stdout","time":491.545728899,"data":"tests/test_step5b.py::test_features_that_overflow_float16_are_refused\n"}
+,{"stream_name":"stdout","time":491.545733035,"data":"  /tmp/efficient_vla/noise_reachability/train_noise_awr.py:120: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stdout","time":491.545737225,"data":"    stored = np.stack(feats).astype(np.float16)\n"}
+,{"stream_name":"stdout","time":491.545740931,"data":"\n"}
+,{"stream_name":"stdout","time":491.545744666,"data":"-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"}
+,{"stream_name":"stdout","time":491.545759741,"data":"1247 passed, 1 skipped, 1 warning in 388.36s (0:06:28)\n"}
+,{"stream_name":"stdout","time":491.545763258,"data":"[robosuite WARNING] No private macro file found! (macros.py:53)\n"}
+,{"stream_name":"stdout","time":491.545766778,"data":"[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)\n"}
+,{"stream_name":"stdout","time":491.545777131,"data":"[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)\n"}
+,{"stream_name":"stdout","time":491.546498128,"data":"$ /tmp/venv/bin/python -c \"from huggingface_hub import snapshot_download; print(snapshot_download('lerobot/smolvla_libero', revision='a24f1f380461b665158d52acd140152c79e8b36d'))\" \n"}
+,{"stream_name":"stdout","time":500.63247883,"data":"/root/.cache/huggingface/hub/models--lerobot--smolvla_libero/snapshots/a24f1f380461b665158d52acd140152c79e8b36d\n"}
+,{"stream_name":"stdout","time":500.632511948,"data":"[robosuite WARNING] No private macro file found! (macros.py:53)\n"}
+,{"stream_name":"stdout","time":500.632516775,"data":"[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)\n"}
+,{"stream_name":"stdout","time":500.632520487,"data":"[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)\n"}
+,{"stream_name":"stdout","time":500.632524438,"data":"\n"}
+,{"stream_name":"stdout","time":500.632527645,"data":"Fetching 9 files:   0%|          | 0/9 [00:00\u003c?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":500.632534014,"data":"\n"}
+,{"stream_name":"stdout","time":500.632537406,"data":"Fetching 9 files:  78%|███████▊  | 7/9 [00:00\u003c00:00, 16.06it/s]\n"}
+,{"stream_name":"stdout","time":500.632542698,"data":"Fetching 9 files: 100%|██████████| 9/9 [00:06\u003c00:00,  1.12it/s]\n"}
+,{"stream_name":"stdout","time":500.632547212,"data":"Fetching 9 files: 100%|██████████| 9/9 [00:06\u003c00:00,  1.43it/s]\n"}
+,{"stream_name":"stdout","time":500.63326733,"data":"base policy: /root/.cache/huggingface/hub/models--lerobot--smolvla_libero/snapshots/a24f1f380461b665158d52acd140152c79e8b36d | n_action_steps 10\n"}
+,{"stream_name":"stdout","time":508.347004848,"data":"copying /kaggle/input/sac-residual-nas10-run1/sac_residual_task6\n"}
+,{"stream_name":"stdout","time":518.451334589,"data":"copying /kaggle/input/sac-residual-nas10-run3/sac_residual_task6\n"}
+,{"stream_name":"stdout","time":547.166326088,"data":"['collect_run3', 'diagnostic_nas10', 'eval_base_nas10', 'logs', 'nas10_run1', 'nas10_run3', 'notebook_settings.jsonl', 'wandb']\n"}
+,{"stream_name":"stdout","time":547.166356513,"data":"$ git -C /tmp/efficient_vla rev-parse HEAD\n"}
+,{"stream_name":"stdout","time":547.168020257,"data":"9c5a146cd14ee69f2584c659c1303b2c84ad132a\n"}
+,{"stream_name":"stdout","time":547.191973971,"data":"stage is eval\n"}
+,{"stream_name":"stdout","time":547.215871369,"data":"stage is eval\n"}
+,{"stream_name":"stdout","time":547.240248028,"data":"stage is eval\n"}
+,{"stream_name":"stdout","time":547.26463965,"data":"stage is eval\n"}
+,{"stream_name":"stdout","time":547.295836909,"data":"stage is eval\n"}
+,{"stream_name":"stdout","time":547.331094469,"data":"21:10 started eval_nas10_run3_train0_eval_nas10_run3_train0_s18 on GPU 0\n"}
+,{"stream_name":"stdout","time":552.333617162,"data":"21:11 started eval_nas10_run3_train0_eval_nas10_run3_train0_s19 on GPU 1\n"}
+,{"stream_name":"stdout","time":557.336576647,"data":"21:11 started eval_nas10_run3_train0_eval_nas10_run3_train0_s20 on GPU 0\n"}
+,{"stream_name":"stdout","time":562.338149028,"data":"21:11 started eval_nas10_run1_on_nas10_run3_train0_eval_nas10_run1_on_nas10_run3_train0_nas10_run1_s18 on GPU 0\n"}
+,{"stream_name":"stdout","time":1167.364244941,"data":"21:21 started eval_nas10_run3_train0_eval_nas10_run3_train0_s19 on GPU 1\n"}
+,{"stream_name":"stdout","time":1172.349179059,"data":"21:21 eval_nas10_run3_train0_eval_nas10_run3_train0_s18 ['[eval] base seed 18 init 3: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":1172.353671264,"data":"21:21 eval_nas10_run3_train0_eval_nas10_run3_train0_s20 ['[eval] base seed 20 init 4: success=1 steps=236']\n"}
+,{"stream_name":"stdout","time":1172.354732146,"data":"21:21 eval_nas10_run1_on_nas10_run3_train0_eval_nas10_run1_on_nas10_run3_train0_nas10_run1_s18 ['[eval] residual seed 18 init 7: success=1 steps=201']\n"}
+,{"stream_name":"stdout","time":1172.355772523,"data":"21:21 eval_nas10_run3_train0_eval_nas10_run3_train0_s19 ['[eval] 10 episodes to run in /kaggle/working/sac_residual_task6/nas10_run3/seed_0/eval/seed19']\n"}
+,{"stream_name":"stdout","time":1292.364370834,"data":"21:23 eval_nas10_run1_on_nas10_run3_train0_eval_nas10_run1_on_nas10_run3_train0_nas10_run1_s18 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":1352.367775116,"data":"21:24 started eval_nas10_run3_train0_eval_nas10_run3_train0_s20 on GPU 0\n"}
+,{"stream_name":"stdout","time":1357.361305493,"data":"21:24 started eval_nas10_run1_on_nas10_run3_train0_eval_nas10_run1_on_nas10_run3_train0_nas10_run1_s19 on GPU 1\n"}
+,{"stream_name":"stdout","time":1422.388660316,"data":"21:25 started eval_nas10_run3_train0_eval_nas10_run3_train0_s18 on GPU 0\n"}
+,{"stream_name":"stdout","time":1667.376059652,"data":"21:29 eval_nas10_run3_train0_eval_nas10_run3_train0_s19 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":1727.386548807,"data":"21:30 started eval_nas10_run1_on_nas10_run3_train0_eval_nas10_run1_on_nas10_run3_train0_nas10_run1_s20 on GPU 0\n"}
+,{"stream_name":"stdout","time":1792.387743482,"data":"21:31 eval_nas10_run3_train0_eval_nas10_run3_train0_s20 ['[eval] base seed 20 init 8: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":1792.391682444,"data":"21:31 eval_nas10_run1_on_nas10_run3_train0_eval_nas10_run1_on_nas10_run3_train0_nas10_run1_s19 ['[eval] residual seed 19 init 6: success=1 steps=193']\n"}
+,{"stream_name":"stdout","time":1792.392673473,"data":"21:31 eval_nas10_run3_train0_eval_nas10_run3_train0_s18 ['[eval] base seed 18 init 7: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":1792.39365682,"data":"21:31 eval_nas10_run1_on_nas10_run3_train0_eval_nas10_run1_on_nas10_run3_train0_nas10_run1_s20 ['[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]']\n"}
+,{"stream_name":"stdout","time":1912.387927747,"data":"21:33 eval_nas10_run1_on_nas10_run3_train0_eval_nas10_run1_on_nas10_run3_train0_nas10_run1_s19 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":1972.395191586,"data":"21:34 started eval_nas10_run3_train1_eval_nas10_run3_train1_s21 on GPU 0\n"}
+,{"stream_name":"stdout","time":1977.385736097,"data":"21:34 eval_nas10_run3_train0_eval_nas10_run3_train0_s20 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":2037.407624009,"data":"21:35 started eval_nas10_run3_train1_eval_nas10_run3_train1_s22 on GPU 1\n"}
+,{"stream_name":"stdout","time":2102.399578151,"data":"21:36 eval_nas10_run3_train0_eval_nas10_run3_train0_s18 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":2162.422240495,"data":"21:37 started eval_nas10_run3_train1_eval_nas10_run3_train1_s23 on GPU 0\n"}
+,{"stream_name":"stdout","time":2407.406731709,"data":"21:41 eval_nas10_run1_on_nas10_run3_train0_eval_nas10_run1_on_nas10_run3_train0_nas10_run1_s20 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":2407.408288932,"data":"21:41 eval_nas10_run3_train1_eval_nas10_run3_train1_s21 ['[eval] base seed 21 init 2: success=1 steps=211']\n"}
+,{"stream_name":"stdout","time":2407.409336443,"data":"21:41 eval_nas10_run3_train1_eval_nas10_run3_train1_s22 ['[eval] base seed 22 init 3: success=1 steps=305']\n"}
+,{"stream_name":"stdout","time":2407.410501204,"data":"21:41 eval_nas10_run3_train1_eval_nas10_run3_train1_s23 ['[eval] residual seed 23 init 0: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":2467.43471702,"data":"21:42 started eval_nas10_run1_on_nas10_run3_train1_eval_nas10_run1_on_nas10_run3_train1_nas10_run1_s21 on GPU 0\n"}
+,{"stream_name":"stdout","time":2652.433102285,"data":"21:46 started eval_nas10_run3_train1_eval_nas10_run3_train1_s22 on GPU 1\n"}
+,{"stream_name":"stdout","time":2837.458492348,"data":"21:49 started eval_nas10_run3_train1_eval_nas10_run3_train1_s21 on GPU 0\n"}
+,{"stream_name":"stdout","time":2962.466911857,"data":"21:51 started eval_nas10_run3_train1_eval_nas10_run3_train1_s23 on GPU 0\n"}
+,{"stream_name":"stdout","time":3027.469308805,"data":"21:52 eval_nas10_run1_on_nas10_run3_train1_eval_nas10_run1_on_nas10_run3_train1_nas10_run1_s21 ['[eval] residual seed 21 init 7: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":3027.470624553,"data":"21:52 eval_nas10_run3_train1_eval_nas10_run3_train1_s22 ['[eval] residual seed 22 init 7: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":3027.474857887,"data":"21:52 eval_nas10_run3_train1_eval_nas10_run3_train1_s21 ['[eval] base seed 21 init 6: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":3027.476144722,"data":"21:52 eval_nas10_run3_train1_eval_nas10_run3_train1_s23 ['[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]']\n"}
+,{"stream_name":"stdout","time":3147.462714987,"data":"21:54 eval_nas10_run1_on_nas10_run3_train1_eval_nas10_run1_on_nas10_run3_train1_nas10_run1_s21 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":3207.468385461,"data":"21:55 started eval_nas10_run1_on_nas10_run3_train1_eval_nas10_run1_on_nas10_run3_train1_nas10_run1_s22 on GPU 1\n"}
+,{"stream_name":"stdout","time":3212.4608891,"data":"21:55 eval_nas10_run3_train1_eval_nas10_run3_train1_s22 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":3272.484641654,"data":"21:56 started eval_nas10_run1_on_nas10_run3_train1_eval_nas10_run1_on_nas10_run3_train1_nas10_run1_s23 on GPU 0\n"}
+,{"stream_name":"stdout","time":3457.480075395,"data":"21:59 eval_nas10_run3_train1_eval_nas10_run3_train1_s21 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":3517.494819295,"data":"22:00 started eval_nas10_run3_train2_eval_nas10_run3_train2_s24 on GPU 0\n"}
+,{"stream_name":"stdout","time":3582.487410076,"data":"22:01 eval_nas10_run3_train1_eval_nas10_run3_train1_s23 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":3642.505241518,"data":"22:02 started eval_nas10_run3_train2_eval_nas10_run3_train2_s25 on GPU 1\n"}
+,{"stream_name":"stdout","time":3647.48637886,"data":"22:02 eval_nas10_run1_on_nas10_run3_train1_eval_nas10_run1_on_nas10_run3_train1_nas10_run1_s22 ['[eval] residual seed 22 init 7: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":3647.490369399,"data":"22:02 eval_nas10_run1_on_nas10_run3_train1_eval_nas10_run1_on_nas10_run3_train1_nas10_run1_s23 ['[eval] residual seed 23 init 5: success=1 steps=226']\n"}
+,{"stream_name":"stdout","time":3647.491479061,"data":"22:02 eval_nas10_run3_train2_eval_nas10_run3_train2_s24 ['[eval] base seed 24 init 0: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":3647.49380899,"data":"22:02 eval_nas10_run3_train2_eval_nas10_run3_train2_s25 ['[eval] 20 episodes to run in /kaggle/working/sac_residual_task6/nas10_run3/seed_2/eval/seed25']\n"}
+,{"stream_name":"stdout","time":3767.503992064,"data":"22:04 eval_nas10_run1_on_nas10_run3_train1_eval_nas10_run1_on_nas10_run3_train1_nas10_run1_s22 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":3827.521716081,"data":"22:05 started eval_nas10_run3_train2_eval_nas10_run3_train2_s26 on GPU 0\n"}
+,{"stream_name":"stdout","time":3892.508570788,"data":"22:06 eval_nas10_run1_on_nas10_run3_train1_eval_nas10_run1_on_nas10_run3_train1_nas10_run1_s23 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":3952.525385913,"data":"22:07 started eval_nas10_run1_on_nas10_run3_train2_eval_nas10_run1_on_nas10_run3_train2_nas10_run1_s24 on GPU 0\n"}
+,{"stream_name":"stdout","time":4137.533654307,"data":"22:10 started eval_nas10_run3_train2_eval_nas10_run3_train2_s25 on GPU 1\n"}
+,{"stream_name":"stdout","time":4262.540907957,"data":"22:12 started eval_nas10_run3_train2_eval_nas10_run3_train2_s24 on GPU 0\n"}
+,{"stream_name":"stdout","time":4267.517775768,"data":"22:12 eval_nas10_run3_train2_eval_nas10_run3_train2_s26 ['[eval] base seed 26 init 3: success=1 steps=226']\n"}
+,{"stream_name":"stdout","time":4267.519243802,"data":"22:12 eval_nas10_run1_on_nas10_run3_train2_eval_nas10_run1_on_nas10_run3_train2_nas10_run1_s24 ['[eval] residual seed 24 init 4: success=1 steps=276']\n"}
+,{"stream_name":"stdout","time":4267.520585521,"data":"22:12 eval_nas10_run3_train2_eval_nas10_run3_train2_s25 ['[eval] residual seed 25 init 5: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":4267.524617908,"data":"22:12 eval_nas10_run3_train2_eval_nas10_run3_train2_s24 ['[eval] 10 episodes to run in /kaggle/working/sac_residual_task6/nas10_run3/seed_2/eval/seed24']\n"}
+,{"stream_name":"stdout","time":4507.535367982,"data":"22:16 started eval_nas10_run3_train2_eval_nas10_run3_train2_s26 on GPU 0\n"}
+,{"stream_name":"stdout","time":4512.527239504,"data":"22:17 eval_nas10_run1_on_nas10_run3_train2_eval_nas10_run1_on_nas10_run3_train2_nas10_run1_s24 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":4572.555949663,"data":"22:18 started eval_nas10_run1_on_nas10_run3_train2_eval_nas10_run1_on_nas10_run3_train2_nas10_run1_s25 on GPU 1\n"}
+,{"stream_name":"stdout","time":4697.544479567,"data":"22:20 eval_nas10_run3_train2_eval_nas10_run3_train2_s25 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":4757.566499927,"data":"22:21 started eval_nas10_run1_on_nas10_run3_train2_eval_nas10_run1_on_nas10_run3_train2_nas10_run1_s26 on GPU 0\n"}
+,{"stream_name":"stdout","time":4882.563840261,"data":"22:23 eval_nas10_run3_train2_eval_nas10_run3_train2_s24 ['[eval] base seed 24 init 9: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":4882.565204227,"data":"22:23 eval_nas10_run3_train2_eval_nas10_run3_train2_s26 ['[eval] residual seed 26 init 7: success=0 steps=520']\n"}
+,{"stream_name":"stdout","time":4882.566285582,"data":"22:23 eval_nas10_run1_on_nas10_run3_train2_eval_nas10_run1_on_nas10_run3_train2_nas10_run1_s25 ['[eval] residual seed 25 init 5: success=1 steps=226']\n"}
+,{"stream_name":"stdout","time":4882.567350323,"data":"22:23 eval_nas10_run1_on_nas10_run3_train2_eval_nas10_run1_on_nas10_run3_train2_nas10_run1_s26 ['[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]']\n"}
+,{"stream_name":"stdout","time":4942.556251904,"data":"22:24 eval_nas10_run3_train2_eval_nas10_run3_train2_s24 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":5062.559799069,"data":"22:26 eval_nas10_run1_on_nas10_run3_train2_eval_nas10_run1_on_nas10_run3_train2_nas10_run1_s25 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":5122.555997068,"data":"22:27 eval_nas10_run3_train2_eval_nas10_run3_train2_s26 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":5302.55729444,"data":"22:30 eval_nas10_run1_on_nas10_run3_train2_eval_nas10_run1_on_nas10_run3_train2_nas10_run1_s26 finished with exit code 0\n"}
+,{"stream_name":"stdout","time":5363.369515463,"data":"A = base\n"}
+,{"stream_name":"stdout","time":5363.369561205,"data":"B = residual (training seed 0)\n"}
+,{"stream_name":"stdout","time":5363.369567191,"data":"\n"}
+,{"stream_name":"stdout","time":5363.369571603,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5363.36957632,"data":"   6 |  17/30 |   7/30 | [1, 2, 3, 7] | []\n"}
+,{"stream_name":"stdout","time":5363.369584295,"data":"\n"}
+,{"stream_name":"stdout","time":5363.369589212,"data":"overall: A 17/30 (56.67%), B 7/30 (23.33%)\n"}
+,{"stream_name":"stdout","time":5363.369592551,"data":"episodes (paired by task, seed, init state) succeeding only in A: 13, only in B: 3; exact McNemar p = 0.0213\n"}
+,{"stream_name":"stdout","time":5363.369595726,"data":"init states solved in only one run: 4 of 10; permutation p = 0.2538\n"}
+,{"stream_name":"stdout","time":5363.369598918,"data":"summed |successes A - successes B| per init state: 12; permutation p = 0.1286 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5363.369602093,"data":"\n"}
+,{"stream_name":"stdout","time":5364.511838999,"data":"A = base\n"}
+,{"stream_name":"stdout","time":5364.511868019,"data":"B = nas10_run1 residual (training seed 0)\n"}
+,{"stream_name":"stdout","time":5364.511873777,"data":"\n"}
+,{"stream_name":"stdout","time":5364.511878537,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5364.511882879,"data":"   6 |  17/30 |  13/30 | [0, 2, 5, 9] | [8]\n"}
+,{"stream_name":"stdout","time":5364.511887035,"data":"\n"}
+,{"stream_name":"stdout","time":5364.511891015,"data":"overall: A 17/30 (56.67%), B 13/30 (43.33%)\n"}
+,{"stream_name":"stdout","time":5364.511895284,"data":"episodes (paired by task, seed, init state) succeeding only in A: 9, only in B: 5; exact McNemar p = 0.4240\n"}
+,{"stream_name":"stdout","time":5364.511904121,"data":"init states solved in only one run: 5 of 10; permutation p = 0.0548\n"}
+,{"stream_name":"stdout","time":5364.511907719,"data":"summed |successes A - successes B| per init state: 14; permutation p = 0.0247 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5364.511910567,"data":"\n"}
+,{"stream_name":"stdout","time":5364.511924032,"data":"\n"}
+,{"stream_name":"stdout","time":5364.51192629,"data":"A = nas10_run1 residual\n"}
+,{"stream_name":"stdout","time":5364.511928565,"data":"B = nas10_run3 residual (training seed 0)\n"}
+,{"stream_name":"stdout","time":5364.511930749,"data":"\n"}
+,{"stream_name":"stdout","time":5364.5119328,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5364.511935053,"data":"   6 |  13/30 |   7/30 | [1, 3, 7, 8] | [0, 5, 9]\n"}
+,{"stream_name":"stdout","time":5364.511937333,"data":"\n"}
+,{"stream_name":"stdout","time":5364.511939384,"data":"overall: A 13/30 (43.33%), B 7/30 (23.33%)\n"}
+,{"stream_name":"stdout","time":5364.511941628,"data":"episodes (paired by task, seed, init state) succeeding only in A: 12, only in B: 6; exact McNemar p = 0.2379\n"}
+,{"stream_name":"stdout","time":5364.51194392,"data":"init states solved in only one run: 7 of 10; permutation p = 0.0047\n"}
+,{"stream_name":"stdout","time":5364.511946145,"data":"summed |successes A - successes B| per init state: 16; permutation p = 0.0019 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5364.511948413,"data":"\n"}
+,{"stream_name":"stdout","time":5365.069975366,"data":"A = base\n"}
+,{"stream_name":"stdout","time":5365.070003075,"data":"B = residual (training seed 1)\n"}
+,{"stream_name":"stdout","time":5365.070008181,"data":"\n"}
+,{"stream_name":"stdout","time":5365.070011951,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5365.07001614,"data":"   6 |  17/30 |   3/30 | [2, 3, 4, 7, 9] | []\n"}
+,{"stream_name":"stdout","time":5365.070019612,"data":"\n"}
+,{"stream_name":"stdout","time":5365.070022673,"data":"overall: A 17/30 (56.67%), B 3/30 (10.00%)\n"}
+,{"stream_name":"stdout","time":5365.070026229,"data":"episodes (paired by task, seed, init state) succeeding only in A: 16, only in B: 2; exact McNemar p = 0.0013\n"}
+,{"stream_name":"stdout","time":5365.070030134,"data":"init states solved in only one run: 5 of 10; permutation p = 0.0259\n"}
+,{"stream_name":"stdout","time":5365.070033591,"data":"summed |successes A - successes B| per init state: 14; permutation p = 0.0118 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5365.070036858,"data":"\n"}
+,{"stream_name":"stdout","time":5366.288218479,"data":"A = base\n"}
+,{"stream_name":"stdout","time":5366.288248035,"data":"B = nas10_run1 residual (training seed 1)\n"}
+,{"stream_name":"stdout","time":5366.288252554,"data":"\n"}
+,{"stream_name":"stdout","time":5366.288256145,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5366.288260163,"data":"   6 |  17/30 |  15/30 | [6, 7] | [0]\n"}
+,{"stream_name":"stdout","time":5366.288263847,"data":"\n"}
+,{"stream_name":"stdout","time":5366.288267388,"data":"overall: A 17/30 (56.67%), B 15/30 (50.00%)\n"}
+,{"stream_name":"stdout","time":5366.288271125,"data":"episodes (paired by task, seed, init state) succeeding only in A: 5, only in B: 3; exact McNemar p = 0.7266\n"}
+,{"stream_name":"stdout","time":5366.288275054,"data":"init states solved in only one run: 3 of 10; permutation p = 0.2670\n"}
+,{"stream_name":"stdout","time":5366.288278831,"data":"summed |successes A - successes B| per init state: 8; permutation p = 0.5551 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5366.288282723,"data":"\n"}
+,{"stream_name":"stdout","time":5366.288286175,"data":"\n"}
+,{"stream_name":"stdout","time":5366.288289646,"data":"A = nas10_run1 residual\n"}
+,{"stream_name":"stdout","time":5366.288304738,"data":"B = nas10_run3 residual (training seed 1)\n"}
+,{"stream_name":"stdout","time":5366.288308695,"data":"\n"}
+,{"stream_name":"stdout","time":5366.288312153,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5366.288315978,"data":"   6 |  15/30 |   3/30 | [0, 2, 3, 4, 9] | [6]\n"}
+,{"stream_name":"stdout","time":5366.288319576,"data":"\n"}
+,{"stream_name":"stdout","time":5366.288323095,"data":"overall: A 15/30 (50.00%), B 3/30 (10.00%)\n"}
+,{"stream_name":"stdout","time":5366.288326822,"data":"episodes (paired by task, seed, init state) succeeding only in A: 14, only in B: 2; exact McNemar p = 0.0042\n"}
+,{"stream_name":"stdout","time":5366.288330692,"data":"init states solved in only one run: 6 of 10; permutation p = 0.0154\n"}
+,{"stream_name":"stdout","time":5366.288334423,"data":"summed |successes A - successes B| per init state: 14; permutation p = 0.0072 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5366.288338358,"data":"\n"}
+,{"stream_name":"stdout","time":5366.865258772,"data":"A = base\n"}
+,{"stream_name":"stdout","time":5366.865284333,"data":"B = residual (training seed 2)\n"}
+,{"stream_name":"stdout","time":5366.865288965,"data":"\n"}
+,{"stream_name":"stdout","time":5366.865292579,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5366.865296523,"data":"   6 |  18/30 |   9/30 | [2, 5, 7, 9] | []\n"}
+,{"stream_name":"stdout","time":5366.865300297,"data":"\n"}
+,{"stream_name":"stdout","time":5366.865303901,"data":"overall: A 18/30 (60.00%), B 9/30 (30.00%)\n"}
+,{"stream_name":"stdout","time":5366.865307576,"data":"episodes (paired by task, seed, init state) succeeding only in A: 13, only in B: 4; exact McNemar p = 0.0490\n"}
+,{"stream_name":"stdout","time":5366.865311643,"data":"init states solved in only one run: 4 of 10; permutation p = 0.0518\n"}
+,{"stream_name":"stdout","time":5366.865315492,"data":"summed |successes A - successes B| per init state: 11; permutation p = 0.3452 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5366.865319489,"data":"\n"}
+,{"stream_name":"stdout","time":5368.009685123,"data":"A = base\n"}
+,{"stream_name":"stdout","time":5368.009712387,"data":"B = nas10_run1 residual (training seed 2)\n"}
+,{"stream_name":"stdout","time":5368.009716953,"data":"\n"}
+,{"stream_name":"stdout","time":5368.009720635,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5368.009724757,"data":"   6 |  18/30 |  18/30 | [0, 1] | []\n"}
+,{"stream_name":"stdout","time":5368.009728477,"data":"\n"}
+,{"stream_name":"stdout","time":5368.009732076,"data":"overall: A 18/30 (60.00%), B 18/30 (60.00%)\n"}
+,{"stream_name":"stdout","time":5368.009735779,"data":"episodes (paired by task, seed, init state) succeeding only in A: 6, only in B: 6; exact McNemar p = 1.0000\n"}
+,{"stream_name":"stdout","time":5368.009739652,"data":"init states solved in only one run: 2 of 10; permutation p = 0.5134\n"}
+,{"stream_name":"stdout","time":5368.009743408,"data":"summed |successes A - successes B| per init state: 6; permutation p = 0.7097 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5368.009747282,"data":"\n"}
+,{"stream_name":"stdout","time":5368.009750703,"data":"\n"}
+,{"stream_name":"stdout","time":5368.009754266,"data":"A = nas10_run1 residual\n"}
+,{"stream_name":"stdout","time":5368.009757901,"data":"B = nas10_run3 residual (training seed 2)\n"}
+,{"stream_name":"stdout","time":5368.009761651,"data":"\n"}
+,{"stream_name":"stdout","time":5368.009777249,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5368.009781395,"data":"   6 |  18/30 |   9/30 | [2, 5, 7, 9] | [0, 1]\n"}
+,{"stream_name":"stdout","time":5368.009785079,"data":"\n"}
+,{"stream_name":"stdout","time":5368.009789055,"data":"overall: A 18/30 (60.00%), B 9/30 (30.00%)\n"}
+,{"stream_name":"stdout","time":5368.009792677,"data":"episodes (paired by task, seed, init state) succeeding only in A: 12, only in B: 3; exact McNemar p = 0.0352\n"}
+,{"stream_name":"stdout","time":5368.009796618,"data":"init states solved in only one run: 6 of 10; permutation p = 0.0004\n"}
+,{"stream_name":"stdout","time":5368.009819048,"data":"summed |successes A - successes B| per init state: 15; permutation p = 0.0052 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5368.009822839,"data":"\n"}
+,{"stream_name":"stdout","time":5369.214813995,"data":"A = base\n"}
+,{"stream_name":"stdout","time":5369.214838832,"data":"B = residual, all training seeds\n"}
+,{"stream_name":"stdout","time":5369.214843135,"data":"\n"}
+,{"stream_name":"stdout","time":5369.214846519,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5369.214850247,"data":"   6 |  52/90 |  19/90 | [2, 7] | []\n"}
+,{"stream_name":"stdout","time":5369.214853872,"data":"\n"}
+,{"stream_name":"stdout","time":5369.214857126,"data":"overall: A 52/90 (57.78%), B 19/90 (21.11%)\n"}
+,{"stream_name":"stdout","time":5369.214860573,"data":"episodes (paired by task, seed, init state) succeeding only in A: 42, only in B: 9; exact McNemar p = 0.0000\n"}
+,{"stream_name":"stdout","time":5369.214864199,"data":"init states solved in only one run: 2 of 10; permutation p = 0.0019\n"}
+,{"stream_name":"stdout","time":5369.214867735,"data":"summed |successes A - successes B| per init state: 37; permutation p = 0.0000 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5369.214871321,"data":"\n"}
+,{"stream_name":"stdout","time":5371.397118143,"data":"A = base\n"}
+,{"stream_name":"stdout","time":5371.397160315,"data":"B = nas10_run1 residual, all training seeds\n"}
+,{"stream_name":"stdout","time":5371.397165068,"data":"\n"}
+,{"stream_name":"stdout","time":5371.397168347,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5371.397173585,"data":"   6 |  52/90 |  46/90 | [] | [8]\n"}
+,{"stream_name":"stdout","time":5371.397180479,"data":"\n"}
+,{"stream_name":"stdout","time":5371.39718289,"data":"overall: A 52/90 (57.78%), B 46/90 (51.11%)\n"}
+,{"stream_name":"stdout","time":5371.397185223,"data":"episodes (paired by task, seed, init state) succeeding only in A: 20, only in B: 14; exact McNemar p = 0.3915\n"}
+,{"stream_name":"stdout","time":5371.397188023,"data":"init states solved in only one run: 1 of 10; permutation p = 0.5825\n"}
+,{"stream_name":"stdout","time":5371.397190412,"data":"summed |successes A - successes B| per init state: 14; permutation p = 0.7088 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5371.39719289,"data":"\n"}
+,{"stream_name":"stdout","time":5371.397194959,"data":"\n"}
+,{"stream_name":"stdout","time":5371.397214206,"data":"A = nas10_run1 residual\n"}
+,{"stream_name":"stdout","time":5371.397218246,"data":"B = nas10_run3 residual, all training seeds\n"}
+,{"stream_name":"stdout","time":5371.397221567,"data":"\n"}
+,{"stream_name":"stdout","time":5371.397225261,"data":"task | A successes | B successes | init states solved in A but never in B | in B but never in A\n"}
+,{"stream_name":"stdout","time":5371.397240574,"data":"   6 |  46/90 |  19/90 | [2, 7, 8] | []\n"}
+,{"stream_name":"stdout","time":5371.397243985,"data":"\n"}
+,{"stream_name":"stdout","time":5371.397246974,"data":"overall: A 46/90 (51.11%), B 19/90 (21.11%)\n"}
+,{"stream_name":"stdout","time":5371.397250347,"data":"episodes (paired by task, seed, init state) succeeding only in A: 38, only in B: 11; exact McNemar p = 0.0001\n"}
+,{"stream_name":"stdout","time":5371.397255559,"data":"init states solved in only one run: 3 of 10; permutation p = 0.0033\n"}
+,{"stream_name":"stdout","time":5371.397274751,"data":"summed |successes A - successes B| per init state: 33; permutation p = 0.0000 (20000 permutations)\n"}
+,{"stream_name":"stdout","time":5371.397278948,"data":"\n"}
+,{"stream_name":"stdout","time":5371.429650147,"data":"$ cd '/kaggle/working/sac_residual_task6' \u0026\u0026 zip -q -r /kaggle/working/sac_residual_task6_results.zip . -x '*.pt' '*.npz' '*/videos/*' '*.mp4' 'wandb/*'\n"}
+,{"stream_name":"stdout","time":5371.483134926,"data":"\n"}
+,{"stream_name":"stdout","time":5371.483951345,"data":"$ du -h /kaggle/working/sac_residual_task6_results.zip; du -sh /kaggle/working/sac_residual_task6\n"}
+,{"stream_name":"stdout","time":5371.492523195,"data":"196K\t/kaggle/working/sac_residual_task6_results.zip\n"}
+,{"stream_name":"stdout","time":5371.49256988,"data":"2.3G\t/kaggle/working/sac_residual_task6\n"}
+,{"stream_name":"stderr","time":5374.130764894,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":5374.130797224,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":5374.288728924,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":5374.288772084,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":5375.074738633,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":5375.175731126,"data":"[NbConvertApp] Writing 85932 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":5377.695587102,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":5378.32149364,"data":"[NbConvertApp] Writing 465832 bytes to __results__.html\n"}
+]

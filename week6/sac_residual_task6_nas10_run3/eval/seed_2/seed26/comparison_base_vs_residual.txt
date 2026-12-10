@@ -1,0 +1,9 @@
+A = base
+B = residual
+
+task | A successes | B successes | init states solved in A but never in B | in B but never in A
+   6 |   8/10 |   1/10 | [0, 1, 2, 3, 4, 5, 9] | []
+
+overall: A 8/10 (80.00%), B 1/10 (10.00%)
+episodes (paired by task, seed, init state) succeeding only in A: 7, only in B: 0; exact McNemar p = 0.0156
+per-state permutation test: not applicable with one episode per init state in each run

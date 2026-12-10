@@ -8,9 +8,9 @@ the base failed. The private kernel `swagatk/sac-residual-nas10-run3` (2 x Tesla
 
 - version 1, stage `"collect"` (notebook `e737bc8`; `kernel-metadata.json`, `collect/kaggle_kernel_v1.log`);
 - version 2, stage `"train"` (notebook `4b5553a`; `kernel-metadata_v2.json`, input: version 1's output;
-  `train/kaggle_kernel_v2.log`).
-
-The held-out evaluation (H1'') is stage `"eval"`, version 3 of the same kernel.
+  `train/kaggle_kernel_v2.log`);
+- version 3, stage `"eval"` (notebook `60c1b81`; `kernel-metadata_v3.json`, inputs: version 2's output and
+  `swagatk/sac-residual-nas10-run1`; `eval/kaggle_kernel_v3.log`).
 
 **Collection: gate passed.** 24 seed episodes (6,255 transitions) on 9 of the 12 training init states where the
 base failed all 3 episodes.
@@ -18,6 +18,10 @@ base failed all 3 episodes.
 **Training outcome: H4 not met; H2'' fails for seeds 0 and 2.** Training success over episodes 6-100 was 101/285,
 against run 1's 106/285 on the same episodes (56 / 61 discordant, one-sided exact McNemar p = 0.71). The seeds did
 not raise training success that could be detected.
+
+**Held-out outcome: H1'' not met; the run-3 residual is worse than the base.** 19/90 against the base's 52/90 on
+the same 90 held-out episodes (42 / 9 discordant, exact McNemar p = 3.4e-6, 95% interval -47.1 to -21.7 points),
+and worse than run 1's residuals on the same episodes (46/90, p = 0.00014).
 
 ## Collection (version 1)
 
@@ -119,18 +123,74 @@ the 7 dimensions):
   stochastic head, so H2'' does not separate the learned residual from the exploration.
 - Caveat on H4 (stated before the run): episodes within one training run share the learner and are not
   independent; the test treats them as independent pairs.
-- No setting is changed on the strength of these numbers; H1'' is read from the evaluation stage either way. If
-  H1'' is also not met, the README's reading closes residual SAC on task 6 (runs 1-3), and Stage 2 is next.
+- No setting is changed on the strength of these numbers; H1'' is read from the evaluation stage either way.
+
+## Held-out evaluation (H1'', version 3)
+
+Each training seed's final checkpoint (episode index 99) against the base on held-out init states 0-9, training
+seed 0 on evaluation seeds 18-20, seed 1 on 21-23, seed 2 on 24-26 (90 episodes not used in any earlier run); the
+residual is deterministic (tanh of the mean), hard resets. Run 1's three final checkpoints were evaluated on the
+same 90 episodes in the same session (reported, not tested, as registered). The base ran in this session too.
+All 18 evaluation jobs finished with exit code 0 (21:23 to 22:30, Kaggle clock), after the test suite (1247
+passed, 1 skipped).
+
+Checks before reading: `tools/validate_run.py` passes on all 18 evaluation folders (`eval/seed_<s>/seed<e>/` and
+`eval/seed_<s>_nas10_run1/seed<e>/`: task 6, its evaluation seed, init states 0-9 once each, one commit `9c5a146`,
+clean tree, `n_action_steps` 10); the same check given a wrong evaluation seed fails, as it should. Every
+provenance record names the checkpoint of its own run and training seed. The six checkpoints the session loaded
+are byte-identical (sha256) to those archived from run 3 version 2 and run 1 version 1. The job logs hold no
+traceback; the one in the kernel log is MuJoCo's EGL context destructor from the notebook's EGL check, as before.
+The counts, tests and intervals below were recomputed locally from the CSVs (`checks/check_run3_eval.py`) and
+match the notebook's reports. The session's settings line: `eval/notebook_settings_eval.jsonl`.
+
+| Training seed | Evaluation seeds | Base | Run 3 residual | Only base / only run 3 | Exact McNemar p | 95% interval, run 3 - base | Run 1 residual (same episodes) |
+|---|---|---|---|---|---|---|---|
+| 0 | 18, 19, 20 | 17/30 | 7/30 | 13 / 3 | 0.021 | -49.0 to -4.6 points | 13/30 |
+| 1 | 21, 22, 23 | 17/30 | 3/30 | 16 / 2 | 0.0013 | -58.3 to -18.3 points | 15/30 |
+| 2 | 24, 25, 26 | 18/30 | 9/30 | 13 / 4 | 0.049 | -48.9 to -0.1 points | 18/30 |
+| Pooled (90 distinct episodes) | 18-26 | 52/90 (57.8%) | 19/90 (21.1%) | 42 / 9 | 3.4e-6 | -47.1 to -21.7 points | 46/90 (51.1%) |
+
+Reported, not tested: run 1 against the base on these episodes, 46 vs 52 (20 / 14 discordant, p = 0.39, -19.2 to
++7.0 points; per seed 13, 15, 18 vs 17, 17, 18); run 3 against run 1, 19 vs 46 (38 / 11 discordant, p = 0.00014,
+-41.6 to -14.6 points). Intervals as in runs 1 and 2 (exact, conditional on the discordant count;
+`paired_difference_ci` in `noise_reachability/compare_action_steps.py`). Reports:
+`eval/seed_<s>/comparison_base_vs_residual.txt`, `eval/seed_<s>_nas10_run1/comparison_nas10_run1.txt`,
+`eval/comparison_pooled.txt`, `eval/comparison_pooled_vs_nas10_run1.txt`.
+
+H1'' (at least 10 more successes than the base, ahead for each seed, p < 0.05) is not met: run 3 has 33 fewer
+successes, is behind for every seed, and is behind with p < 0.05 pooled and for each seed.
+
+Not available, as in run 2: the per-dimension mean |delta| on the held-out episodes; the evaluation path does not
+log it.
+
+## Overall reading
+
+- Run 3 is a negative result on all three registered tests. Seeding the replay with constant-offset successes did
+  not change training success (H4), and its deterministic residual damages the base on held-out episodes (H1''),
+  as run 2's and pilot 2's did, while run 1's residuals, evaluated on the same episodes in the same session, do
+  not (46/90 vs 52/90; 47/90 and 49/90 on evaluation seeds 0-8 and 9-17).
+- As in run 2, the damage shows only in the deterministic policy: training success with exploration on (101/285)
+  was level with run 1's (106/285), and the same session reproduces run 1 near its earlier level.
+- Not tested, one candidate explanation shared with run 2: both changes fill the replay with whole episodes
+  displaced in one direction (one exploration draw per episode in run 2, a constant offset in run 3's seed rows,
+  which stay in every minibatch's success share for the whole run). The actor's mean, which evaluation executes, is
+  fitted to the critic on that data without being executed itself during training.
+- By the reading stated before the run (`rl_based_tuning/README.md`, "Run 3"): neither H4 nor H1'' is met, so
+  seeding the replay with such successes does not help at this budget, and with runs 1 and 2 this closes residual
+  SAC on task 6. Stage 2 is next.
 
 ## Files
 
 - `kernel-metadata.json`, `kernel-metadata_v2.json`: the Kaggle kernel as pushed, versions 1 and 2.
 - `collect/`: summary, seed manifest, per-shard provenance and CSVs, shard logs, notebook settings, kernel log.
 - `train/`: H2'' and H4 as written by the notebook, provenance per seed, training logs, notebook settings, kernel log.
-- `checks/`: the two scripts used for the checks above. Run from the repo root with the repo on `PYTHONPATH`:
+- `eval/`: per evaluation seed folders (CSVs, provenance, reports) for run 3 (`seed_<s>/`) and run 1
+  (`seed_<s>_nas10_run1/`), pooled reports, job logs, the session's settings line, kernel log.
+- `checks/`: the three scripts used for the checks above (`check_run3_eval.py` for the evaluation, run as
+  `python checks/check_run3_eval.py <version-3 output>/sac_residual_task6`). Run from the repo root with the repo on `PYTHONPATH`:
   `python checks/check_run3_collect.py <version-1 output>/sac_residual_task6` and
   `python checks/check_run3_train.py <version-2 output>/sac_residual_task6` (the second also compares against the
   version 1 archive below).
 - Not in git: checkpoints, replay buffers, seed episodes and offline W&B: `~/archive/efficient_vla/`
-  `sac-residual-nas10-run3-v1-collect/` and `sac-residual-nas10-run3-v2-train/`, each with `SHA256SUMS`, mirrored to
+  `sac-residual-nas10-run3-v1-collect/`, `sac-residual-nas10-run3-v2-train/` and `sac-residual-nas10-run3-v3-eval/`, each with `SHA256SUMS`, mirrored to
   the private HF dataset `swagatk/constant-noise-expert-iteration`.

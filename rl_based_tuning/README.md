@@ -142,10 +142,12 @@ setting is tuned on these episodes.
   without H1'': the gain stays on the training states. The residual below the base on held-out episodes with
   p < 0.05 is reported as a negative result, as run 2's was.
 
-Run 3 (`nas10_run3`, 2026-12-09, `week6/sac_residual_task6_nas10_run3/`), training: the collection passed its gate
+Run 3 (`nas10_run3`, 2026-12-09, `week6/sac_residual_task6_nas10_run3/`): negative. The collection passed its gate
 (24 seed episodes, 6,255 transitions, on 9 of the 12 states where the base failed all 3 episodes). H4 not met (101
-vs run 1's 106 of 285, one-sided p = 0.71); H2'' fails for seeds 0 (33/95) and 2 (28/95). H1'' pending (stage
-`"eval"`, version 3).
+vs run 1's 106 of 285, one-sided p = 0.71); H2'' fails for seeds 0 (33/95) and 2 (28/95); H1'' not met, and the
+residual is behind the base (held-out, 90 pairs: base 52/90, residual 19/90, exact McNemar p = 3.4e-6, 95% interval
+-47.1 to -21.7 points; run 1's residuals on the same episodes 46/90). By the reading above, this closes residual
+SAC on task 6 (runs 1-3); Stage 2 is next.
 
 ## Files
 
