@@ -1,0 +1,220 @@
+{
+ "provenance": {
+  "git_commit": "474bb6765541503042f60050d86205097e1be5b0",
+  "git_dirty_noise_reachability": true
+ },
+ "sources": {
+  "step0": [
+   "week6/noise_reachability_step0_kaggle/nas10_all_tasks/per_episode.csv",
+   "b563fd3f7cfab2934b42b3a11a3ff41b38b3e113f54d0e99dea47321cee2b037"
+  ],
+  "step1": [
+   "week6/noise_reachability_step1_kaggle/nas10_step1/per_episode.csv",
+   "93855516dbcb8579e52649114b0952e5c758cdc1e373872debeec148714f1e8a"
+  ],
+  "step6_base": [
+   "week6/noise_reachability_step6_kaggle/run/eval/per_episode_base.csv",
+   "bb211c22abd18d96bbaff0c5da0eec70b410fa9652c3e8ece6c25dd0cb6625ab"
+  ]
+ },
+ "results": {
+  "weak5_k16": {
+   "tasks": [
+    0,
+    4,
+    6,
+    7,
+    8
+   ],
+   "states_per_task": 10,
+   "runs_per_state": 16,
+   "episodes": 800,
+   "success_rate": 0.47125,
+   "raw": {
+    "task": 0.006401475694444443,
+    "state": 0.11374305555555557,
+    "execution": 0.13275
+   },
+   "shares": {
+    "task": 0.025312827694625933,
+    "state": 0.4497647892714389,
+    "execution": 0.5249223830339352
+   },
+   "bernoulli_variance": 0.24917343750000004,
+   "interval95": {
+    "task": [
+     0.0,
+     0.22792291603292206
+    ],
+    "state": [
+     0.25256439830834293,
+     0.5764397313693088
+    ],
+    "execution": [
+     0.3610126011056011,
+     0.689565620652342
+    ]
+   },
+   "what": "the five weak tasks, 16 runs per state (steps 0 + 1)"
+  },
+  "weak4_no_task8_k16": {
+   "tasks": [
+    0,
+    4,
+    6,
+    7
+   ],
+   "states_per_task": 10,
+   "runs_per_state": 16,
+   "episodes": 640,
+   "success_rate": 0.4796875,
+   "raw": {
+    "task": 0.011529947916666665,
+    "state": 0.12028645833333336,
+    "execution": 0.12385416666666667
+   },
+   "shares": {
+    "task": 0.04509689083547655,
+    "state": 0.470474395864633,
+    "execution": 0.4844287132998905
+   },
+   "bernoulli_variance": 0.24958740234375,
+   "interval95": {
+    "task": [
+     0.0,
+     0.2825463083746413
+    ],
+    "state": [
+     0.2514187446259673,
+     0.6189556436582968
+    ],
+    "execution": [
+     0.3110659898477157,
+     0.6730401529636711
+    ]
+   },
+   "what": "without task 8 (its stove is not fixed by the init state)"
+  },
+  "weak5_k3": {
+   "tasks": [
+    0,
+    4,
+    6,
+    7,
+    8
+   ],
+   "states_per_task": 10,
+   "runs_per_state": 3,
+   "episodes": 150,
+   "success_rate": 0.49333333333333335,
+   "raw": {
+    "task": 0.010506172839506164,
+    "state": 0.13160493827160497,
+    "execution": 0.11333333333333334
+   },
+   "shares": {
+    "task": 0.04112899328210329,
+    "state": 0.515199845343386,
+    "execution": 0.4436711613745106
+   },
+   "bernoulli_variance": 0.24995555555555554,
+   "interval95": {
+    "task": [
+     0.0,
+     0.3034260836645845
+    ],
+    "state": [
+     0.21856209150326797,
+     0.6857419980601357
+    ],
+    "execution": [
+     0.2295918367346939,
+     0.6723442402510086
+    ]
+   },
+   "what": "the five weak tasks at Keller's k = 3 (seeds 0-2)"
+  },
+  "all10_k3": {
+   "tasks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "states_per_task": 10,
+   "runs_per_state": 3,
+   "episodes": 300,
+   "success_rate": 0.72,
+   "raw": {
+    "task": 0.06044444444444445,
+    "state": 0.06814814814814815,
+    "execution": 0.08000000000000002
+   },
+   "shares": {
+    "task": 0.2897727272727273,
+    "state": 0.32670454545454547,
+    "execution": 0.3835227272727273
+   },
+   "bernoulli_variance": 0.2016,
+   "interval95": {
+    "task": [
+     0.100506235337696,
+     0.5403516204194027
+    ],
+    "state": [
+     0.10977859778597784,
+     0.45765386638611255
+    ],
+    "execution": [
+     0.21164021164021166,
+     0.6468531468531469
+    ]
+   },
+   "what": "all 10 tasks at Keller's k = 3 (step 0)"
+  },
+  "tasks4678_k32": {
+   "tasks": [
+    4,
+    6,
+    7,
+    8
+   ],
+   "states_per_task": 10,
+   "runs_per_state": 32,
+   "episodes": 1280,
+   "success_rate": 0.5171875,
+   "raw": {
+    "task": -0.005305989583333334,
+    "state": 0.10708270329301076,
+    "execution": 0.14939516129032257
+   },
+   "shares": {
+    "task": 0.0,
+    "state": 0.4175124565504874,
+    "execution": 0.5824875434495126
+   },
+   "bernoulli_variance": 0.24970458984375,
+   "interval95": {
+    "task": [
+     0.0,
+     0.1298461590208667
+    ],
+    "state": [
+     0.24744828162365945,
+     0.5052397512548609
+    ],
+    "execution": [
+     0.4758869653918764,
+     0.7145699584649575
+    ]
+   },
+   "what": "tasks 4, 6, 7, 8, 32 runs per state (steps 0 + 1 + 6)"
+  }
+ }
+}

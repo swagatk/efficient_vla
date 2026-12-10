@@ -1,0 +1,30 @@
+Register of pre-registered protocols (noise_reachability/README.md), from the run folders' provenance and git.
+Columns: step | first episode (UTC) | run commit (earliest of the run's commits) and its date | section
+first committed | section in the run commit: sha256 (first 16) | hypothesis / rule / a result already in it |
+commit before the first episode | any dirty tree | provenance records. Times in UTC.
+
+step 0   | 2026-10-24T22:28 | d164aba 2026-10-24T22:12 | d164aba 2026-10-24 | 8b080ed2696fe238 H+ R+ Res- | before yes | dirty no | 6
+step 1   | 2026-10-25T15:07 | 9c78f17 2026-10-25T14:55 | d164aba 2026-10-24 | 53f50f4aa1244b52 H+ R+ Res- | before yes | dirty no | 6
+step 2   | 2026-10-26T20:56 | 9b29d2a 2026-10-26T20:27 | d164aba 2026-10-24 | 8a64dd6a7ca76920 H+ R- Res- | before yes | dirty no | 90
+step 3   | 2026-10-27T14:12 | 66d2a58 2026-10-27T13:50 | d164aba 2026-10-24 | 41b5987d1fa24f74 H+ R+ Res- | before yes | dirty no | 134
+step 3b  | 2026-10-28T19:51 | 47cb550 2026-10-28T18:10 | 47cb550 2026-10-28 | 62a1b5abd3838a8e H+ R- Res- | before yes | dirty no | 40
+step 4   | 2026-10-29T12:45 | 9318dd5 2026-10-29T11:35 | d164aba 2026-10-24 | de806fcdf1260e89 H+ R+ Res- | before yes | dirty no | 156
+step 5a  | 2026-10-30T21:40 | 522c181 2026-10-30T21:11 | 522c181 2026-10-30 | 4cf7a0f7845d9d5b H+ R+ Res- | before yes | dirty no | 156
+step 5b  | 2026-10-31T18:43 | 0ea0015 2026-10-31T16:11 | 522c181 2026-10-30 | 040d68c8d1cb5c72 H+ R+ Res+ | before yes | dirty no | 648
+step 6   | 2026-10-31T22:16 | 24437d2 2026-10-31T21:43 | 24437d2 2026-10-31 | 45014fee58988e18 H+ R+ Res- | before yes | dirty no | 128
+step 7   | 2026-11-01T23:45 | 710a3aa 2026-11-01T23:14 | 710a3aa 2026-11-01 | 9b7a3d0fdf843bfb H+ R+ Res- | before yes | dirty no | 123
+step 8   | 2026-11-02T11:39 | 50a98bd 2026-11-02T11:08 | 50a98bd 2026-11-02 | 1dc2e87fe40a246a H+ R+ Res- | before yes | dirty no | 362
+step 9   | 2026-11-03T12:25 | f2a067e 2026-11-03T12:01 | f2a067e 2026-11-03 | b15db7e7bb804cef H+ R+ Res- | before yes | dirty no | 76
+step 10  | 2026-11-04T10:23 | f4369f3 2026-11-03T14:20 | f4369f3 2026-11-03 | 08afc50ddb7bcbf8 H+ R+ Res- | before yes | dirty no | 366
+step 11  | 2026-11-08T13:18 | 8980b37 2026-11-04T11:39 | 8980b37 2026-11-04 | 1f8bc9f8783256d9 H+ R+ Res- | before yes | dirty no | 60
+step 12  | 2026-11-08T22:12 | 844f8db 2026-11-08T14:04 | 844f8db 2026-11-08 | db51aa1568379010 H+ R+ Res- | before yes | dirty no | 298
+step 13  | 2026-11-16T10:26 | 26fe1d4 2026-11-16T09:57 | c16df88 2026-11-16 | 9aae3b208ea499f9 H+ R+ Res- | before yes | dirty no | 316
+step 14  | 2026-11-15T23:43 | 0f152b8 2026-11-15T23:13 | 0f152b8 2026-11-15 | 107819891b3da080 H+ R+ Res- | before yes | dirty no | 161
+step 15  | 2026-11-17T08:39 | 16a03fb 2026-11-17T07:10 | 5f26ed0 2026-11-17 | 9324cf70f624c1fa H+ R+ Res- | before yes | dirty no | 167
+step 16  | 2026-11-21T10:15 | e7b7cd9 2026-11-21T00:13 | bc39d05 2026-11-21 | f75701fe4b1ace42 H+ R+ Res- | before yes | dirty no | 728
+step 17  | 2026-11-23T21:48 | b80c933 2026-11-23T16:32 | b80c933 2026-11-23 | 4013311cb63aad52 H+ R+ Res- | before yes | dirty no | 120
+step 18  | 2026-11-25T09:42 | 5554daf 2026-11-25T00:46 | 5554daf 2026-11-25 | 0b3856817c8bd04f H+ R+ Res- | before yes | dirty no | 316
+step 19  | 2026-12-02T11:13 | ec3456c 2026-12-02T10:54 | ec3456c 2026-12-02 | cdcbc4f0cd34a53e H+ R+ Res- | before yes | dirty no | 168
+step 20  | 2026-12-03T20:40 | d90ccfe 2026-12-03T16:50 | d90ccfe 2026-12-03 | f13b59d8372d1bea H+ R+ Res- | before yes | dirty no | 128
+
+23 run folders; problems: none

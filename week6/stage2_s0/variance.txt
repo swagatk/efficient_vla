@@ -1,0 +1,28 @@
+Variance of single-episode success: task / reproducible state within task / execution (shares of the
+sum; nested method of moments, variance_decomposition.py; 95% bootstrap intervals over tasks and states,
+2000 draws, seed 0; runs kept whole). Base policy, n_action_steps 10, init states 0-9.
+
+weak5_k16: the five weak tasks, 16 runs per state (steps 0 + 1); 5 tasks x 10 states x 16 runs = 800 episodes, success 47.1%
+  task        2.5%  (0.0-22.8)  raw +0.0064
+  state      45.0%  (25.3-57.6)  raw +0.1137
+  execution  52.5%  (36.1-69.0)  raw +0.1328
+weak4_no_task8_k16: without task 8 (its stove is not fixed by the init state); 4 tasks x 10 states x 16 runs = 640 episodes, success 48.0%
+  task        4.5%  (0.0-28.3)  raw +0.0115
+  state      47.0%  (25.1-61.9)  raw +0.1203
+  execution  48.4%  (31.1-67.3)  raw +0.1239
+weak5_k3: the five weak tasks at Keller's k = 3 (seeds 0-2); 5 tasks x 10 states x 3 runs = 150 episodes, success 49.3%
+  task        4.1%  (0.0-30.3)  raw +0.0105
+  state      51.5%  (21.9-68.6)  raw +0.1316
+  execution  44.4%  (23.0-67.2)  raw +0.1133
+all10_k3: all 10 tasks at Keller's k = 3 (step 0); 10 tasks x 10 states x 3 runs = 300 episodes, success 72.0%
+  task       29.0%  (10.1-54.0)  raw +0.0604
+  state      32.7%  (11.0-45.8)  raw +0.0681
+  execution  38.4%  (21.2-64.7)  raw +0.0800
+tasks4678_k32: tasks 4, 6, 7, 8, 32 runs per state (steps 0 + 1 + 6); 4 tasks x 10 states x 32 runs = 1280 episodes, success 51.7%
+  task        0.0%  (0.0-13.0)  raw -0.0053
+  state      41.8%  (24.7-50.5)  raw +0.1071
+  execution  58.2%  (47.6-71.5)  raw +0.1494
+
+Keller et al. (arXiv 2610.29730, Sec. 4.4), for comparison: round 0, task 71-76%, within-task 3-7%;
+round 10, task 27-37%, within-task 20-25%, execution 44% (their primaries, 10 tasks x 50 states x 3).
+Sources: step0 week6/noise_reachability_step0_kaggle/nas10_all_tasks/per_episode.csv sha256 b563fd3f7cfa; step1 week6/noise_reachability_step1_kaggle/nas10_step1/per_episode.csv sha256 93855516dbcb; step6_base week6/noise_reachability_step6_kaggle/run/eval/per_episode_base.csv sha256 bb211c22abd1

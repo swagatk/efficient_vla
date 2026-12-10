@@ -2039,6 +2039,46 @@ swapped or dropped strata are refused). Mutation checks (`tools/mutation_check.p
 of 26 in the script (survivors: help text, `required=`, `mkdir(parents=)`, JSON indent, and leave-one-out of a single
 stratum, which is empty either way).
 
+### S0, part 2: variance decomposition in Keller et al.'s terms (no new episodes, 2026-12-10)
+
+*Reported, no rule.* Keller et al. (arXiv 2610.29730, Sec. 3.3 and 4.4) split the variance of single-execution success of
+SmolVLA on LIBERO-10 into task, reproducible within-task (initial state) and execution parts, "corrected for the
+sampling variance of three-execution means", and found the within-task share small (3-7% at round 0, 20-25% at round
+10, for their low-data primaries). They give no estimator, so `variance_decomposition.py` uses the standard balanced
+nested method of moments (runs in states in tasks; negative estimates truncated at 0 for the shares), with 95%
+bootstrap intervals over tasks and then states (each state keeps its runs). `stage2_s0_variance.py` applies it to the
+committed base-policy episodes (`n_action_steps` 10, init states 0-9; sources' sha256 in the output):
+`week6/stage2_s0/variance.txt` (+ `.json`).
+
+| Design | Episodes | Task | State within task | Execution |
+|---|---|---|---|---|
+| 5 weak tasks x 10 states x 16 runs (steps 0 + 1) | 800 | 2.5% (0.0-22.8) | 45.0% (25.3-57.6) | 52.5% (36.1-69.0) |
+| the same without task 8 | 640 | 4.5% (0.0-28.3) | 47.0% (25.1-61.9) | 48.4% (31.1-67.3) |
+| 5 weak tasks at Keller's k = 3 (seeds 0-2) | 150 | 4.1% (0.0-30.3) | 51.5% (21.9-68.6) | 44.4% (23.0-67.2) |
+| all 10 tasks at k = 3 (step 0) | 300 | 29.0% (10.1-54.0) | 32.7% (11.0-45.8) | 38.4% (21.2-64.7) |
+| tasks 4, 6, 7, 8 x 32 runs (steps 0 + 1 + 6) | 1,280 | 0.0% (0.0-13.0) | 41.8% (24.7-50.5) | 58.2% (47.6-71.5) |
+
+For this released checkpoint the reproducible state share is about a third to a half of the variance in every design,
+larger than Keller's 3-7% and 20-25%, and its interval excludes their round-0 value in all five designs. Checks: the
+800-episode design has step 1's 377/800 successes, and the three raw parts sum to the Bernoulli variance within
+0.01 (a test). *Limits:* our estimator, not theirs; init states 0-9 only (Keller: all 50); the five weak tasks were
+chosen for low success, so their task share is small by construction (the 10-task row is the closer comparison);
+task 8's stove is not fixed by its init state, which moves variance from state to execution; with 4-10 tasks the task
+share's interval is wide. This puts the paper's per-state labels and Keller's "small within-task share" side by side in
+the same terms instead of setting correlations against their shares.
+
+### S0, part 3: register of the pre-registered protocols (no new episodes, 2026-12-10)
+
+For the Stage 2 supplement's "timestamped hashes of each pre-registered rule". `stage2_s0_register.py` reads every
+provenance record of each step's run folder (Kaggle or Colab; local smoke folders are not runs), takes the README as
+it stood at the earliest commit those episodes ran at, cuts the step's section and records its sha256, the commit's
+time and the first episode's time (both in UTC), and whether any tree was dirty: `week6/stage2_s0/register.txt`
+(+ `.json`). All 23 run folders (steps 0-20, 3b, 5a, 5b) pass: each step's section is in the commit its episodes ran
+at, that commit predates the first episode, and no provenance record has a dirty tree. It shows the protocol text
+was committed with the code that produced the data, not that no wording changed between design and run (the README's
+"changed after" notes say where it did). Flags, informational: steps 2 and 3b name no rule with the words the script
+looks for; step 5b shares "Step 5" with 5a, whose result was already in that section when 5b ran.
+
 ## Step 20: must the arm offset persist? (Stage 2 S1, design 2026-12-03)
 
 *Fixed 2026-12-03, before any step-20 episode (the user chose Kaggle and left the drifting arm to me: it stays,
