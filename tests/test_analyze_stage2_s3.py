@@ -50,8 +50,9 @@ def write_replay(root, pairs=PAIRS, hit_fails=(), control_wins=()):
                                                 "perturb_scale": None, "perturb_seeds": None})
 
 
-def write_scenes(root, pairs=PAIRS, invalid=None, commit="c" * 40, dirty=False, skip=()):
-    """invalid: {(t, s, f): set of pool seeds whose scene fails}; skip: states not checked."""
+def write_scenes(root, pairs=PAIRS, invalid=None, commit="c" * 40, dirty=False, skip=(), partly=()):
+    """invalid: {(t, s, f): set of pool seeds whose scene fails}; skip: states not checked; partly: (t, s, f, seed)
+    whose perturbation arrived but moved less than half the injected offset."""
     invalid = invalid or {}
     for t, s in a.states(pairs):
         if (t, s) in skip:
@@ -64,7 +65,8 @@ def write_scenes(root, pairs=PAIRS, invalid=None, commit="c" * 40, dirty=False, 
                 bad = p in invalid.get((t, s, f), set())
                 rows.append({"task_id": t, "init_state": s, "scale": f, "seed": p, "shift": [[0, 0, 0]],
                              "excess": 0.05 if bad else 1e-12, "valid": not bad,
-                             "applied": {"injected": 0.005, "error": 1e-13, "arrived": True}})
+                             "applied": {"injected": 0.005, "moved": 0.005, "error": 1e-13,
+                                         "arrived": (t, s, f, p) not in partly}})
         path.write_text("".join(json.dumps(r) + "\n" for r in rows))
         prov(path.parent, {"task_id": t, "init_state": s, "scales": "0.1,0.3,1", "seeds": POOLS,
                            "output_dir": "x", "max_resets_per_process": 10}, commit, dirty, "provenance_scene.jsonl")
@@ -164,6 +166,26 @@ def test_other_rate_by_hand(tmp_path):
     assert a.other_rate(m16, 0, 33, 10002) == pytest.approx(1 / 3)       # a held-out state: every map state
 
 
+def test_controls_prefer_unused_in_the_task_then_never_a_hit(tmp_path):
+    """Review 2026-12-11 (second round): a control shared by several states makes them dependent."""
+    t16, ts2 = tmp_path / "16.csv", tmp_path / "s2.csv"
+    rows = ["task_id,init_state,noise_id,success",
+            # 0/2 and 0/5: hits 10000 (0/2) and 10001 (0/5); 10002 fails on both but is a hit on 0/6
+            "0,2,10000,1", "0,2,10001,0", "0,2,10002,0", "0,2,10003,0", "0,2,10004,0",
+            "0,5,10000,0", "0,5,10001,1", "0,5,10002,0", "0,5,10003,0", "0,5,10004,0",
+            "0,6,10000,0", "0,6,10001,0", "0,6,10002,1", "0,6,10003,0", "0,6,10004,0"]
+    t16.write_text("\n".join(rows) + "\n")
+    ts2.write_text("arm,task_id,init_state,noise_id,success,steps\n"
+                   "ticket,0,33,10003,1,300\nticket,0,33,10000,0,520\nticket,0,33,10001,0,520\n")
+    # 10003 is a hit on held-out 0/33 (rate 0 on the map states); 10004 is never a hit.
+    # 0/2, 10000: target 0; rate-0 failed ids 10003 (a hit), 10004 -> 10004 (never a hit beats lower)
+    # 0/5, 10001: target 0; 10003 (unused, a hit), 10004 (used) -> 10003 (unused beats never a hit)
+    # 0/6, 10002: target 0; both used -> 10004 (never a hit)
+    # 0/33, 10003: target 0 over all three map states; failed there: 10000 and 10001, both 1/3 and hits -> 10000
+    assert a.design(t16, ts2) == [(0, 2, 10000, 10004), (0, 5, 10001, 10003), (0, 6, 10002, 10004),
+                                  (0, 33, 10003, 10000)]
+
+
 def test_no_control_twice_on_one_state(tmp_path):
     t16, ts2 = tmp_path / "16.csv", tmp_path / "s2.csv"
     t16.write_text("task_id,init_state,noise_id,success\n0,2,10000,1\n0,2,10001,1\n0,2,10002,0\n0,2,10003,0\n"
@@ -171,6 +193,26 @@ def test_no_control_twice_on_one_state(tmp_path):
     ts2.write_text("arm,task_id,init_state,noise_id,success,steps\n")
     assert a.design(t16, ts2) == [(0, 2, 10000, 10002), (0, 2, 10001, 10003)]
 
+
+
+def test_a_rate_nearer_control_already_on_the_state_is_not_reused(tmp_path):
+    """The task preference ranks after the rate, so only the per-state exclusion stops a reuse on one state."""
+    t16, ts2 = tmp_path / "16.csv", tmp_path / "s2.csv"
+    # 0/2: hits 10000 and 10001 (both 1/1 on 0/5); failed 10002 (1/1 on 0/5, exact match) and 10003 (0/1)
+    t16.write_text("task_id,init_state,noise_id,success\n0,2,10000,1\n0,2,10001,1\n0,2,10002,0\n0,2,10003,0\n"
+                   "0,5,10000,1\n0,5,10001,1\n0,5,10002,1\n0,5,10003,0\n")
+    ts2.write_text("arm,task_id,init_state,noise_id,success,steps\n")
+    assert a.design(t16, ts2) == [(0, 2, 10000, 10002), (0, 2, 10001, 10003), (0, 5, 10002, 10003)]
+
+
+def test_repeat_controls_prefer_an_id_unused_in_the_task(tmp_path):
+    t16, ts2 = tmp_path / "16.csv", tmp_path / "s2.csv"
+    t16.write_text("task_id,init_state,noise_id,success\n0,2,10000,0\n")
+    # 0/33: hit 56001, nearest failed 56000; 0/34: hit 56002, failed 56000 (distance 2, used) and 56005 (3, unused)
+    ts2.write_text("arm,task_id,init_state,noise_id,success,steps\n"
+                   "repeat,0,33,56001,1,300\nrepeat,0,33,56000,0,520\nrepeat,0,33,56003,0,520\n"
+                   "repeat,0,34,56002,1,300\nrepeat,0,34,56000,0,520\nrepeat,0,34,56005,0,520\n")
+    assert a.design(t16, ts2) == [(0, 33, 56001, 56000), (0, 34, 56002, 56005)]
 
 # ---- the test ---------------------------------------------------------------------------------------------------------
 
@@ -198,6 +240,13 @@ def test_scene_seeds_take_the_first_valid_of_each_pool(run):
     assert got[0.1] == [100, 101, 102, 103] and got[0.3] == [301, 303, 304, 305] and got[1.0] == [1010, 1011]
 
 
+def test_a_scene_that_moved_too_little_is_invalid_not_an_error(run):
+    """Review 2026-12-11 (second round): a scene that moved less than half the injected offset (e.g. an object pushed
+    back while settling) stopped the whole run; it is now an invalid scene."""
+    write_scenes(run, partly={(0, 2, 0.3, 300), (0, 2, 0.3, 301)})
+    assert a.scene_seeds(run, 0, 2)[0.3] == [302, 303, 304, 305]
+
+
 def test_a_scene_exactly_at_the_threshold_is_valid(run):
     path = a.scene_file(run, 0, 2)
     rows = [json.loads(x) for x in path.read_text().splitlines()]
@@ -214,8 +263,10 @@ def test_a_scene_exactly_at_the_threshold_is_valid(run):
     (lambda rows: rows[1:], "no benchmark"),
     (lambda rows: rows + [dict(rows[3], seed=999)], "unexpected"),
     (lambda rows: rows + [dict(rows[3], init_state=3)], "a row of"),
-    (lambda rows: [rows[0], dict(rows[1], applied={"arrived": False})] + rows[2:], "reached the simulator"),
+    (lambda rows: [rows[0], dict(rows[1], applied={"moved": 0.0, "arrived": False})] + rows[2:], "reached the simulator"),
+    (lambda rows: [rows[0], dict(rows[1], applied={"moved": 1e-9, "arrived": False})] + rows[2:], "reached the simulator"),
     (lambda rows: [rows[0], {k: v for k, v in rows[1].items() if k != "applied"}] + rows[2:], "reached the simulator"),
+    (lambda rows: [rows[0], dict(rows[1], applied={"arrived": True})] + rows[2:], "reached the simulator"),
 ])
 def test_scene_file_problems_are_refused(run, edit, match):
     path = a.scene_file(run, 0, 2)
@@ -387,11 +438,38 @@ def test_a_state_with_no_valid_pair_needs_no_scenes(tmp_path, monkeypatch):
     assert not any(row["init_state"] == 8 for row in table)
 
 
-def test_unfinished_scale_is_refused(run):
+def test_unfinished_other_scale_is_reported_and_t1_still_read(run):
+    """Review 2026-12-11 (second round): T1 needs only scale 0.3, which runs first."""
     write_perturbed(run, hit_wins)
     a.perturb_file(run, 6, 8, 1.0, 10004).unlink()
-    with pytest.raises(ValueError, match="0 of 4 scenes"):
+    r, table = a.analyse(run, PAIRS)
+    assert r["levels"]["1"] is None and r["levels"]["0.1"] is not None and r["rule"]["read"]
+    assert not any(row["scale"] == "1" for row in table) and len(table) == 5 * 2 * 2 * 4
+    assert "scale 1: unfinished (not read)" in a.format_report(r)
+
+
+def test_unfinished_primary_scale_or_foreign_rows_are_refused(run):
+    write_perturbed(run, hit_wins)
+    path = a.perturb_file(run, 6, 8, 0.3, 10004)
+    path.unlink()
+    with pytest.raises(a.Unfinished, match="0 of 4 scenes"):
         a.analyse(run, PAIRS)
+    write_perturbed(run, hit_wins)
+    other = a.perturb_file(run, 6, 8, 1.0, 10004)
+    other.write_text(other.read_text() + "6,999,8,0,520\n")
+    with pytest.raises(ValueError, match="1 others") as e:
+        a.analyse(run, PAIRS)
+    assert not isinstance(e.value, a.Unfinished)
+
+
+def test_matched_reading_uses_step16_id_pairs_only(run):
+    write_perturbed(run, lambda arm, p, f, q: int(arm == "hit" and (p[2] < 50000 or q % 2 == 0)))
+    m = a.analyse(run, PAIRS)[0]["rule"]["matched_reading"]
+    # 4 step-16-id pairs (all but 56001 on 0/33), each hit wins all 4 scenes at 0.3
+    assert m["pooled"] == {"hit": [16, 16], "control": [0, 16]} and m["d"] == [8, 4, 4]
+    assert ("reading, not a test: the same statistic on the step-16-id pairs alone (rate-matched controls): "
+            "hit 16/16, control 0/16, sign-flip p 0.125 over 3 states") in a.format_report(a.analyse(run, PAIRS)[0])
+
 
 
 def test_fewer_valid_scenes_are_used_and_reported(run):

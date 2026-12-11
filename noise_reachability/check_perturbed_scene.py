@@ -11,9 +11,11 @@ first) by at most MAX_EXCESS metres. The hit noise and its control run on the sa
 favour either.
 
 The check also confirms the perturbation reached the simulator (``applied``): right after each reset, the objects' x/y
-must have moved from their x/y right after the benchmark reset by at least half the injected offset's size, else it
-stops with an error. A perturbation that never arrived leaves them equal (the simulator is deterministic) and would
-otherwise pass as a valid scene at small scales. Every row keeps its after-reset x/y (``after_xy``) for this.
+are compared with their x/y right after the benchmark reset. A perturbation that never arrived leaves them equal (the
+simulator is deterministic) and would otherwise pass as a valid scene at small scales: if they moved by NOT_MOVED or
+less, the check stops with an error. A scene that moved, but by less than half the injected offset's size (an object
+pushed back while settling), is *invalid*, as one that fails the shift test (second review 2026-12-11: stopping on it
+would end a whole run). Every row keeps its after-reset x/y (``after_xy``) for this.
 
 Results are appended, one JSON line per reset, to ``<output_dir>/perturbed_scene_state<i>.jsonl`` (a rerun skips
 finished resets); provenance to ``provenance_scene.jsonl`` (not ``provenance.jsonl``: these records have no policy).
@@ -33,6 +35,7 @@ sys.path.insert(0, str(REPO_ROOT / "noise_reachability"))
 
 EXIT_MORE = 3
 MAX_EXCESS = 0.01               # metres between an object's shift and its shift from the benchmark state
+NOT_MOVED = 1e-9                # metres: a perturbed scene this close to the benchmark reset never got the perturbation
 REST_STEPS = 20                 # no-op steps after the reset before the rest positions are read
 ARM_DIMS = range(1, 8)          # flattened-state indices of the arm joints (index 0 is time)
 
@@ -176,11 +179,11 @@ def main(argv=None) -> int:
                 shift0, after0 = shift, after
             else:
                 row["applied"] = applied(after, after0, object_xy(start, xyz), object_xy(bench[args.init_state], xyz))
-                if not row["applied"]["arrived"]:
+                if not row["applied"]["moved"] > NOT_MOVED:
                     raise RuntimeError(f"scale {f} seed {seed}: the perturbation did not reach the simulator "
                                        f"{row['applied']}")
                 row["excess"] = excess(shift, shift0)
-                row["valid"] = row["excess"] <= MAX_EXCESS
+                row["valid"] = row["excess"] <= MAX_EXCESS and row["applied"]["arrived"]
             with open(path, "a") as fh:
                 fh.write(json.dumps(row) + "\n")
             print(f"[pscene] task {args.task_id} state {args.init_state} scale {f} seed {seed}: "

@@ -90,3 +90,9 @@ def test_applied_tells_whether_the_perturbation_arrived():
     r = c.applied(c.object_xy(pushed, xyz), after0, c.object_xy(start, xyz), c.object_xy(bench, xyz))
     assert r["arrived"] and r["error"] == pytest.approx(0.2) and r["moved"] > 0.2
     assert not c.applied(after0, after0, after0, after0)["arrived"]                       # nothing injected
+
+
+def test_constants_agree_with_the_analysis():
+    import analyze_stage2_s3 as a
+
+    assert (c.MAX_EXCESS, c.NOT_MOVED) == (a.MAX_EXCESS, a.NOT_MOVED)

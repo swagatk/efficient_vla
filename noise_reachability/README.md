@@ -2318,8 +2318,10 @@ runs its ids sorted and the ticket's order enters only the reported first-succes
 *The user chose on 2026-12-11, before any S3 episode: all 79 hits, levels f = 0.1, 0.3 and 1.0 with K = 4, and objects
 and arm perturbed together. After the code review the same day, also before any S3 episode, the user chose the matched
 control with each (task, id) tested once ("Hits tested", "Arms"), in place of a fresh control for every hit. Code
-committed with the review's fixes; the changed design has not had a second fresh-context review, which is to be done
-before the Kaggle launch.*
+committed with the review's fixes (6267947). A second fresh-context review (2026-12-11, still before any S3 episode)
+led to four changes the user chose: zero-rate controls distinct within a task and never a hit ("Arms"), a pre-registered
+reading on the step-16-id pairs alone ("Rule"), a scene that moved only partly counts as invalid instead of stopping the
+check ("Perturbation"), and softer wording of what the match removes.*
 
 Every success found so far (steps 5a-20, S2) is one fixed noise on one exact benchmark scene, and a fixed-noise
 episode is deterministic, so "replays" are not evidence of robustness. Two earlier results bracket the question
@@ -2350,10 +2352,12 @@ are still in the air after the 10 settling steps and land about 5 steps later, s
 from zero. Each state and scale has a pool of 12 seeds (0.1: 100-111, 0.3: 300-311, 1.0: 1000-1011), all checked; the
 run uses the first 4 valid ones, and a state with fewer uses those it has (reported). The hit and its control run on the
 same scenes, so this cannot favour either. The check also confirms that the perturbation reached the simulator: right
-after each reset, the objects' x/y must have moved from their x/y right after the benchmark reset by at least half the
-injected offset's size (a perturbation that never arrived leaves them equal: the simulator is deterministic), else it
-stops; the analysis refuses a scene row without that record (review 2026-12-11: a perturbation that never arrived would
-have passed as a valid scene at small scales). The check reads object positions only: it does not see a change of
+after each reset, the objects' x/y are compared with their x/y right after the benchmark reset (a perturbation that never
+arrived leaves them equal: the simulator is deterministic). If they moved by 1e-9 m or less the check stops with an
+error, and the analysis refuses a scene row without a recorded move (review 2026-12-11: a perturbation that never
+arrived would have passed as a valid scene at small scales). A scene that moved by less than half the injected offset's
+size (an object pushed back while settling) is *invalid*, as one that fails the shift test (second review: stopping on
+it would end a whole run). The check reads object positions only: it does not see a change of
 orientation, and an object whose x/y does not vary across the benchmark states is neither perturbed nor checked.
 
 **Hits tested.** All 79 known hits on resistant states, fixed by rule: step 16's 44 on the 12
@@ -2368,10 +2372,17 @@ step-16-id hits succeed on 11.6% of their task's other resistant states (49 of 4
 a *matched control*: a noise of the same pool, tried on the same exact state, that failed there. For step 16's ids, the
 failed id on (t, s) (step 16's map; S2's ticket arm for states 30-49) whose success rate on the task's other resistant
 map states is nearest k's (ties: lower id); every match is exact. For S2's fresh `repeat` ids, the failed `repeat` id on
-(t, s) nearest k. No id is a control twice on one state (`analyze_stage2_s3.design()`, from the two sha256-checked
-tables). Hit and control then differ only in that the hit succeeded on the exact scene. Once (task, id) duplicates are
-dropped, the 39 tested step-16-id hits average 4.2% on the task's other states (`week6/stage2_s3/power.txt`), so most
-of that task-level advantage came from the repeated ids; the match removes the rest. Both arms of a pair are replayed
+(t, s) nearest k. For step 16's ids, among equally near rates a control not yet used on another state of the task comes first, then one
+that is never a hit in the task; for S2's `repeat` ids an unused id comes first and id distance second (second review: a
+control shared by several states would correlate them, as a repeated hit does).
+The resulting design (`analyze_stage2_s3.design()`, from the two sha256-checked tables) has no control shared between
+states; 10 of the 52 controls are a hit on another state of their task (none is a hit on its own state; for each
+of the 10, every equally rate-matched failed id on that state is also a hit elsewhere in the task, as high-rate ids
+tend to be). Once (task, id) duplicates are dropped, the 39 tested step-16-id
+hits average 4.2% on the task's other states (`week6/stage2_s3/power.txt`), so most of that task-level advantage came
+from the repeated ids. The match makes hit and control equal on that one measured quantity; it does not make them
+equal in everything else (both noises were chosen by how they did on the exact scene, and the 13 S2 `repeat` pairs are
+matched by id distance only, with no rate to match). Both arms of a pair are replayed
 once unperturbed (f = 0) on the run's hardware; a pair is *valid* if the hit succeeds and the control fails again, and
 only valid pairs run perturbed. A state's K = 4 scenes of a level are shared by all its pairs. Levels f = 0.1, 0.3 and
 1.0; 0.3 runs first.
@@ -2381,12 +2392,25 @@ only valid pairs run perturbed. A state's K = 4 scenes of a level are shared by 
 - *T1:* at f = 0.3, hit above its matched control: per state d = hit successes - control successes over its valid pairs
   and scenes; exact one-sided sign-flip test over states (the state is the unit: pairs on one state and their scenes
   are correlated), at 0.05.
+- *Reading, not a test (pre-registered, second review):* the same statistic at f = 0.3 on the 39 step-16-id pairs
+  (14 states) alone, whose controls are rate-matched exactly; it shows whether T1 leans on the 13 unmatched S2 pairs.
 - *Readings, not tests:* per level, the hit and control rates with episode-level exact intervals (they ignore the
   clustering by state, pair and scene, so they are narrower than the uncertainty) and the same sign-flip p at f = 0.1
   and 1.0.
 - *Reading of T1:* passes, "a constant-noise success survives a small change of the scene better than an equally good
   noise that failed there: it is a region, not a point"; fails, "not shown that a success survives a scene perturbation
   of 0.3 of the benchmark's spread better than a matched noise".
+
+T1 needs only the f = 0.3 level complete; a level not finished is reported as unfinished and not read, and
+episodes of an unexpected scene stop the analysis.
+
+**Episode seeds.** Unperturbed replays use S2's episode seed 1000 + id; perturbed episodes use the perturbation seed as
+the episode seed (the same for hit and control); the scene check resets with seed 0. On tasks 0, 4 and 6 the
+environment seed moves no body (FAIL-010), and the noise is fixed by its id, so this changes nothing in the scene.
+
+**Caveats.** The pairs are selected by the replay (hit succeeds, control fails again), which favours the hit at f = 0
+by construction; that is why f = 0 is a gate and not a level of T1. The power estimate below assumes independent
+states and a control rate constant across states.
 
 **Power** (`calibration/stage2_s3_power.py`, `week6/stage2_s3/power.txt`; simulation, an estimate): with the 16
 states as the unit, all 52 pairs valid, hit rates varying between states (Beta, concentration 4) and the control at the
@@ -2413,6 +2437,7 @@ points: S2's hit 56001 on 0/33 replays unperturbed (258 steps; 248 on Kaggle's T
 on scene 300 of scale 0.3 the hit succeeds (308 steps) and the control fails. The scene check of 0/33 ran all 37
 resets: every perturbation arrived; scale 1.0 seeds 1004 and 1007 invalid. Its first run stopped at seed 1004, where an
 object pushed out of an overlap during settling failed the arrival test as first written (move equal to the injected
-offset); the test now requires only that the scene moved, and the validity check refuses that scene. The records pass
+offset); the test now stops only on a scene that did not move, a partial move makes the scene invalid, and the
+validity check refuses that scene. In this run every scene moved at least 0.992 of the injected offset. The records pass
 `analyze_stage2_s3.check_settings` once the smoke's shortcuts (one pair, one seed) are replaced by the protocol's
 values; the trees were dirty (uncommitted code).

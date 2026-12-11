@@ -63,6 +63,7 @@ PRIMARY = 0.3
 K = 4                                                # valid scenes per state and scale
 SEED_POOL = {0.1: list(range(100, 112)), 0.3: list(range(300, 312)), 1.0: list(range(1000, 1012))}
 MAX_EXCESS = 0.01                                    # check_perturbed_scene.MAX_EXCESS
+NOT_MOVED = 1e-9                                     # check_perturbed_scene.NOT_MOVED
 MIN_PAIRS = 26                                       # half of the 52 tested pairs
 ALPHA = 0.05
 
@@ -116,17 +117,22 @@ def other_rate(m16, t: int, s: int, k: int) -> float:
 def design(step16=STEP16_TABLE, s2_table=S2_TABLE) -> list[tuple[int, int, int, int]]:
     """(task, state, hit id, control id) of every tested hit, sorted."""
     m16, arms = _tables(step16, s2_table)
-    used, out = defaultdict(set), []
-    for t, s, k in tested(hits(step16, s2_table)):
+    all_hits = hits(step16, s2_table)
+    hit_ids = {(t, k) for t, _, k in all_hits}
+    used, out = defaultdict(set), []                 # used[t]: the task's controls so far
+    for t, s, k in tested(all_hits):
         if k in STEP16_IDS:
             tried = m16[(t, s)] if (t, s) in m16 else arms[("ticket", t, s)]
-            cand = [c for c, y in tried.items() if y == 0 and c not in used[(t, s)]]
             target = other_rate(m16, t, s, k)
-            c = min(cand, key=lambda c: (abs(other_rate(m16, t, s, c) - target), c))
+            # nearest rate first; then, review 2026-12-11 (second round), a control not used on another state of the
+            # task and never a hit in it, so that states share as few noises as the rates allow
+            key = lambda c: (abs(other_rate(m16, t, s, c) - target), c in used[t], (t, c) in hit_ids, c)  # noqa: E731
         else:
-            cand = [c for c, y in arms[("repeat", t, s)].items() if y == 0 and c not in used[(t, s)]]
-            c = min(cand, key=lambda c: (abs(c - k), c))
-        used[(t, s)].add(c)
+            tried = arms[("repeat", t, s)]
+            key = lambda c: (c in used[t], abs(c - k), c)  # noqa: E731
+        cand = [c for c, y in tried.items() if y == 0 and (t, s, c) not in {(p[0], p[1], p[3]) for p in out}]
+        c = min(cand, key=key)
+        used[t].add(c)
         out.append((t, s, k, c))
     return out
 
@@ -199,7 +205,7 @@ def scene_seeds(root, t: int, s: int) -> dict[float, list[int]]:
         key = (float(r["scale"]), int(r["seed"]))
         if key in rows:
             raise ValueError(f"scene {t}/{s}: {key} twice")
-        if key[0] > 0 and not (r.get("applied") or {}).get("arrived"):
+        if key[0] > 0 and not (r.get("applied") or {}).get("moved", 0) > NOT_MOVED:
             raise ValueError(f"scene {t}/{s}: {key} has no record that the perturbation reached the simulator")
         rows[key] = r
     if (0.0, 0) not in rows:
@@ -209,7 +215,8 @@ def scene_seeds(root, t: int, s: int) -> dict[float, list[int]]:
         missing = [p for p in SEED_POOL[f] if (f, p) not in rows]
         if missing:
             raise ValueError(f"scene {t}/{s} scale {f}: seeds {missing} not checked")
-        out[f] = [p for p in SEED_POOL[f] if rows[(f, p)]["excess"] <= MAX_EXCESS][:K]
+        out[f] = [p for p in SEED_POOL[f]
+                  if rows[(f, p)]["excess"] <= MAX_EXCESS and rows[(f, p)]["applied"]["arrived"]][:K]
     extra = set(rows) - {(0.0, 0)} - {(f, p) for f in SCALES for p in SEED_POOL[f]}
     if extra:
         raise ValueError(f"scene {t}/{s}: unexpected rows {sorted(extra)}")
@@ -296,6 +303,10 @@ def sign_flip_greater(d: list[int]) -> float:
     return sum(c for v, c in dist.items() if v >= obs) / 2 ** len(d)
 
 
+class Unfinished(ValueError):
+    """Episodes of a scale still to run (none foreign)."""
+
+
 def perturbed_counts(root, pairs, ok: dict, f: float) -> dict[tuple[int, int], dict]:
     """Per state at scale f: {"hit": (successes, episodes), "control": (...)} over its valid pairs and scenes."""
     out = {}
@@ -309,7 +320,8 @@ def perturbed_counts(root, pairs, ok: dict, f: float) -> dict[tuple[int, int], d
                 path = perturb_file(root, t, s, f, k)
                 rows = read_rows(path) if path.exists() else {}
                 if set(rows) != set(seeds):
-                    raise ValueError(f"perturbed {t}/{s} f {f} id {k}: {len(set(rows) & set(seeds))} of "
+                    err = Unfinished if set(rows) < set(seeds) else ValueError
+                    raise err(f"perturbed {t}/{s} f {f} id {k}: {len(set(rows) & set(seeds))} of "
                                      f"{len(seeds)} scenes and {len(set(rows) - set(seeds))} others; finish the run")
                 c[arm][0] += sum(rows.values())
                 c[arm][1] += len(seeds)
@@ -345,19 +357,27 @@ def analyse(root, pairs=None, step15=s16.STEP15) -> tuple[dict, list[dict]]:
     ok = valid_pairs(root, pairs)
     used = read_states(pairs, ok)
     n_scene = check_scene_provenance(root, prov["commit"], pairs, used)
-    levels = {f: level_summary(perturbed_counts(root, pairs, ok, f)) for f in SCALES}
+    levels = {PRIMARY: level_summary(perturbed_counts(root, pairs, ok, PRIMARY))}   # T1 needs its scale finished
+    for f in SCALES:
+        if f != PRIMARY:
+            try:
+                levels[f] = level_summary(perturbed_counts(root, pairs, ok, f))
+            except Unfinished:
+                levels[f] = None                     # reported as unfinished; T1 does not need it
+    matched = [p for p in pairs if p[2] in STEP16_IDS]
     res = rule(levels, sum(ok.values()))
+    res["matched_reading"] = level_summary(perturbed_counts(root, matched, ok, PRIMARY))
     scenes = {f"{t}/{s}": {scale_label(f): v for f, v in scene_seeds(root, t, s).items()} for t, s in used}
     r = {"provenance": prov, "scene_records": n_scene, "harness": h, "pairs": len(pairs),
          "valid_pairs": sum(ok.values()), "invalid_pairs": [list(p) for p, v in ok.items() if not v],
-         "scenes": scenes, "levels": {scale_label(f): v for f, v in levels.items()}, "rule": res,
+         "scenes": scenes, "levels": {scale_label(f): levels[f] for f in SCALES}, "rule": res,
          "reading": res["reading"]}
     table = []
     for p in pairs:
         t, s, k, c = p
         if not ok[p]:
             continue
-        for f in SCALES:
+        for f in [f for f in SCALES if levels[f] is not None]:
             for arm, kk in (("hit", k), ("control", c)):
                 for seed, v in sorted(read_rows(perturb_file(root, t, s, f, kk)).items()):
                     table.append({"task_id": t, "init_state": s, "hit_id": k, "arm": arm, "noise_id": kk,
@@ -377,6 +397,9 @@ def format_report(r: dict) -> str:
     lines.append(f"states with fewer than {K} valid scenes: {short or 'none'}")
     lines.append("rates with episode-level exact 95% intervals (they ignore clustering by state, pair and scene):")
     for f, lv in r["levels"].items():
+        if lv is None:
+            lines.append(f"scale {f}: unfinished (not read)")
+            continue
         (hx, hn), (cx, cn) = lv["pooled"]["hit"], lv["pooled"]["control"]
         if not hn:
             lines.append(f"scale {f}: no valid scene on any state")
@@ -388,6 +411,10 @@ def format_report(r: dict) -> str:
     lines.append(f"READING: {r['reading']}")
     if r["rule"].get("read"):
         lines.append(f"T1 (scale {scale_label(PRIMARY)}): p = {r['rule']['t1_p']:.3g} at {ALPHA}")
+        m = r["rule"]["matched_reading"]
+        lines.append(f"reading, not a test: the same statistic on the step-16-id pairs alone (rate-matched controls): "
+                     f"hit {m['pooled']['hit'][0]}/{m['pooled']['hit'][1]}, control {m['pooled']['control'][0]}/"
+                     f"{m['pooled']['control'][1]}, sign-flip p {m['p']:.3g} over {len(m['d'])} states")
     return "\n".join(lines)
 
 
