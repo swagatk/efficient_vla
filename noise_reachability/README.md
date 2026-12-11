@@ -2312,3 +2312,107 @@ runs its ids sorted and the ticket's order enters only the reported first-succes
   `week6/stage2_s2/smoke/`): all exit 0, the result files are the ones the analysis reads, and the real provenance
   records pass the settings check (the screen's once its protocol ids are used).
 - A cross-check: the ticket order's best ids per task are step 16's reported best tickets (10009, 10004, 10036, 10017).
+
+## Stage 2 S3: do constant-noise successes survive a perturbed scene? (DRAFT 2026-12-11)
+
+*The user chose on 2026-12-11, before any S3 episode: all 79 hits, levels f = 0.1, 0.3 and 1.0 with K = 4, and objects
+and arm perturbed together. After the code review the same day, also before any S3 episode, the user chose the matched
+control with each (task, id) tested once ("Hits tested", "Arms"), in place of a fresh control for every hit. Code
+committed with the review's fixes; the changed design has not had a second fresh-context review, which is to be done
+before the Kaggle launch.*
+
+Every success found so far (steps 5a-20, S2) is one fixed noise on one exact benchmark scene, and a fixed-noise
+episode is deterministic, so "replays" are not evidence of robustness. Two earlier results bracket the question
+without answering it: perturbing the *noise* of a hit (std 0.3, steps 5a, 7, 8) kept 22 of 60 successes in step 8;
+moving to *another init state* of the task transfers weakly (step 9 not shown; step 16's T1 shows a noise's success
+is shared within a task). S3 perturbs the *scene* around the state a hit was found on. A referee's question: is a
+constant-noise success a knife-edge of the exact scene (then a method can only replay it), or a region a small
+change of the scene keeps (then it is learnable and usable in the real world)? It is also the plan report's item 6
+("perturbed scenes ... the honest test of a resettable-search recipe").
+
+**Hypothesis (data-based; written before any S3 episode).** At a perturbation of 0.3 of the benchmark's own spread
+(about 4 mm per object, 0.006 rad per arm joint), the hit noises keep about a third of their successes, as the noise
+jitter of the same relative size did (step 8: 22/60), clearly above their matched controls on the same scenes (noises
+as good on the task's other states that failed on the exact one; expected near the task-level rate, about 4-6%). At 1.0
+of the spread hits fall towards their controls. *Restated after the review (2026-12-11, before any episode): the first
+draft compared with a fresh control of about 6%.*
+
+**Perturbation.** `calibration/stage2_s3_init_spread.py` (`week6/stage2_s3/init_spread.txt`): across a task's 50
+benchmark init states only the 7 arm joints (std about 0.02 rad) and each object's x and y (std about 1.4 cm; the
+smallest objects 0.6 cm) vary. A perturbed scene adds to those dimensions Gaussian noise of f times that task's
+per-dimension std, from a seeded generator; nothing else changes (heights, orientations, velocities). It is applied by
+replacing the state in `LiberoEnv`'s init-state array from project code (no change to LeRobot or LIBERO), then the usual
+reset and 10 settling steps. A *scene check* (`check_perturbed_scene.py`, no policy) refuses a scene that is not a
+plausible layout: after the reset it runs 20 more no-op steps (in the check only) and compares each object's shift (rest
+minus start position) with its shift from the unperturbed state; a difference above 1 cm (an object pushed out of an
+overlap, or fallen) makes the scene invalid. The benchmark's own objects shift: in task 0 objects lying on their side
+are still in the air after the 10 settling steps and land about 5 steps later, so the shift is compared, not measured
+from zero. Each state and scale has a pool of 12 seeds (0.1: 100-111, 0.3: 300-311, 1.0: 1000-1011), all checked; the
+run uses the first 4 valid ones, and a state with fewer uses those it has (reported). The hit and its control run on the
+same scenes, so this cannot favour either. The check also confirms that the perturbation reached the simulator: right
+after each reset, the objects' x/y must have moved from their x/y right after the benchmark reset by at least half the
+injected offset's size (a perturbation that never arrived leaves them equal: the simulator is deterministic), else it
+stops; the analysis refuses a scene row without that record (review 2026-12-11: a perturbation that never arrived would
+have passed as a valid scene at small scales). The check reads object positions only: it does not see a change of
+orientation, and an object whose x/y does not vary across the benchmark states is neither perturbed nor checked.
+
+**Hits tested.** All 79 known hits on resistant states, fixed by rule: step 16's 44 on the 12
+resistant states of 0-29 (tasks 0, 4, 6) and S2's 35 on its 5 held-out task-0 states. The same noise is a hit on
+several states of a task 14 times (41 hits), and those states' results would then not be independent, so each
+(task, id) is tested once, on its first state in (task, state) order: 52 hits on 16 states (38 task 0, 10 task 4,
+4 task 6).
+
+**Arms: matched controls.** The review (2026-12-11) found that the hit noises are good for their whole task: the 66
+step-16-id hits succeed on 11.6% of their task's other resistant states (49 of 424), against 5.5% for any id (44 of
+800), so a fresh control would let T1 pass even if every success were a point. Each tested hit (t, s, k) therefore gets
+a *matched control*: a noise of the same pool, tried on the same exact state, that failed there. For step 16's ids, the
+failed id on (t, s) (step 16's map; S2's ticket arm for states 30-49) whose success rate on the task's other resistant
+map states is nearest k's (ties: lower id); every match is exact. For S2's fresh `repeat` ids, the failed `repeat` id on
+(t, s) nearest k. No id is a control twice on one state (`analyze_stage2_s3.design()`, from the two sha256-checked
+tables). Hit and control then differ only in that the hit succeeded on the exact scene. Once (task, id) duplicates are
+dropped, the 39 tested step-16-id hits average 4.2% on the task's other states (`week6/stage2_s3/power.txt`), so most
+of that task-level advantage came from the repeated ids; the match removes the rest. Both arms of a pair are replayed
+once unperturbed (f = 0) on the run's hardware; a pair is *valid* if the hit succeeds and the control fails again, and
+only valid pairs run perturbed. A state's K = 4 scenes of a level are shared by all its pairs. Levels f = 0.1, 0.3 and
+1.0; 0.3 runs first.
+
+**Rule.**
+- *Gate:* at least 26 of the 52 pairs valid at f = 0, else not read.
+- *T1:* at f = 0.3, hit above its matched control: per state d = hit successes - control successes over its valid pairs
+  and scenes; exact one-sided sign-flip test over states (the state is the unit: pairs on one state and their scenes
+  are correlated), at 0.05.
+- *Readings, not tests:* per level, the hit and control rates with episode-level exact intervals (they ignore the
+  clustering by state, pair and scene, so they are narrower than the uncertainty) and the same sign-flip p at f = 0.1
+  and 1.0.
+- *Reading of T1:* passes, "a constant-noise success survives a small change of the scene better than an equally good
+  noise that failed there: it is a region, not a point"; fails, "not shown that a success survives a scene perturbation
+  of 0.3 of the benchmark's spread better than a matched noise".
+
+**Power** (`calibration/stage2_s3_power.py`, `week6/stage2_s3/power.txt`; simulation, an estimate): with the 16
+states as the unit, all 52 pairs valid, hit rates varying between states (Beta, concentration 4) and the control at the
+tested hits' 4.2%: at K = 4, hit rate 0.20 gives power 0.857, 0.25 gives 0.953, 0.30 gives 0.993; with hits no better
+than their controls T1 passed in 0.3% of runs (the test is conservative here). So T1 can detect the hypothesised third
+and a retention down to about a fifth, not less.
+
+**Compute (estimate; S2 ran about 200 episodes per hour on 2 x T4).** 104 replays + 52 x 3 x 4 x 2 = 1,352 episodes
+at most (fewer if pairs are invalid), about 7 h, one long session or two.
+
+**Code.** `vla_core/envs.py`: `init_state_spread`, `perturbed_init_state` (seeded by task, state and seed),
+`override_init_state`/`restore_init_states` (`tests/test_perturbed_init_state.py`). `deep_noise_search.py`:
+`--perturb_scale`/`--perturb_seeds`, off by default, so every earlier command is unchanged; each id crosses the seeds
+and writes `perturb_repeat_f<f>_n<id>_state<s>.csv` (`tests/test_deep_noise_search_perturb.py`).
+`check_perturbed_scene.py` (`tests/test_check_perturbed_scene.py`). `analyze_stage2_s3.py`: hits from the two committed
+tables (sha256-checked), the tested pairs and their matched controls, replay and scene gates, settings checks, exact
+sign-flip test, report (`tests/test_analyze_stage2_s3.py`). `build_stage2_s3_notebook.py` writes
+`kaggle_stage2_s3_perturbed_scenes.ipynb` (`tests/test_build_stage2_s3_notebook.py`). Run order: harness (every
+session), replay of the 52 pairs (gate), scene checks of the states with a valid pair (gate), then the perturbed
+episodes by level, 0.3 first.
+
+**Smoke run (local RTX 4090, 2026-12-11, `week6/stage2_s3/smoke/`).** Full-length episodes through the real entry
+points: S2's hit 56001 on 0/33 replays unperturbed (258 steps; 248 on Kaggle's T4) and its matched control 56000 fails;
+on scene 300 of scale 0.3 the hit succeeds (308 steps) and the control fails. The scene check of 0/33 ran all 37
+resets: every perturbation arrived; scale 1.0 seeds 1004 and 1007 invalid. Its first run stopped at seed 1004, where an
+object pushed out of an overlap during settling failed the arrival test as first written (move equal to the injected
+offset); the test now requires only that the scene moved, and the validity check refuses that scene. The records pass
+`analyze_stage2_s3.check_settings` once the smoke's shortcuts (one pair, one seed) are replaced by the protocol's
+values; the trees were dirty (uncommitted code).

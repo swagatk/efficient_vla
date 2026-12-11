@@ -1,0 +1,7 @@
+Stage 2 S3 power (simulation, seed 0, 1000 runs each): state-clustered sign-flip test at 0.05, 52 pairs on 16 states [8, 7, 6, 6, 5, 4, 4, 2, 2, 2, 1, 1, 1, 1, 1, 1], control rate 0.042, hit rates Beta(mean, concentration 4.0) per state.
+hit rate | K=2 | K=4 | K=8
+0.042 (size) | 0.007 | 0.003 | 0.003
+0.20 | 0.700 | 0.857 | 0.964
+0.25 | 0.900 | 0.953 | 0.999
+0.30 | 0.972 | 0.993 | 0.999
+0.35 | 0.988 | 1.000 | 1.000

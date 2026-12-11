@@ -32,6 +32,11 @@ With ``--action_offset_scale c`` (step 19) every executed action of an episode g
 With ``--offset_rho r`` as well (step 20) the offset changes at every inference, an AR(1) process with correlation r
 per inference (``action_offset.OffsetProcess``; r = 1 is the constant offset), and files are named
 ``..._offset<c>_rho<r>...``.
+With ``--perturb_scale f --perturb_seeds ...`` (Stage 2 S3) each fixed noise of ``--noise_ids`` runs once on each
+perturbed scene: the benchmark init state with Gaussian noise of f times the benchmark's own spread added to the
+dimensions that vary across the task's init states (``vla_core.envs.perturbed_init_state``; seeded by task, state and
+perturbation seed). Each noise gets its own file, ``perturb_<family>_f<f>_n<id>_state<i>.csv``, whose ``seed`` column is
+the perturbation seed.
 At most --max_episodes_per_process run per call (exit code 3: call again).
 Run from the repo root with the repo root on PYTHONPATH (FAIL-003).
 """
@@ -116,6 +121,19 @@ def check_family_args(args) -> None:
         if args.jitter_seeds or args.record_dir or args.feature_dir or args.lora_dir:
             raise ValueError("--action_offset_scale runs a plain search of the base: no jitter, recording, features "
                              "or adapter")
+    perturb = getattr(args, "perturb_scale", None)
+    if (perturb is None) != (getattr(args, "perturb_seeds", None) is None):
+        raise ValueError("--perturb_scale and --perturb_seeds go together")
+    if perturb is not None:
+        if not perturb > 0:
+            raise ValueError("--perturb_scale must be > 0 (an unperturbed run needs no flag)")
+        if not str(args.perturb_seeds).strip():
+            raise ValueError("--perturb_seeds is empty: name the scenes' perturbation seeds")
+        if args.family not in NOISE_SEED_BASE:
+            raise ValueError("--perturb_scale perturbs the scene of fixed noises: --family full or repeat")
+        if args.jitter_seeds or args.record_dir or args.feature_dir or args.lora_dir or scale is not None:
+            raise ValueError("--perturb_scale runs a plain search of the base: no jitter, recording, features, adapter "
+                             "or offset")
     rho = getattr(args, "offset_rho", None)
     if rho is not None:
         from action_offset import check_rho
@@ -153,6 +171,20 @@ def result_file(out: Path, family: str, state: int, noise_ids, jitter_seeds) -> 
     if jitter_seeds:
         return out / f"confirm_{family}_n{noise_ids[0]}_state{state}.csv"
     return out / f"per_episode_{family}_state{state}.csv"
+
+
+def perturb_label(scale: float) -> str:
+    return f"f{scale:g}"
+
+
+def perturb_file(out: Path, family: str, scale: float, noise_id: int, state: int) -> Path:
+    return out / f"perturb_{family}_{perturb_label(scale)}_n{noise_id}_state{state}.csv"
+
+
+def perturb_jobs(noise_ids, perturb_seeds, done: dict) -> list[tuple[int, int]]:
+    """(noise_id, perturbation seed) pairs still to run, ids in the given order, each crossed with every seed;
+    ``done`` maps a noise id to its finished perturbation seeds."""
+    return [(k, p) for k in noise_ids for p in perturb_seeds if p not in done.get(k, set())]
 
 
 def record_name(family: str, noise_id: int, jitter_seed: int | None, state: int, episode_seed: int) -> str:
@@ -213,6 +245,9 @@ def parse_args(argv=None):
     p.add_argument("--feature_dir", default=None, help="also store each episode's first-inference prefix features (step 17)")
     p.add_argument("--action_offset_scale", type=float, default=None,
                    help="add the id's constant action offset at this scale to every executed action (step 19)")
+    p.add_argument("--perturb_scale", type=float, default=None,
+                   help="run each fixed noise on perturbed scenes: noise of this many benchmark stds (Stage 2 S3)")
+    p.add_argument("--perturb_seeds", default=None, help="with --perturb_scale: the scenes' perturbation seeds")
     p.add_argument("--offset_rho", type=float, default=None,
                    help="with --action_offset_scale: the offset follows an AR(1) process over inferences with this "
                         "correlation (step 20; 1 = constant, 0 = redrawn at every inference)")
@@ -247,10 +282,17 @@ def main(argv=None) -> int:
             from action_offset import rho_label
 
             label += rho_label(args.offset_rho)
-    path = result_file(out, label, args.init_state, noise_ids, jitter_seeds)
     state = args.init_state
-    done = {s for s, _ in load_episode_rows(path)}
-    jobs = plan_jobs(args.family, noise_ids, jitter_seeds, done)
+    perturb_seeds = parse_index_ranges(args.perturb_seeds) if args.perturb_seeds else None
+    if perturb_seeds:
+        files = {k: perturb_file(out, label, args.perturb_scale, k, state) for k in noise_ids}
+        jobs = perturb_jobs(noise_ids, perturb_seeds,
+                            {k: {s for s, _ in load_episode_rows(f)} for k, f in files.items()})
+        path = out / f"perturb_{label}_{perturb_label(args.perturb_scale)}_state{state}"
+    else:
+        path = result_file(out, label, args.init_state, noise_ids, jitter_seeds)
+        done = {s for s, _ in load_episode_rows(path)}
+        jobs = plan_jobs(args.family, noise_ids, jitter_seeds, done)
     print(f"[search] {path.name}: {len(jobs)} episodes to run", flush=True)
     if not jobs:
         return 0
@@ -286,6 +328,11 @@ def main(argv=None) -> int:
                 install_first_features(base.policy, store)
             base.reset()
             t0 = time.time()
+            if perturb_seeds:
+                from vla_core.envs import override_init_state, perturbed_init_state
+
+                override_init_state(env, state, perturbed_init_state(env._benchmark_init_states if hasattr(
+                    env, "_benchmark_init_states") else env._init_states, args.task_id, state, args.perturb_scale, s))
             if args.record_dir:
                 recorder = EpisodeRecorder(args.frame_stride)
 
@@ -316,12 +363,16 @@ def main(argv=None) -> int:
                 write_features(feature_file(args.feature_dir, state, k), store,
                                {"task_id": args.task_id, "init_state": state, "noise_id": k, "seed": s,
                                 "success": int(r["success"]), "steps": r["steps"]})
-            append_episode_row(path, {"task_id": args.task_id, "seed": s, "init_state": state,
-                                      "success": int(r["success"]), "steps": r["steps"]})
+            append_episode_row(files[k] if perturb_seeds else path,
+                               {"task_id": args.task_id, "seed": s, "init_state": state,
+                                "success": int(r["success"]), "steps": r["steps"]})
             print(f"[search] {label} noise {k} seed {s} init {state}: success={int(r['success'])} "
                   f"steps={r['steps']} time={time.time() - t0:.1f}s", flush=True)
     finally:
         uninstall_fixed_noise(base.policy)
+        from vla_core.envs import restore_init_states
+
+        restore_init_states(env)
         env.close()
     return EXIT_MORE_EPISODES if len(jobs) > args.max_episodes_per_process else 0
 

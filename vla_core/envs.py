@@ -62,6 +62,57 @@ def reset_to_init_state(env, init_state: int, seed: int | None = None):
     return env.reset(seed=seed)
 
 
+PERTURB_VARYING = 1e-4          # a state dimension "varies" across the benchmark's init states above this std
+PERTURB_SEED_BASE = 40_000_000  # with task, state and seed: a numpy seed sequence no other generator here uses
+
+
+def init_state_spread(states, threshold: float = PERTURB_VARYING) -> tuple[np.ndarray, np.ndarray]:
+    """(indices, std) of the flattened-state dimensions that vary across a task's benchmark init states.
+
+    In LIBERO-10 these are the 7 arm joints and each object's x and y (Stage 2 S3,
+    ``noise_reachability/calibration/stage2_s3_init_spread.py``)."""
+    s = np.asarray(states, dtype=np.float64)
+    if s.ndim != 2 or s.shape[0] < 2:
+        raise ValueError(f"expected (n_states >= 2, dim) init states, got shape {s.shape}")
+    sd = s.std(axis=0)
+    idx = np.flatnonzero(sd > threshold)
+    return idx, sd[idx]
+
+
+def perturbed_init_state(states, task_id: int, init_state: int, scale: float, seed: int) -> np.ndarray:
+    """Benchmark init state ``init_state`` with Gaussian noise of ``scale`` times each varying dimension's std across
+    ``states`` added to those dimensions only; the generator is seeded by (task, state, seed), so a seed names the same
+    scene on every machine. ``scale`` 0 returns the benchmark state unchanged."""
+    if not scale >= 0:
+        raise ValueError(f"scale must be >= 0, got {scale}")
+    s = np.asarray(states, dtype=np.float64)
+    out = s[init_state].copy()
+    if scale == 0:
+        return out
+    idx, sd = init_state_spread(s)
+    rng = np.random.default_rng([PERTURB_SEED_BASE, int(task_id), int(init_state), int(seed)])
+    out[idx] += scale * sd * rng.standard_normal(len(idx))
+    return out
+
+
+def override_init_state(env, init_state: int, vector) -> None:
+    """Make the next reset to ``init_state`` start from ``vector`` instead of the benchmark state (LiberoEnv reads
+    ``_init_states[init_state_id]``); every other state stays the benchmark's. Undo with ``restore_init_states``."""
+    if not hasattr(env, "_benchmark_init_states"):
+        env._benchmark_init_states = env._init_states
+    states = np.array(env._benchmark_init_states, dtype=np.float64, copy=True)
+    vector = np.asarray(vector, dtype=np.float64)
+    if vector.shape != states[init_state].shape:
+        raise ValueError(f"state has shape {vector.shape}, expected {states[init_state].shape}")
+    states[init_state] = vector
+    env._init_states = states
+
+
+def restore_init_states(env) -> None:
+    if hasattr(env, "_benchmark_init_states"):
+        env._init_states = env._benchmark_init_states
+
+
 def add_batch_dim(obs: Any) -> Any:
     """Give every array a leading batch dimension of 1, as a one-env SyncVectorEnv returns observations."""
     if isinstance(obs, dict):
