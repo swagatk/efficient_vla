@@ -78,6 +78,8 @@ def write_perturbed(root, outcome, pairs=PAIRS):
     for t, s in a.read_states(pairs, ok):
         seeds = a.scene_seeds(root, t, s)
         for f in a.SCALES:
+            if not seeds[f]:
+                continue                             # as the notebook: no valid scene, no job, no file
             for p in [p for p in pairs if p[:2] == (t, s) and ok[p]]:
                 for arm, k in (("hit", p[2]), ("control", p[3])):
                     write_csv(a.perturb_file(root, t, s, f, k), t, s, [(q, outcome(arm, p, f, q)) for q in seeds[f]])
@@ -478,6 +480,19 @@ def test_fewer_valid_scenes_are_used_and_reported(run):
     r, _ = a.analyse(run, PAIRS)
     assert r["levels"]["1"]["pooled"]["hit"][1] == 4 * 4 + 2
     assert "{'6/8': {'1': 2}}" in a.format_report(r)
+
+
+def test_a_state_with_no_valid_scene_at_a_scale_has_no_file_and_counts_nothing(run):
+    """Kaggle v1 (2026-12-12): 0/2 had no valid scene at any scale, so the notebook ran no perturbed episode there and
+    the table loop failed on the missing file."""
+    write_scenes(run, invalid={(0, 2, 0.3): set(a.SEED_POOL[0.3]), (0, 2, 1.0): set(a.SEED_POOL[1.0])})
+    write_perturbed(run, hit_wins)
+    assert not a.perturb_file(run, 0, 2, 0.3, PAIRS[0][2]).exists()
+    r, table = a.analyse(run, PAIRS)
+    assert r["levels"]["0.3"]["pooled"]["hit"][1] == r["levels"]["0.1"]["pooled"]["hit"][1] - 2 * 4
+    assert not any(row["init_state"] == 2 and row["scale"] in ("0.3", "1") for row in table)
+    assert any(row["init_state"] == 2 and row["scale"] == "0.1" for row in table)
+    assert "'0/2': {'0.3': 0, '1': 0}" in a.format_report(r)
 
 
 def test_harness_must_pass(run):

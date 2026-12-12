@@ -378,6 +378,8 @@ def analyse(root, pairs=None, step15=s16.STEP15) -> tuple[dict, list[dict]]:
         if not ok[p]:
             continue
         for f in [f for f in SCALES if levels[f] is not None]:
+            if not scene_seeds(root, t, s)[f]:
+                continue                             # no valid scene: nothing ran (Kaggle v1, 2026-12-12: 0/2)
             for arm, kk in (("hit", k), ("control", c)):
                 for seed, v in sorted(read_rows(perturb_file(root, t, s, f, kk)).items()):
                     table.append({"task_id": t, "init_state": s, "hit_id": k, "arm": arm, "noise_id": kk,
