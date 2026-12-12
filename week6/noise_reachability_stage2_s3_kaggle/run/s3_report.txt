@@ -1,0 +1,12 @@
+Stage 2 S3: do constant-noise successes survive a perturbed scene? (README "## Stage 2 S3")
+provenance: 149 episode records + 64 scene records, commit f27c38d0db2aaeef6d3087af5928f2c997d89f24
+harness: {'session0': 12} of 12 reproduced per session
+pairs: 52, valid (hit succeeds and control fails again, unperturbed): 52; invalid: []
+states with fewer than 4 valid scenes: {'0/2': {'0.1': 0, '0.3': 0, '1': 0}, '0/5': {'0.1': 1, '0.3': 0, '1': 1}, '6/20': {'0.1': 1, '0.3': 2, '1': 0}}
+rates with episode-level exact 95% intervals (they ignore clustering by state, pair and scene):
+scale 0.1: hit 60/186 (32.3%, 25.6-39.5%), control 20/186 (10.8%, 6.7-16.1%), sign-flip p 0.000488 over 16 states
+scale 0.3: hit 53/186 (28.5%, 22.1-35.6%), control 26/186 (14.0%, 9.3-19.8%), sign-flip p 0.0723 over 16 states
+scale 1: hit 53/185 (28.6%, 22.3-35.7%), control 39/185 (21.1%, 15.4-27.7%), sign-flip p 0.108 over 16 states
+READING: T1 fails: not shown that a success survives a scene perturbation of 0.3 of the benchmark's spread better than a matched noise
+T1 (scale 0.3): p = 0.0723 at 0.05
+reading, not a test: the same statistic on the step-16-id pairs alone (rate-matched controls): hit 34/134, control 20/134, sign-flip p 0.082 over 14 states

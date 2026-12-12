@@ -2441,3 +2441,16 @@ offset); the test now stops only on a scene that did not move, a partial move ma
 validity check refuses that scene. In this run every scene moved at least 0.992 of the injected offset. The records pass
 `analyze_stage2_s3.check_settings` once the smoke's shortcuts (one pair, one seed) are replaced by the protocol's
 values; the trees were dirty (uncommitted code).
+
+**Result (Kaggle v1, `swagatk/stage2-s3-perturbed-scenes`, one session, 2026-12-12; `week6/noise_reachability_stage2_s3_kaggle/`).**
+Harness 12/12; all 52 pairs valid at f = 0. **T1 fails** (p 0.0723): at f = 0.3 hits 53/186 (28.5%), matched
+controls 26/186 (14.0%), over the 14 states with valid scenes; the difference rests mostly on 0/33 (20/32 vs 3/32).
+Reading: *not shown that a success survives a scene perturbation of 0.3 of the benchmark's spread better than a
+matched noise.* Readings, not tests: f = 0.1 hits 60/186 vs controls 20/186 (p 0.00049), f = 1.0 53/185 vs 39/185
+(p 0.108); the step-16-id pairs alone at 0.3 34/134 vs 20/134 (p 0.082). Hits keep about 30% of their successes at
+every scale, as hypothesised, but the controls rise to 11-21% on perturbed scenes, not the 4.2% the power estimate
+assumed, so the test had less power than estimated. Three states lost scenes (0/2 all, 0/5 and 6/20 some) because an
+object already moves in their benchmark state (on 0/2 it falls off the table), so any perturbation changes where it
+lands by more than 1 cm. The notebook's last analysis step stopped on those states' missing files (no episode is run
+without a valid scene); fixed in 32280c3 and the report written locally; an independent recount
+(`checks/check_s3_v1.py`) agrees on every number.
