@@ -86,6 +86,9 @@ def parse_args(argv=None):
     p.add_argument("--num_workers", type=int, default=2)
     p.add_argument("--log_every", type=int, default=50)
     p.add_argument("--val_every", type=int, default=500)
+    p.add_argument("--task_ids", type=str, default="",
+                   help="train: one multi-task adapter on episodes of these tasks, e.g. '0,4,6,7' (Stage 2 S4); must "
+                        "include --task_id; evaluation then accepts the adapter on any of them. Default: --task_id only")
     p.add_argument("--wandb_project", type=str, default=None, help="Log to W&B as well (off by default)")
     # eval
     p.add_argument("--eval_policies", type=str, default="base,lora", help="Comma-separated: base, lora")
@@ -99,7 +102,19 @@ def parse_args(argv=None):
     args.rename_map = args.rename_map or None
     args.lora_dir = args.lora_dir or os.path.join(args.output_dir, "adapter")
     args.eval_output_dir = args.eval_output_dir or os.path.join(args.output_dir, "eval")
+    if args.task_ids:
+        ids = sorted({int(x) for x in args.task_ids.split(",") if x.strip()})
+        if args.task_id not in ids:
+            p.error(f"--task_ids {args.task_ids!r} must include --task_id {args.task_id}")
+        if args.stage == "train" and (args.val_init_states or args.val_demo_every):
+            p.error("--task_ids trains without validation (init-state numbers are per task)")
+        args.task_ids = ",".join(map(str, ids))
     return args
+
+
+def trained_tasks(args) -> set[int]:
+    """The tasks an adapter trains on: --task_ids if given, else --task_id."""
+    return {int(x) for x in args.task_ids.split(",")} if getattr(args, "task_ids", "") else {args.task_id}
 
 
 def require_mujoco_patch():
@@ -200,10 +215,13 @@ def is_validation(meta, val_init_states, val_demo_every=0) -> bool:
 
 def check_episode_metas(metas, args) -> None:
     """Every episode is of the training task; rollouts were collected by the policy being fine-tuned."""
+    tasks = trained_tasks(args)
     for m in metas:
-        for key in ("task_id",) if is_demo(m) else ("policy_path", "task_id"):
-            if m[key] != getattr(args, key):
-                raise SystemExit(f"episode collected with {key}={m[key]!r}, training has {getattr(args, key)!r}")
+        if m["task_id"] not in tasks:
+            raise SystemExit(f"episode collected with task_id={m['task_id']!r}, training has tasks {sorted(tasks)}")
+        if not is_demo(m) and m["policy_path"] != args.policy_path:
+            raise SystemExit(f"episode collected with policy_path={m['policy_path']!r}, training has "
+                             f"{args.policy_path!r}")
 
 
 def split_episodes(data_dir, selection, val_init_states, seed, val_demo_every=0):
@@ -355,6 +373,8 @@ def train(args) -> int:
     save_lora(model.vlm_with_expert.lm_expert, out / "adapter", heads=model if args.train_action_heads else None)
     run_config = {k: getattr(args, k) for k in BASE_KEYS} | {"lora": settings.to_dict(),
                                                              "train_action_heads": args.train_action_heads}
+    if args.task_ids:
+        run_config["task_ids"] = sorted(trained_tasks(args))
     (out / "adapter" / "run_config.json").write_text(json.dumps(run_config, indent=2))
     (out / "train_history.json").write_text(json.dumps(history))
     if wandb_run is not None:
@@ -371,6 +391,11 @@ def attach_lora(base, lora_dir, args):
 
     run_config = json.loads((Path(lora_dir) / "run_config.json").read_text())
     for key in BASE_KEYS:
+        if key == "task_id" and "task_ids" in run_config:     # a multi-task adapter (Stage 2 S4)
+            if args.task_id not in run_config["task_ids"]:
+                raise SystemExit(f"adapter was trained on tasks {run_config['task_ids']}, evaluation has "
+                                 f"task_id={args.task_id}")
+            continue
         if run_config.get(key) != getattr(args, key):
             raise SystemExit(f"adapter was trained with {key}={run_config.get(key)!r}, evaluation has "
                              f"{getattr(args, key)!r}")

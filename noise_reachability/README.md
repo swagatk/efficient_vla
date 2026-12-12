@@ -2454,3 +2454,95 @@ object already moves in their benchmark state (on 0/2 it falls off the table), s
 lands by more than 1 cm. The notebook's last analysis step stopped on those states' missing files (no episode is run
 without a valid scene); fixed in 32280c3 and the report written locally; an independent recount
 (`checks/check_s3_v1.py`) agrees on every number.
+
+## Stage 2 S4: do constant-offset successes distil into the weights as constant-noise successes do? (protocol 2026-12-12, before any S4 episode)
+
+*The user chose on 2026-12-12, before any S4 episode: test 1 "O above base", then test 2 "O against N"; one
+multi-task adapter per arm and training seed.*
+
+Step 19 found that a constant *action offset*, found by search, reaches step 18's resistant states about as often as a
+constant noise (offset scale 1 55/800 against noise 50/800), so the paper's claim narrowed to "a persistent perturbation
+found by search". Step 10 showed that constant-noise successes, trained into a LoRA with step 4's update, make resistant
+states solvable with ordinary sampled noise (N 77, 71, 83 of 192 against base 1). S4 asks whether that second result is
+specific to noise: do offset successes, whose recorded actions include the offset, distil as well?
+
+**Hypothesis (data-based; written before any S4 episode).** Offset successes distil: on the 8 trained states, a LoRA
+trained on them (O) succeeds with sampled noise and no offset in clearly more episodes than the base (base 3 of 1,220
+committed sampled episodes there), in at least 2 of 3 training seeds. Expected: O near N, both of the order of step 10's
+40% (`week6/stage2_s4/power.txt`); no prediction of a difference between O and N.
+
+**States and data** (`analyze_stage2_s4.candidates()`, `calibration/stage2_s4_candidates.py`,
+`week6/stage2_s4/candidates.txt`). Step 18's 8 resistant states 0/6, 0/8, 4/11, 4/26, 6/8, 6/12, 7/33, 7/47, where
+both kinds of success exist. *O:* every committed success of a constant offset (scale 1 or 2, `sampled` noise, no
+`--offset_rho`) there: 115 (steps 19 and 20). *N:* every committed T4 success of a constant noise (`repeat`, no jitter,
+no adapter) there: 138 (steps 7, 8, 9, 10, 16 and 18); step 5a's 15 on 0/6 and 0/8 are left out because they were found
+on an A100. All on Kaggle T4s, `lerobot/smolvla_libero` at `a24f1f3804`,
+`n_action_steps=10`, episode seed 1000 + id. Each is replayed once with recording on the run's hardware; a failed replay
+is not trained on. *Matching* (`analyze_stage2_s4.match()`): per state, both arms keep n = min(O, N) successful replays,
+drawn by a shuffle seeded with (state, arm), so the number of episodes and the state mix are the same in both arms: 108 per arm
+if every replay succeeds (22, 14, 8, 7, 16, 12, 19, 10 per state). By the committed step counts that is 16,736 training
+frames for O and 16,128 for N. Six O ids are in the match at both scale 1 and scale 2 (same sampled noise, same offset
+direction), so O has 102 distinct ids against N's 108.
+
+**Training.** `self_filtered_bc.py --stage train` with step 10's settings (LoRA r16/alpha32 on the action expert's seven
+projections, 2,000 steps, batch 16, lr 1e-4, `--selection success`, no validation states), one adapter per arm and
+training seed 0-2 over all four tasks' episodes (each episode carries its own instruction): O0-O2, N0-N2. The recorded
+action of an O episode is the one sent to the environment, offset included; the evaluation adds no offset. With about
+16,000 frames, 2,000 steps of 16 sample each frame about twice, against about 5.8 times for step 10's task-0 adapters
+(5,473 frames): the recipe is diluted, with unknown effect, so N is also the positive control.
+
+**Evaluation.** Sampled noise, hard resets, no offset (`self_filtered_bc.py --stage eval`): base, O0-O2 and N0-N2, each on
+the 8 states x episode seeds 16-47 (256 per policy, 1,792 in all). Harness every session: step 16's 12 committed 7/38
+episodes, at least 11 reproduced, as S3.
+
+**Rule.**
+- *Gate:* at least 40 matched episodes per arm after replay, else not read.
+- *Test 1, O learned:* per training seed i, O_i against base on the 256 paired episodes, exact one-sided McNemar at
+  0.05; passes if it passes for at least 2 of the 3 seeds.
+- *Test 2, only if test 1 passes, O against N:* O_i paired with N_i by episode, pooled over i (768 pairs), exact
+  two-sided McNemar at 0.05, and O_i - N_i has the same sign in all 3 seed pairs (a tie does not count; added by the
+  user on 2026-12-12 after the code review, before any S4 episode). Its p treats the 768 pairs as independent, which they are not (see Power), so a pass is
+  read only as a difference between these six adapters, not between the two kinds of data.
+- *Positive control:* N_i against base, by test 1's rule.
+- *Reported, not tested:* each policy's successes with exact intervals and per state; O_i against N_i per seed (two-sided);
+  the O - N difference with a paired interval (too narrow for the same reason as test 2's p).
+- *Reading.* Test 1 and the positive control fail: "neither arm shown to distil", nothing is said about offsets. Test 1
+  fails and the control passes: "not shown that offset successes distil, while noise successes do". Test 1 passes and test 2 does not: "offset successes
+  distil; not shown to differ from noise successes". Test 2 passes: the direction is stated ("distil better" or "worse
+  than noise successes"), "for these six adapters".
+
+**Power** (`calibration/stage2_s4_power.py`, `week6/stage2_s4/power.txt`; simulation with independent episodes and
+equal rates across states, an estimate). Test 1: O at 2% passes with probability 0.39, at 5% 0.995, at 10% or more 1.000.
+Test 2 with N at step 10's 0.401: O at 0.30 differs with probability 0.98, at 0.20 1.000; at equal rates 0.043. With N
+at 0.20: O at 0.30 0.995, equal rates 0.049. State-to-state differences make the real power lower. *Adapters differ
+too:* the 256 evaluation episodes recur for each training seed and there are only 3 adapters per arm. With assumed logit
+SDs between adapters (not measured for S4), test 2 gives p < 0.05 for two equally good arms in 12% of runs (SD 0.3 per
+state), 21% (SD 0.5 per state) or 44% (SD 0.3 for a whole adapter), not 5%. Requiring all 3 seed
+pairs to agree lowers these to 9%, 14% and 21%, and the probability of detecting O at 0.30 against N at 0.401 to 0.97
+with no such differences and 0.49 to 0.87 with them. The test 2 figures above are for the pooled p alone.
+
+**What it cannot show.** Trained states are evaluated on the same scenes with fresh noise, so a pass can be one scene's
+motion memorised (as step 10); there are no held-out states. One checkpoint, one round, one data size per state. No arm trains
+on ordinary successes, so a gain of O is not shown to come from the offset itself. O's
+episodes mix sampled noise with the offset, N's use one noise; the arms differ in more than "offset against noise".
+
+**Run** (`kaggle_stage2_s4_offset_distillation.ipynb`, built by `build_stage2_s4_notebook.py`; analysis
+`analyze_stage2_s4.py`). Wrapper checks, then the harness (`--gate harness`, stops the run on failure), then the 24
+recorded replay searches (`analyze_stage2_s4.replay_jobs()`; `deep_noise_search.py --record_dir ...
+--record_successes_only 1`, offsets with `--action_offset_scale`), then `--gate replay`, which matches per state and
+writes the two training lists to `gate_replay.json`; the notebook copies exactly those recordings to
+`train_data/<O|N>/episodes/` (task prefix in the name, since state numbers repeat across tasks). A 20-step timing run
+sets the time a training run needs; two adapters train at a time, and an unfinished one restarts from scratch in the
+next session. The evaluation runs per policy, task and seed quarter. The analysis refuses: a record with other settings
+than the protocol's for its folder, more than one commit, a dirty tree, a non-T4 GPU, a replay or evaluation with
+missing or foreign episodes, a harness session, replay, adapter or evaluation part without a provenance record, a training run whose `train_episodes` are not the gate's list, and a `gate_replay.json`
+that differs from the one recomputed from the replays.
+
+**Local smoke run** (RTX 4090, `week6/stage2_s4/smoke/`; code check only, no evidence on the hypothesis). `run_smoke.sh`:
+recorded replays, 20 training steps on tasks 0 and 7, one evaluation episode per policy and task, and the adapter refused
+on task 4. `run_record_check.sh`: nine offset episodes on 7/33 with and without recording give identical success and step
+counts, four of them successes (387 to 517 steps).
+
+**Compute (estimate).** Replays: 253 episodes, about 1.3 h at S2's rate of about 200 per hour. Training: 6 adapters at
+step 10's 5.17 s per step (`week6/noise_reachability_step10_kaggle/run/train_timing.json`), about 2.9 h each, two at a
+time: about 8.6 h. Evaluation: 1,792 episodes, about 9 h. About 19 h, two or three sessions.

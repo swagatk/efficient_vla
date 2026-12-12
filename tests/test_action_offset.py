@@ -76,10 +76,12 @@ def test_deep_noise_search_flag_checks():
     assert a.action_offset_scale == 1.0
     assert d.parse_args(["--family", "repeat", "--action_offset_scale", "0"] + base).action_offset_scale == 0.0
     assert d.parse_args(["--family", "sampled"] + base).action_offset_scale is None
+    # Stage 2 S4 (2026-12-12): a constant offset may be recorded (training on offset successes); a process may not
+    assert d.parse_args(["--family", "sampled", "--action_offset_scale", "1", "--record_dir", "r"] + base).record_dir == "r"
     for extra in (["--family", "full", "--action_offset_scale", "1"],
                   ["--family", "ar_repeat", "--rho", "0.5", "--action_offset_scale", "1"],
                   ["--family", "sampled", "--action_offset_scale", "-1"],
-                  ["--family", "sampled", "--action_offset_scale", "1", "--record_dir", "r"],
+                  ["--family", "sampled", "--action_offset_scale", "1", "--offset_rho", "0", "--record_dir", "r"],
                   ["--family", "sampled", "--action_offset_scale", "1", "--lora_dir", "l"],
                   ["--family", "sampled", "--action_offset_scale", "1", "--feature_dir", "f"]):
         with pytest.raises(SystemExit):
@@ -121,7 +123,7 @@ class _Base:
         pass
 
 
-def _run_main(tmp_path, monkeypatch, flags):
+def _run_main(tmp_path, monkeypatch, flags, base_cls=_Base):
     """deep_noise_search.main with a fake env and policy: returns the actions env.step received, per episode."""
     import deep_noise_search as d
     import vla_core.envs as envs
@@ -132,7 +134,7 @@ def _run_main(tmp_path, monkeypatch, flags):
     monkeypatch.setattr(envs, "libero_env_config", lambda *a, **k: None)
     monkeypatch.setattr(envs, "make_libero_env", lambda cfg: env)
     monkeypatch.setattr(envs, "reset_to_init_state", lambda e, s, seed=None: ({}, {}))
-    monkeypatch.setattr(policy, "load_base_policy", lambda *a, **k: _Base())
+    monkeypatch.setattr(policy, "load_base_policy", lambda *a, **k: base_cls())
     monkeypatch.setattr(d, "install_family", lambda *a, **k: None)
     import vla_core.provenance as prov
     monkeypatch.setattr(prov, "gpu_names", lambda: [])        # no nvidia-smi in a CPU test
@@ -159,6 +161,37 @@ def test_the_offset_reaches_env_step_through_deep_noise_search(tmp_path, monkeyp
     assert all(np.array_equal(a, base) for ep in h for a in ep)
     assert (tmp_path / "h" / "out" / "per_episode_repeat_offset0_state8.csv").exists()
 
+
+
+class _RecBase(_Base):
+    """_Base whose observation can be recorded (rollout_data's image and state keys)."""
+
+    def act(self, obs, task):
+        img = np.full((1, 3, 4, 4), 128 / 255, dtype=np.float32)
+        env_obs = {"observation.images.image": img, "observation.images.image2": img,
+                   "observation.state": np.zeros(8, np.float32)}
+        return np.linspace(-0.5, 0.5, 7, dtype=np.float32), env_obs
+
+
+def test_a_recorded_offset_episode_runs_the_same_actions_and_records_them_with_the_offset(tmp_path, monkeypatch):
+    """Stage 2 S4 trains on offset successes: recording must not change the episode, and the recorded action is the
+    executed one (policy action + the id's constant offset)."""
+    sys.path.insert(0, str(ROOT / "self_filtered_bc"))
+    from rollout_data import load_episode
+
+    flags = ["--family", "sampled", "--action_offset_scale", "2", "--noise_ids", "30000-30001"]
+    plain = _run_main(tmp_path / "plain", monkeypatch, flags, _RecBase)
+    rec_dir = tmp_path / "rec" / "r"
+    recorded = _run_main(tmp_path / "rec", monkeypatch, flags + ["--record_dir", str(rec_dir)], _RecBase)
+    assert len(plain) == len(recorded) == 2
+    for p_ep, r_ep in zip(plain, recorded):
+        assert all(np.array_equal(x, y) for x, y in zip(p_ep, r_ep))
+    base = np.linspace(-0.5, 0.5, 7, dtype=np.float32)
+    for k, executed in zip((30000, 30001), recorded):
+        ep = load_episode(rec_dir / "episodes" / f"sampled_offset2_n{k}_init08_seed{1000 + k}.npz")
+        assert np.array_equal(ep["actions"], np.stack(executed))
+        np.testing.assert_allclose(ep["actions"][0], base + ao.make_offset(k, 2.0, STD), rtol=1e-6)
+        assert ep["meta"]["action_offset_scale"] == 2.0 and ep["meta"]["noise_id"] == k
 
 # ---- Step 20: offsets that change at every inference --------------------------------------------------------------
 

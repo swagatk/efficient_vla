@@ -1,0 +1,5 @@
+Stage 2 S4 candidates (committed successes on the 8 states; analyze_stage2_s4.candidates)
+O: 115; per state {'0/6': 22, '0/8': 14, '4/11': 13, '4/26': 7, '6/8': 16, '6/12': 12, '7/33': 19, '7/47': 12}; per source {'step19_kaggle': 90, 'step20_kaggle': 25}; per offset scale {1.0: 80, 2.0: 35}
+N: 138; per state {'0/6': 22, '0/8': 21, '4/11': 8, '4/26': 13, '6/8': 17, '6/12': 16, '7/33': 31, '7/47': 10}; per source {'step10_kaggle': 10, 'step16_kaggle': 20, 'step18_kaggle': 50, 'step7_kaggle': 3, 'step8_kaggle': 45, 'step9_kaggle': 10}
+matched per arm if every replay succeeds: 108; per state {'0/6': 22, '0/8': 14, '4/11': 8, '4/26': 7, '6/8': 16, '6/12': 12, '7/33': 19, '7/47': 10}
+base, sampled noise, on the 8 states (committed): 3/1220

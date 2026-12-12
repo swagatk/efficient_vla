@@ -118,9 +118,10 @@ def check_family_args(args) -> None:
         check_scale(scale)
         if args.family not in ("sampled", "repeat"):
             raise ValueError("--action_offset_scale goes with --family sampled (the control) or repeat (the harness)")
-        if args.jitter_seeds or args.record_dir or args.feature_dir or args.lora_dir:
-            raise ValueError("--action_offset_scale runs a plain search of the base: no jitter, recording, features "
-                             "or adapter")
+        if args.jitter_seeds or args.feature_dir or args.lora_dir:
+            raise ValueError("--action_offset_scale runs a search of the base: no jitter, features or adapter")
+        if args.record_dir and getattr(args, "offset_rho", None) is not None:
+            raise ValueError("--record_dir records constant offsets only (Stage 2 S4), not --offset_rho")
     perturb = getattr(args, "perturb_scale", None)
     if (perturb is None) != (getattr(args, "perturb_seeds", None) is None):
         raise ValueError("--perturb_scale and --perturb_seeds go together")
@@ -199,7 +200,38 @@ def record_meta(args, task: str, noise_id: int, jitter_seed: int | None, episode
             "success": bool(result["success"]), "steps": result["steps"], "policy_path": args.policy_path,
             "n_action_steps": args.n_action_steps, "rename_map": args.rename_map, "source": "noise_search",
             "noise_family": args.family, "noise_id": noise_id, "jitter_seed": jitter_seed, "lora_dir": args.lora_dir,
-            "noise_rho": getattr(args, "rho", None), "noise_sigma": getattr(args, "sigma", None)}
+            "noise_rho": getattr(args, "rho", None), "noise_sigma": getattr(args, "sigma", None),
+            "action_offset_scale": getattr(args, "action_offset_scale", None)}
+
+
+def episode_choose(base, task: str, args, noise_id: int, recorder=None):
+    """``choose(obs) -> executed action`` for one episode: the policy's action, plus the id's constant offset with
+    --action_offset_scale (or its AR(1) offset process with --offset_rho, installed in the policy). With ``recorder``,
+    every executed action, offset included, is recorded with its observation (Stage 2 S4 trains on what ran)."""
+    def act(obs):
+        action, env_obs = base.act(obs, task)
+        act.env_obs = env_obs
+        return action
+
+    choose = act
+    if getattr(args, "offset_rho", None) is not None:
+        from action_offset import OffsetProcess, install_offset_process, with_offset_process
+
+        process = OffsetProcess(noise_id, args.action_offset_scale, args.offset_rho)
+        install_offset_process(base.policy, process)
+        choose = with_offset_process(choose, process)
+    elif getattr(args, "action_offset_scale", None) is not None:
+        from action_offset import make_offset, with_offset
+
+        choose = with_offset(choose, make_offset(noise_id, args.action_offset_scale))
+    if recorder is None:
+        return choose
+
+    def recorded(obs):
+        action = choose(obs)
+        recorder.add(act.env_obs, action)
+        return action
+    return recorded
 
 
 def keep_recording(args, result: dict) -> bool:
@@ -333,31 +365,14 @@ def main(argv=None) -> int:
 
                 override_init_state(env, state, perturbed_init_state(env._benchmark_init_states if hasattr(
                     env, "_benchmark_init_states") else env._init_states, args.task_id, state, args.perturb_scale, s))
-            if args.record_dir:
-                recorder = EpisodeRecorder(args.frame_stride)
-
-                def choose(obs, recorder=recorder):
-                    action, env_obs = base.act(obs, env.task_description)
-                    recorder.add(env_obs, action)
-                    return action
-                r = run_episode(env, state, s, choose, args.max_steps)
+            recorder = EpisodeRecorder(args.frame_stride) if args.record_dir else None
+            r = run_episode(env, state, s, episode_choose(base, env.task_description, args, k, recorder),
+                            args.max_steps)
+            if recorder is not None:
                 jitter = s if jitter_seeds else None
                 if keep_recording(args, r):
                     save_episode(Path(args.record_dir) / "episodes" / record_name(label, k, jitter, state, s),
                                  recorder, record_meta(args, env.task_description, k, jitter, s, r))
-            else:
-                choose = lambda obs: base.act(obs, env.task_description)[0]
-                if args.offset_rho is not None:
-                    from action_offset import OffsetProcess, install_offset_process, with_offset_process
-
-                    process = OffsetProcess(k, args.action_offset_scale, args.offset_rho)
-                    install_offset_process(base.policy, process)
-                    choose = with_offset_process(choose, process)
-                elif args.action_offset_scale is not None:
-                    from action_offset import make_offset, with_offset
-
-                    choose = with_offset(choose, make_offset(k, args.action_offset_scale))
-                r = run_episode(env, state, s, choose, args.max_steps)
             if args.feature_dir:
                 from first_features import feature_file, write_features
                 write_features(feature_file(args.feature_dir, state, k), store,

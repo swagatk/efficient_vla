@@ -1,0 +1,107 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[search] per_episode_sampled_offset1_state33.csv: 3 episodes to run
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:   0%|          | 1/489 [00:00<01:46,  4.56it/s]Loading weights:  22%|██▏       | 110/489 [00:00<00:00, 432.71it/s]Loading weights:  36%|███▌      | 175/489 [00:00<00:00, 485.31it/s]Loading weights:  48%|████▊     | 236/489 [00:00<00:00, 512.93it/s]Loading weights:  61%|██████    | 296/489 [00:00<00:00, 527.85it/s]Loading weights:  84%|████████▍ | 413/489 [00:00<00:00, 714.08it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 602.49it/s]
+Reducing the number of VLM layers to 16 ...
+[search] sampled_offset1 noise 31201 seed 32201 init 33: success=0 steps=520 time=70.3s
+[search] sampled_offset1 noise 31202 seed 32202 init 33: success=1 steps=457 time=54.7s
+[search] sampled_offset1 noise 31203 seed 32203 init 33: success=0 steps=520 time=60.4s
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[search] per_episode_sampled_offset1_state33.csv: 3 episodes to run
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  29%|██▉       | 144/489 [00:00<00:00, 1438.46it/s]Loading weights:  64%|██████▎   | 311/489 [00:00<00:00, 1574.19it/s]Loading weights:  98%|█████████▊| 481/489 [00:00<00:00, 1628.42it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 1617.11it/s]
+Reducing the number of VLM layers to 16 ...
+[search] sampled_offset1 noise 31201 seed 32201 init 33: success=0 steps=520 time=68.5s
+[search] sampled_offset1 noise 31202 seed 32202 init 33: success=1 steps=457 time=64.5s
+[search] sampled_offset1 noise 31203 seed 32203 init 33: success=0 steps=520 time=61.2s
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[search] per_episode_sampled_offset1_state33.csv: 3 episodes to run
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  24%|██▍       | 119/489 [00:00<00:00, 1189.89it/s]Loading weights:  60%|█████▉    | 292/489 [00:00<00:00, 1504.83it/s]Loading weights:  93%|█████████▎| 454/489 [00:00<00:00, 1552.68it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 1504.90it/s]
+Reducing the number of VLM layers to 16 ...
+[search] sampled_offset1 noise 31206 seed 32206 init 33: success=0 steps=520 time=64.8s
+[search] sampled_offset1 noise 31216 seed 32216 init 33: success=0 steps=520 time=58.4s
+[search] sampled_offset1 noise 31221 seed 32221 init 33: success=1 steps=517 time=63.0s
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[search] per_episode_sampled_offset1_state33.csv: 3 episodes to run
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  37%|███▋      | 183/489 [00:00<00:00, 1816.49it/s]Loading weights:  75%|███████▍  | 365/489 [00:00<00:00, 1774.09it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 1809.12it/s]
+Reducing the number of VLM layers to 16 ...
+[search] sampled_offset1 noise 31206 seed 32206 init 33: success=0 steps=520 time=67.5s
+[search] sampled_offset1 noise 31216 seed 32216 init 33: success=0 steps=520 time=63.3s
+[search] sampled_offset1 noise 31221 seed 32221 init 33: success=1 steps=517 time=71.1s
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[search] per_episode_sampled_offset1_state33.csv: 3 episodes to run
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  32%|███▏      | 157/489 [00:00<00:00, 1565.46it/s]Loading weights:  68%|██████▊   | 333/489 [00:00<00:00, 1667.72it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 1761.86it/s]
+Reducing the number of VLM layers to 16 ...
+[search] sampled_offset1 noise 31228 seed 32228 init 33: success=1 steps=407 time=52.7s
+[search] sampled_offset1 noise 31246 seed 32246 init 33: success=0 steps=520 time=60.9s
+[search] sampled_offset1 noise 31278 seed 32278 init 33: success=1 steps=387 time=46.9s
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /home/swagat/miniconda3/envs/lerobot_env/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+[search] per_episode_sampled_offset1_state33.csv: 3 episodes to run
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  38%|███▊      | 185/489 [00:00<00:00, 1834.24it/s]Loading weights:  78%|███████▊  | 379/489 [00:00<00:00, 1893.65it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 1914.87it/s]
+Reducing the number of VLM layers to 16 ...
+[search] sampled_offset1 noise 31228 seed 32228 init 33: success=1 steps=407 time=56.7s
+[search] sampled_offset1 noise 31246 seed 32246 init 33: success=0 steps=520 time=59.6s
+[search] sampled_offset1 noise 31278 seed 32278 init 33: success=1 steps=387 time=50.7s
+IDENTICAL rows
+task_id,seed,init_state,success,steps
+7,32201,33,0,520
+7,32202,33,1,457
+7,32203,33,0,520
+7,32206,33,0,520
+7,32216,33,0,520
+7,32221,33,1,517
+7,32228,33,1,407
+7,32246,33,0,520
+7,32278,33,1,387
