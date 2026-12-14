@@ -2546,3 +2546,13 @@ counts, four of them successes (387 to 517 steps).
 **Compute (estimate).** Replays: 253 episodes, about 1.3 h at S2's rate of about 200 per hour. Training: 6 adapters at
 step 10's 5.17 s per step (`week6/noise_reachability_step10_kaggle/run/train_timing.json`), about 2.9 h each, two at a
 time: about 8.6 h. Evaluation: 1,792 episodes, about 9 h. About 19 h, two or three sessions.
+
+**Result (Kaggle v1 and v2, `swagatk/stage2-s4-offset-distillation`, two sessions, 2026-12-12 to 2026-12-14;
+`week6/noise_reachability_stage2_s4_kaggle/`).** Harness 12/12 in both sessions; all 253 replays succeeded, 108 matched
+per arm. Base 1/256. O 119, 113, 120 and N 106, 97, 103 of 256 (pooled 45.8% and 39.8%). **Test 1 passes** in all 3
+seeds (p < 1e-33 each), as does the positive control. **Test 2 passes** (discordant 154/108, p 0.0053, O ahead in all 3 seed
+pairs; per seed p 0.208, 0.113, 0.075). Reading: *offset successes distil better than noise successes, for these six
+adapters.* Post hoc, not pre-registered: the difference rests on one state, 6/8 (O 50, N 7 of 96). Without it O has 302
+and N 299 of 672 (p 0.89), and N is ahead on 6/12 and 7/33. So the supported conclusion is that distillation is not
+specific to constant noise, as the hypothesis expected (O near N, about 40%); that offsets are the better teacher in
+general is not shown. An independent recount (`checks/check_s4.py`) agrees on every number.

@@ -1,0 +1,28 @@
+successes of 256: {'N0': 106, 'N1': 97, 'N2': 103, 'O0': 119, 'O1': 113, 'O2': 120, 'base': 1}
+O0 above base: discordant 119/1, one-sided p 9.1e-35
+O1 above base: discordant 112/0, one-sided p 1.93e-34
+O2 above base: discordant 120/1, one-sided p 4.59e-35
+N0 above base: discordant 106/1, one-sided p 6.66e-31
+N1 above base: discordant 96/0, one-sided p 1.26e-29
+N2 above base: discordant 102/0, one-sided p 1.97e-31
+O against N, all states: O [119, 113, 120] = 352, N [106, 97, 103] = 306 of 768; discordant 154/108, p 0.00533
+  seed 0: discordant 52/39, two-sided p 0.208
+  seed 1: discordant 53/37, two-sided p 0.113
+  seed 2: discordant 49/32, two-sided p 0.0748
+Post hoc, not pre-registered:
+  0/6 only:    O [2, 2, 3] = 7, N [3, 2, 2] = 7 of 96; discordant 7/7, p 1
+  without 0/6: O [117, 111, 117] = 345, N [103, 95, 101] = 299 of 672; discordant 147/101, p 0.00418
+  0/8 only:    O [29, 30, 32] = 91, N [28, 27, 28] = 83 of 96; discordant 9/1, p 0.0215
+  without 0/8: O [90, 83, 88] = 261, N [78, 70, 75] = 223 of 672; discordant 145/107, p 0.0196
+  4/11 only:    O [13, 4, 10] = 27, N [10, 9, 8] = 27 of 96; discordant 16/16, p 1
+  without 4/11: O [106, 109, 110] = 325, N [96, 88, 95] = 279 of 672; discordant 138/92, p 0.00292
+  4/26 only:    O [10, 8, 10] = 28, N [7, 9, 5] = 21 of 96; discordant 21/14, p 0.311
+  without 4/26: O [109, 105, 110] = 324, N [99, 88, 98] = 285 of 672; discordant 133/94, p 0.0115
+  6/8 only:    O [17, 19, 14] = 50, N [2, 1, 4] = 7 of 96; discordant 49/6, p 1.82e-09
+  without 6/8: O [102, 94, 106] = 302, N [104, 96, 99] = 299 of 672; discordant 105/102, p 0.889
+  6/12 only:    O [6, 11, 8] = 25, N [12, 13, 14] = 39 of 96; discordant 10/24, p 0.0243
+  without 6/12: O [113, 102, 112] = 327, N [94, 84, 89] = 267 of 672; discordant 144/84, p 8.56e-05
+  7/33 only:    O [19, 18, 21] = 58, N [25, 21, 24] = 70 of 96; discordant 9/21, p 0.0428
+  without 7/33: O [100, 95, 99] = 294, N [81, 76, 79] = 236 of 672; discordant 145/87, p 0.00017
+  7/47 only:    O [23, 21, 22] = 66, N [19, 15, 18] = 52 of 96; discordant 33/19, p 0.0704
+  without 7/47: O [96, 92, 98] = 286, N [87, 82, 85] = 254 of 672; discordant 121/89, p 0.0322

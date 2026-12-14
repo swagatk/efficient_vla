@@ -1,0 +1,972 @@
+{
+ "per_state": {
+  "0/6": {
+   "candidates": {
+    "O": 22,
+    "N": 22
+   },
+   "replayed": {
+    "O": 22,
+    "N": 22
+   },
+   "matched": 22
+  },
+  "0/8": {
+   "candidates": {
+    "O": 14,
+    "N": 21
+   },
+   "replayed": {
+    "O": 14,
+    "N": 21
+   },
+   "matched": 14
+  },
+  "4/11": {
+   "candidates": {
+    "O": 13,
+    "N": 8
+   },
+   "replayed": {
+    "O": 13,
+    "N": 8
+   },
+   "matched": 8
+  },
+  "4/26": {
+   "candidates": {
+    "O": 7,
+    "N": 13
+   },
+   "replayed": {
+    "O": 7,
+    "N": 13
+   },
+   "matched": 7
+  },
+  "6/8": {
+   "candidates": {
+    "O": 16,
+    "N": 17
+   },
+   "replayed": {
+    "O": 16,
+    "N": 17
+   },
+   "matched": 16
+  },
+  "6/12": {
+   "candidates": {
+    "O": 12,
+    "N": 16
+   },
+   "replayed": {
+    "O": 12,
+    "N": 16
+   },
+   "matched": 12
+  },
+  "7/33": {
+   "candidates": {
+    "O": 19,
+    "N": 31
+   },
+   "replayed": {
+    "O": 19,
+    "N": 31
+   },
+   "matched": 19
+  },
+  "7/47": {
+   "candidates": {
+    "O": 12,
+    "N": 10
+   },
+   "replayed": {
+    "O": 12,
+    "N": 10
+   },
+   "matched": 10
+  }
+ },
+ "replayed": {
+  "O": 115,
+  "N": 138
+ },
+ "candidates": {
+  "O": 115,
+  "N": 138
+ },
+ "matched": 108,
+ "passes": true,
+ "train": {
+  "O": [
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n30202_init06_seed31202.npz",
+    "name": "t0_sampled_offset1_n30202_init06_seed31202.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset2/record/episodes/sampled_offset2_n30209_init06_seed31209.npz",
+    "name": "t0_sampled_offset2_n30209_init06_seed31209.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset2/record/episodes/sampled_offset2_n30216_init06_seed31216.npz",
+    "name": "t0_sampled_offset2_n30216_init06_seed31216.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset2/record/episodes/sampled_offset2_n30219_init06_seed31219.npz",
+    "name": "t0_sampled_offset2_n30219_init06_seed31219.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset2/record/episodes/sampled_offset2_n30236_init06_seed31236.npz",
+    "name": "t0_sampled_offset2_n30236_init06_seed31236.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n30238_init06_seed31238.npz",
+    "name": "t0_sampled_offset1_n30238_init06_seed31238.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset2/record/episodes/sampled_offset2_n30240_init06_seed31240.npz",
+    "name": "t0_sampled_offset2_n30240_init06_seed31240.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset2/record/episodes/sampled_offset2_n30242_init06_seed31242.npz",
+    "name": "t0_sampled_offset2_n30242_init06_seed31242.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n30248_init06_seed31248.npz",
+    "name": "t0_sampled_offset1_n30248_init06_seed31248.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n30257_init06_seed31257.npz",
+    "name": "t0_sampled_offset1_n30257_init06_seed31257.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n30265_init06_seed31265.npz",
+    "name": "t0_sampled_offset1_n30265_init06_seed31265.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n30269_init06_seed31269.npz",
+    "name": "t0_sampled_offset1_n30269_init06_seed31269.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n30270_init06_seed31270.npz",
+    "name": "t0_sampled_offset1_n30270_init06_seed31270.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset2/record/episodes/sampled_offset2_n30271_init06_seed31271.npz",
+    "name": "t0_sampled_offset2_n30271_init06_seed31271.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n30278_init06_seed31278.npz",
+    "name": "t0_sampled_offset1_n30278_init06_seed31278.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n30287_init06_seed31287.npz",
+    "name": "t0_sampled_offset1_n30287_init06_seed31287.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n30296_init06_seed31296.npz",
+    "name": "t0_sampled_offset1_n30296_init06_seed31296.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n34212_init06_seed35212.npz",
+    "name": "t0_sampled_offset1_n34212_init06_seed35212.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n34223_init06_seed35223.npz",
+    "name": "t0_sampled_offset1_n34223_init06_seed35223.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n34234_init06_seed35234.npz",
+    "name": "t0_sampled_offset1_n34234_init06_seed35234.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n34236_init06_seed35236.npz",
+    "name": "t0_sampled_offset1_n34236_init06_seed35236.npz"
+   },
+   {
+    "src": "replay/O/task_0/state6_offset1/record/episodes/sampled_offset1_n34247_init06_seed35247.npz",
+    "name": "t0_sampled_offset1_n34247_init06_seed35247.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset1/record/episodes/sampled_offset1_n30004_init08_seed31004.npz",
+    "name": "t0_sampled_offset1_n30004_init08_seed31004.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset2/record/episodes/sampled_offset2_n30004_init08_seed31004.npz",
+    "name": "t0_sampled_offset2_n30004_init08_seed31004.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset2/record/episodes/sampled_offset2_n30008_init08_seed31008.npz",
+    "name": "t0_sampled_offset2_n30008_init08_seed31008.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset1/record/episodes/sampled_offset1_n30009_init08_seed31009.npz",
+    "name": "t0_sampled_offset1_n30009_init08_seed31009.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset2/record/episodes/sampled_offset2_n30023_init08_seed31023.npz",
+    "name": "t0_sampled_offset2_n30023_init08_seed31023.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset1/record/episodes/sampled_offset1_n30037_init08_seed31037.npz",
+    "name": "t0_sampled_offset1_n30037_init08_seed31037.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset2/record/episodes/sampled_offset2_n30043_init08_seed31043.npz",
+    "name": "t0_sampled_offset2_n30043_init08_seed31043.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset1/record/episodes/sampled_offset1_n30045_init08_seed31045.npz",
+    "name": "t0_sampled_offset1_n30045_init08_seed31045.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset1/record/episodes/sampled_offset1_n30062_init08_seed31062.npz",
+    "name": "t0_sampled_offset1_n30062_init08_seed31062.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset2/record/episodes/sampled_offset2_n30062_init08_seed31062.npz",
+    "name": "t0_sampled_offset2_n30062_init08_seed31062.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset1/record/episodes/sampled_offset1_n30086_init08_seed31086.npz",
+    "name": "t0_sampled_offset1_n30086_init08_seed31086.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset1/record/episodes/sampled_offset1_n30095_init08_seed31095.npz",
+    "name": "t0_sampled_offset1_n30095_init08_seed31095.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset1/record/episodes/sampled_offset1_n34021_init08_seed35021.npz",
+    "name": "t0_sampled_offset1_n34021_init08_seed35021.npz"
+   },
+   {
+    "src": "replay/O/task_0/state8_offset1/record/episodes/sampled_offset1_n34048_init08_seed35048.npz",
+    "name": "t0_sampled_offset1_n34048_init08_seed35048.npz"
+   },
+   {
+    "src": "replay/O/task_4/state11_offset1/record/episodes/sampled_offset1_n30600_init11_seed31600.npz",
+    "name": "t4_sampled_offset1_n30600_init11_seed31600.npz"
+   },
+   {
+    "src": "replay/O/task_4/state11_offset2/record/episodes/sampled_offset2_n30600_init11_seed31600.npz",
+    "name": "t4_sampled_offset2_n30600_init11_seed31600.npz"
+   },
+   {
+    "src": "replay/O/task_4/state11_offset2/record/episodes/sampled_offset2_n30622_init11_seed31622.npz",
+    "name": "t4_sampled_offset2_n30622_init11_seed31622.npz"
+   },
+   {
+    "src": "replay/O/task_4/state11_offset2/record/episodes/sampled_offset2_n30644_init11_seed31644.npz",
+    "name": "t4_sampled_offset2_n30644_init11_seed31644.npz"
+   },
+   {
+    "src": "replay/O/task_4/state11_offset1/record/episodes/sampled_offset1_n30655_init11_seed31655.npz",
+    "name": "t4_sampled_offset1_n30655_init11_seed31655.npz"
+   },
+   {
+    "src": "replay/O/task_4/state11_offset1/record/episodes/sampled_offset1_n30667_init11_seed31667.npz",
+    "name": "t4_sampled_offset1_n30667_init11_seed31667.npz"
+   },
+   {
+    "src": "replay/O/task_4/state11_offset1/record/episodes/sampled_offset1_n30670_init11_seed31670.npz",
+    "name": "t4_sampled_offset1_n30670_init11_seed31670.npz"
+   },
+   {
+    "src": "replay/O/task_4/state11_offset2/record/episodes/sampled_offset2_n30670_init11_seed31670.npz",
+    "name": "t4_sampled_offset2_n30670_init11_seed31670.npz"
+   },
+   {
+    "src": "replay/O/task_4/state26_offset1/record/episodes/sampled_offset1_n30478_init26_seed31478.npz",
+    "name": "t4_sampled_offset1_n30478_init26_seed31478.npz"
+   },
+   {
+    "src": "replay/O/task_4/state26_offset2/record/episodes/sampled_offset2_n30489_init26_seed31489.npz",
+    "name": "t4_sampled_offset2_n30489_init26_seed31489.npz"
+   },
+   {
+    "src": "replay/O/task_4/state26_offset1/record/episodes/sampled_offset1_n34400_init26_seed35400.npz",
+    "name": "t4_sampled_offset1_n34400_init26_seed35400.npz"
+   },
+   {
+    "src": "replay/O/task_4/state26_offset1/record/episodes/sampled_offset1_n34405_init26_seed35405.npz",
+    "name": "t4_sampled_offset1_n34405_init26_seed35405.npz"
+   },
+   {
+    "src": "replay/O/task_4/state26_offset1/record/episodes/sampled_offset1_n34406_init26_seed35406.npz",
+    "name": "t4_sampled_offset1_n34406_init26_seed35406.npz"
+   },
+   {
+    "src": "replay/O/task_4/state26_offset1/record/episodes/sampled_offset1_n34432_init26_seed35432.npz",
+    "name": "t4_sampled_offset1_n34432_init26_seed35432.npz"
+   },
+   {
+    "src": "replay/O/task_4/state26_offset1/record/episodes/sampled_offset1_n34434_init26_seed35434.npz",
+    "name": "t4_sampled_offset1_n34434_init26_seed35434.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset1/record/episodes/sampled_offset1_n31013_init08_seed32013.npz",
+    "name": "t6_sampled_offset1_n31013_init08_seed32013.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset2/record/episodes/sampled_offset2_n31018_init08_seed32018.npz",
+    "name": "t6_sampled_offset2_n31018_init08_seed32018.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset2/record/episodes/sampled_offset2_n31020_init08_seed32020.npz",
+    "name": "t6_sampled_offset2_n31020_init08_seed32020.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset1/record/episodes/sampled_offset1_n31026_init08_seed32026.npz",
+    "name": "t6_sampled_offset1_n31026_init08_seed32026.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset1/record/episodes/sampled_offset1_n31028_init08_seed32028.npz",
+    "name": "t6_sampled_offset1_n31028_init08_seed32028.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset2/record/episodes/sampled_offset2_n31043_init08_seed32043.npz",
+    "name": "t6_sampled_offset2_n31043_init08_seed32043.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset1/record/episodes/sampled_offset1_n31045_init08_seed32045.npz",
+    "name": "t6_sampled_offset1_n31045_init08_seed32045.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset1/record/episodes/sampled_offset1_n31047_init08_seed32047.npz",
+    "name": "t6_sampled_offset1_n31047_init08_seed32047.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset2/record/episodes/sampled_offset2_n31052_init08_seed32052.npz",
+    "name": "t6_sampled_offset2_n31052_init08_seed32052.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset1/record/episodes/sampled_offset1_n31066_init08_seed32066.npz",
+    "name": "t6_sampled_offset1_n31066_init08_seed32066.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset2/record/episodes/sampled_offset2_n31079_init08_seed32079.npz",
+    "name": "t6_sampled_offset2_n31079_init08_seed32079.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset1/record/episodes/sampled_offset1_n31083_init08_seed32083.npz",
+    "name": "t6_sampled_offset1_n31083_init08_seed32083.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset1/record/episodes/sampled_offset1_n31098_init08_seed32098.npz",
+    "name": "t6_sampled_offset1_n31098_init08_seed32098.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset1/record/episodes/sampled_offset1_n35046_init08_seed36046.npz",
+    "name": "t6_sampled_offset1_n35046_init08_seed36046.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset1/record/episodes/sampled_offset1_n35048_init08_seed36048.npz",
+    "name": "t6_sampled_offset1_n35048_init08_seed36048.npz"
+   },
+   {
+    "src": "replay/O/task_6/state8_offset1/record/episodes/sampled_offset1_n35049_init08_seed36049.npz",
+    "name": "t6_sampled_offset1_n35049_init08_seed36049.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset1/record/episodes/sampled_offset1_n30800_init12_seed31800.npz",
+    "name": "t6_sampled_offset1_n30800_init12_seed31800.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset2/record/episodes/sampled_offset2_n30803_init12_seed31803.npz",
+    "name": "t6_sampled_offset2_n30803_init12_seed31803.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset1/record/episodes/sampled_offset1_n30813_init12_seed31813.npz",
+    "name": "t6_sampled_offset1_n30813_init12_seed31813.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset1/record/episodes/sampled_offset1_n30828_init12_seed31828.npz",
+    "name": "t6_sampled_offset1_n30828_init12_seed31828.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset2/record/episodes/sampled_offset2_n30849_init12_seed31849.npz",
+    "name": "t6_sampled_offset2_n30849_init12_seed31849.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset2/record/episodes/sampled_offset2_n30856_init12_seed31856.npz",
+    "name": "t6_sampled_offset2_n30856_init12_seed31856.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset1/record/episodes/sampled_offset1_n30864_init12_seed31864.npz",
+    "name": "t6_sampled_offset1_n30864_init12_seed31864.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset1/record/episodes/sampled_offset1_n30865_init12_seed31865.npz",
+    "name": "t6_sampled_offset1_n30865_init12_seed31865.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset1/record/episodes/sampled_offset1_n30866_init12_seed31866.npz",
+    "name": "t6_sampled_offset1_n30866_init12_seed31866.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset2/record/episodes/sampled_offset2_n30866_init12_seed31866.npz",
+    "name": "t6_sampled_offset2_n30866_init12_seed31866.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset1/record/episodes/sampled_offset1_n30873_init12_seed31873.npz",
+    "name": "t6_sampled_offset1_n30873_init12_seed31873.npz"
+   },
+   {
+    "src": "replay/O/task_6/state12_offset1/record/episodes/sampled_offset1_n34841_init12_seed35841.npz",
+    "name": "t6_sampled_offset1_n34841_init12_seed35841.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31201_init33_seed32201.npz",
+    "name": "t7_sampled_offset1_n31201_init33_seed32201.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31202_init33_seed32202.npz",
+    "name": "t7_sampled_offset1_n31202_init33_seed32202.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset2/record/episodes/sampled_offset2_n31202_init33_seed32202.npz",
+    "name": "t7_sampled_offset2_n31202_init33_seed32202.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31203_init33_seed32203.npz",
+    "name": "t7_sampled_offset1_n31203_init33_seed32203.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset2/record/episodes/sampled_offset2_n31205_init33_seed32205.npz",
+    "name": "t7_sampled_offset2_n31205_init33_seed32205.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31206_init33_seed32206.npz",
+    "name": "t7_sampled_offset1_n31206_init33_seed32206.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset2/record/episodes/sampled_offset2_n31208_init33_seed32208.npz",
+    "name": "t7_sampled_offset2_n31208_init33_seed32208.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31216_init33_seed32216.npz",
+    "name": "t7_sampled_offset1_n31216_init33_seed32216.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31221_init33_seed32221.npz",
+    "name": "t7_sampled_offset1_n31221_init33_seed32221.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31228_init33_seed32228.npz",
+    "name": "t7_sampled_offset1_n31228_init33_seed32228.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31246_init33_seed32246.npz",
+    "name": "t7_sampled_offset1_n31246_init33_seed32246.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset2/record/episodes/sampled_offset2_n31262_init33_seed32262.npz",
+    "name": "t7_sampled_offset2_n31262_init33_seed32262.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31278_init33_seed32278.npz",
+    "name": "t7_sampled_offset1_n31278_init33_seed32278.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31280_init33_seed32280.npz",
+    "name": "t7_sampled_offset1_n31280_init33_seed32280.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31284_init33_seed32284.npz",
+    "name": "t7_sampled_offset1_n31284_init33_seed32284.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n31287_init33_seed32287.npz",
+    "name": "t7_sampled_offset1_n31287_init33_seed32287.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n35206_init33_seed36206.npz",
+    "name": "t7_sampled_offset1_n35206_init33_seed36206.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n35207_init33_seed36207.npz",
+    "name": "t7_sampled_offset1_n35207_init33_seed36207.npz"
+   },
+   {
+    "src": "replay/O/task_7/state33_offset1/record/episodes/sampled_offset1_n35236_init33_seed36236.npz",
+    "name": "t7_sampled_offset1_n35236_init33_seed36236.npz"
+   },
+   {
+    "src": "replay/O/task_7/state47_offset1/record/episodes/sampled_offset1_n31416_init47_seed32416.npz",
+    "name": "t7_sampled_offset1_n31416_init47_seed32416.npz"
+   },
+   {
+    "src": "replay/O/task_7/state47_offset2/record/episodes/sampled_offset2_n31426_init47_seed32426.npz",
+    "name": "t7_sampled_offset2_n31426_init47_seed32426.npz"
+   },
+   {
+    "src": "replay/O/task_7/state47_offset1/record/episodes/sampled_offset1_n31433_init47_seed32433.npz",
+    "name": "t7_sampled_offset1_n31433_init47_seed32433.npz"
+   },
+   {
+    "src": "replay/O/task_7/state47_offset1/record/episodes/sampled_offset1_n31437_init47_seed32437.npz",
+    "name": "t7_sampled_offset1_n31437_init47_seed32437.npz"
+   },
+   {
+    "src": "replay/O/task_7/state47_offset2/record/episodes/sampled_offset2_n31445_init47_seed32445.npz",
+    "name": "t7_sampled_offset2_n31445_init47_seed32445.npz"
+   },
+   {
+    "src": "replay/O/task_7/state47_offset2/record/episodes/sampled_offset2_n31454_init47_seed32454.npz",
+    "name": "t7_sampled_offset2_n31454_init47_seed32454.npz"
+   },
+   {
+    "src": "replay/O/task_7/state47_offset2/record/episodes/sampled_offset2_n31473_init47_seed32473.npz",
+    "name": "t7_sampled_offset2_n31473_init47_seed32473.npz"
+   },
+   {
+    "src": "replay/O/task_7/state47_offset1/record/episodes/sampled_offset1_n35401_init47_seed36401.npz",
+    "name": "t7_sampled_offset1_n35401_init47_seed36401.npz"
+   },
+   {
+    "src": "replay/O/task_7/state47_offset1/record/episodes/sampled_offset1_n35415_init47_seed36415.npz",
+    "name": "t7_sampled_offset1_n35415_init47_seed36415.npz"
+   },
+   {
+    "src": "replay/O/task_7/state47_offset1/record/episodes/sampled_offset1_n35444_init47_seed36444.npz",
+    "name": "t7_sampled_offset1_n35444_init47_seed36444.npz"
+   }
+  ],
+  "N": [
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n1_init06_seed1001.npz",
+    "name": "t0_repeat_n1_init06_seed1001.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n12_init06_seed1012.npz",
+    "name": "t0_repeat_n12_init06_seed1012.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n30_init06_seed1030.npz",
+    "name": "t0_repeat_n30_init06_seed1030.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n41_init06_seed1041.npz",
+    "name": "t0_repeat_n41_init06_seed1041.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n57_init06_seed1057.npz",
+    "name": "t0_repeat_n57_init06_seed1057.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n10009_init06_seed11009.npz",
+    "name": "t0_repeat_n10009_init06_seed11009.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n10022_init06_seed11022.npz",
+    "name": "t0_repeat_n10022_init06_seed11022.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n10027_init06_seed11027.npz",
+    "name": "t0_repeat_n10027_init06_seed11027.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n10033_init06_seed11033.npz",
+    "name": "t0_repeat_n10033_init06_seed11033.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n10041_init06_seed11041.npz",
+    "name": "t0_repeat_n10041_init06_seed11041.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20215_init06_seed21215.npz",
+    "name": "t0_repeat_n20215_init06_seed21215.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20240_init06_seed21240.npz",
+    "name": "t0_repeat_n20240_init06_seed21240.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20245_init06_seed21245.npz",
+    "name": "t0_repeat_n20245_init06_seed21245.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20249_init06_seed21249.npz",
+    "name": "t0_repeat_n20249_init06_seed21249.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20258_init06_seed21258.npz",
+    "name": "t0_repeat_n20258_init06_seed21258.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20262_init06_seed21262.npz",
+    "name": "t0_repeat_n20262_init06_seed21262.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20269_init06_seed21269.npz",
+    "name": "t0_repeat_n20269_init06_seed21269.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20275_init06_seed21275.npz",
+    "name": "t0_repeat_n20275_init06_seed21275.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20281_init06_seed21281.npz",
+    "name": "t0_repeat_n20281_init06_seed21281.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20283_init06_seed21283.npz",
+    "name": "t0_repeat_n20283_init06_seed21283.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20293_init06_seed21293.npz",
+    "name": "t0_repeat_n20293_init06_seed21293.npz"
+   },
+   {
+    "src": "replay/N/task_0/state6/record/episodes/repeat_n20296_init06_seed21296.npz",
+    "name": "t0_repeat_n20296_init06_seed21296.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n15_init08_seed1015.npz",
+    "name": "t0_repeat_n15_init08_seed1015.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n35_init08_seed1035.npz",
+    "name": "t0_repeat_n35_init08_seed1035.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n44_init08_seed1044.npz",
+    "name": "t0_repeat_n44_init08_seed1044.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n46_init08_seed1046.npz",
+    "name": "t0_repeat_n46_init08_seed1046.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n53_init08_seed1053.npz",
+    "name": "t0_repeat_n53_init08_seed1053.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n10002_init08_seed11002.npz",
+    "name": "t0_repeat_n10002_init08_seed11002.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n10027_init08_seed11027.npz",
+    "name": "t0_repeat_n10027_init08_seed11027.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n20004_init08_seed21004.npz",
+    "name": "t0_repeat_n20004_init08_seed21004.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n20022_init08_seed21022.npz",
+    "name": "t0_repeat_n20022_init08_seed21022.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n20024_init08_seed21024.npz",
+    "name": "t0_repeat_n20024_init08_seed21024.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n20061_init08_seed21061.npz",
+    "name": "t0_repeat_n20061_init08_seed21061.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n20064_init08_seed21064.npz",
+    "name": "t0_repeat_n20064_init08_seed21064.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n20084_init08_seed21084.npz",
+    "name": "t0_repeat_n20084_init08_seed21084.npz"
+   },
+   {
+    "src": "replay/N/task_0/state8/record/episodes/repeat_n20092_init08_seed21092.npz",
+    "name": "t0_repeat_n20092_init08_seed21092.npz"
+   },
+   {
+    "src": "replay/N/task_4/state11/record/episodes/repeat_n1239_init11_seed2239.npz",
+    "name": "t4_repeat_n1239_init11_seed2239.npz"
+   },
+   {
+    "src": "replay/N/task_4/state11/record/episodes/repeat_n1276_init11_seed2276.npz",
+    "name": "t4_repeat_n1276_init11_seed2276.npz"
+   },
+   {
+    "src": "replay/N/task_4/state11/record/episodes/repeat_n1286_init11_seed2286.npz",
+    "name": "t4_repeat_n1286_init11_seed2286.npz"
+   },
+   {
+    "src": "replay/N/task_4/state11/record/episodes/repeat_n10010_init11_seed11010.npz",
+    "name": "t4_repeat_n10010_init11_seed11010.npz"
+   },
+   {
+    "src": "replay/N/task_4/state11/record/episodes/repeat_n10037_init11_seed11037.npz",
+    "name": "t4_repeat_n10037_init11_seed11037.npz"
+   },
+   {
+    "src": "replay/N/task_4/state11/record/episodes/repeat_n10040_init11_seed11040.npz",
+    "name": "t4_repeat_n10040_init11_seed11040.npz"
+   },
+   {
+    "src": "replay/N/task_4/state11/record/episodes/repeat_n20634_init11_seed21634.npz",
+    "name": "t4_repeat_n20634_init11_seed21634.npz"
+   },
+   {
+    "src": "replay/N/task_4/state11/record/episodes/repeat_n20669_init11_seed21669.npz",
+    "name": "t4_repeat_n20669_init11_seed21669.npz"
+   },
+   {
+    "src": "replay/N/task_4/state26/record/episodes/repeat_n6012_init26_seed7012.npz",
+    "name": "t4_repeat_n6012_init26_seed7012.npz"
+   },
+   {
+    "src": "replay/N/task_4/state26/record/episodes/repeat_n10033_init26_seed11033.npz",
+    "name": "t4_repeat_n10033_init26_seed11033.npz"
+   },
+   {
+    "src": "replay/N/task_4/state26/record/episodes/repeat_n20409_init26_seed21409.npz",
+    "name": "t4_repeat_n20409_init26_seed21409.npz"
+   },
+   {
+    "src": "replay/N/task_4/state26/record/episodes/repeat_n20416_init26_seed21416.npz",
+    "name": "t4_repeat_n20416_init26_seed21416.npz"
+   },
+   {
+    "src": "replay/N/task_4/state26/record/episodes/repeat_n20478_init26_seed21478.npz",
+    "name": "t4_repeat_n20478_init26_seed21478.npz"
+   },
+   {
+    "src": "replay/N/task_4/state26/record/episodes/repeat_n20488_init26_seed21488.npz",
+    "name": "t4_repeat_n20488_init26_seed21488.npz"
+   },
+   {
+    "src": "replay/N/task_4/state26/record/episodes/repeat_n20499_init26_seed21499.npz",
+    "name": "t4_repeat_n20499_init26_seed21499.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n30_init08_seed1030.npz",
+    "name": "t6_repeat_n30_init08_seed1030.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n42_init08_seed1042.npz",
+    "name": "t6_repeat_n42_init08_seed1042.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n69_init08_seed1069.npz",
+    "name": "t6_repeat_n69_init08_seed1069.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n125_init08_seed1125.npz",
+    "name": "t6_repeat_n125_init08_seed1125.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n164_init08_seed1164.npz",
+    "name": "t6_repeat_n164_init08_seed1164.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n167_init08_seed1167.npz",
+    "name": "t6_repeat_n167_init08_seed1167.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n190_init08_seed1190.npz",
+    "name": "t6_repeat_n190_init08_seed1190.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n256_init08_seed1256.npz",
+    "name": "t6_repeat_n256_init08_seed1256.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n293_init08_seed1293.npz",
+    "name": "t6_repeat_n293_init08_seed1293.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n313_init08_seed1313.npz",
+    "name": "t6_repeat_n313_init08_seed1313.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n350_init08_seed1350.npz",
+    "name": "t6_repeat_n350_init08_seed1350.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n381_init08_seed1381.npz",
+    "name": "t6_repeat_n381_init08_seed1381.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n10037_init08_seed11037.npz",
+    "name": "t6_repeat_n10037_init08_seed11037.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n10046_init08_seed11046.npz",
+    "name": "t6_repeat_n10046_init08_seed11046.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n21049_init08_seed22049.npz",
+    "name": "t6_repeat_n21049_init08_seed22049.npz"
+   },
+   {
+    "src": "replay/N/task_6/state8/record/episodes/repeat_n21085_init08_seed22085.npz",
+    "name": "t6_repeat_n21085_init08_seed22085.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n1334_init12_seed2334.npz",
+    "name": "t6_repeat_n1334_init12_seed2334.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n1356_init12_seed2356.npz",
+    "name": "t6_repeat_n1356_init12_seed2356.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n1368_init12_seed2368.npz",
+    "name": "t6_repeat_n1368_init12_seed2368.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n1389_init12_seed2389.npz",
+    "name": "t6_repeat_n1389_init12_seed2389.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n1439_init12_seed2439.npz",
+    "name": "t6_repeat_n1439_init12_seed2439.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n20806_init12_seed21806.npz",
+    "name": "t6_repeat_n20806_init12_seed21806.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n20808_init12_seed21808.npz",
+    "name": "t6_repeat_n20808_init12_seed21808.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n20815_init12_seed21815.npz",
+    "name": "t6_repeat_n20815_init12_seed21815.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n20855_init12_seed21855.npz",
+    "name": "t6_repeat_n20855_init12_seed21855.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n20858_init12_seed21858.npz",
+    "name": "t6_repeat_n20858_init12_seed21858.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n20879_init12_seed21879.npz",
+    "name": "t6_repeat_n20879_init12_seed21879.npz"
+   },
+   {
+    "src": "replay/N/task_6/state12/record/episodes/repeat_n20893_init12_seed21893.npz",
+    "name": "t6_repeat_n20893_init12_seed21893.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1459_init33_seed2459.npz",
+    "name": "t7_repeat_n1459_init33_seed2459.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1473_init33_seed2473.npz",
+    "name": "t7_repeat_n1473_init33_seed2473.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1483_init33_seed2483.npz",
+    "name": "t7_repeat_n1483_init33_seed2483.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1492_init33_seed2492.npz",
+    "name": "t7_repeat_n1492_init33_seed2492.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1509_init33_seed2509.npz",
+    "name": "t7_repeat_n1509_init33_seed2509.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1510_init33_seed2510.npz",
+    "name": "t7_repeat_n1510_init33_seed2510.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1518_init33_seed2518.npz",
+    "name": "t7_repeat_n1518_init33_seed2518.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1519_init33_seed2519.npz",
+    "name": "t7_repeat_n1519_init33_seed2519.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1522_init33_seed2522.npz",
+    "name": "t7_repeat_n1522_init33_seed2522.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1538_init33_seed2538.npz",
+    "name": "t7_repeat_n1538_init33_seed2538.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1548_init33_seed2548.npz",
+    "name": "t7_repeat_n1548_init33_seed2548.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1562_init33_seed2562.npz",
+    "name": "t7_repeat_n1562_init33_seed2562.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1567_init33_seed2567.npz",
+    "name": "t7_repeat_n1567_init33_seed2567.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1586_init33_seed2586.npz",
+    "name": "t7_repeat_n1586_init33_seed2586.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n1595_init33_seed2595.npz",
+    "name": "t7_repeat_n1595_init33_seed2595.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n21264_init33_seed22264.npz",
+    "name": "t7_repeat_n21264_init33_seed22264.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n21268_init33_seed22268.npz",
+    "name": "t7_repeat_n21268_init33_seed22268.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n21277_init33_seed22277.npz",
+    "name": "t7_repeat_n21277_init33_seed22277.npz"
+   },
+   {
+    "src": "replay/N/task_7/state33/record/episodes/repeat_n21298_init33_seed22298.npz",
+    "name": "t7_repeat_n21298_init33_seed22298.npz"
+   },
+   {
+    "src": "replay/N/task_7/state47/record/episodes/repeat_n6007_init47_seed7007.npz",
+    "name": "t7_repeat_n6007_init47_seed7007.npz"
+   },
+   {
+    "src": "replay/N/task_7/state47/record/episodes/repeat_n6019_init47_seed7019.npz",
+    "name": "t7_repeat_n6019_init47_seed7019.npz"
+   },
+   {
+    "src": "replay/N/task_7/state47/record/episodes/repeat_n6028_init47_seed7028.npz",
+    "name": "t7_repeat_n6028_init47_seed7028.npz"
+   },
+   {
+    "src": "replay/N/task_7/state47/record/episodes/repeat_n6030_init47_seed7030.npz",
+    "name": "t7_repeat_n6030_init47_seed7030.npz"
+   },
+   {
+    "src": "replay/N/task_7/state47/record/episodes/repeat_n6038_init47_seed7038.npz",
+    "name": "t7_repeat_n6038_init47_seed7038.npz"
+   },
+   {
+    "src": "replay/N/task_7/state47/record/episodes/repeat_n6049_init47_seed7049.npz",
+    "name": "t7_repeat_n6049_init47_seed7049.npz"
+   },
+   {
+    "src": "replay/N/task_7/state47/record/episodes/repeat_n21402_init47_seed22402.npz",
+    "name": "t7_repeat_n21402_init47_seed22402.npz"
+   },
+   {
+    "src": "replay/N/task_7/state47/record/episodes/repeat_n21428_init47_seed22428.npz",
+    "name": "t7_repeat_n21428_init47_seed22428.npz"
+   },
+   {
+    "src": "replay/N/task_7/state47/record/episodes/repeat_n21469_init47_seed22469.npz",
+    "name": "t7_repeat_n21469_init47_seed22469.npz"
+   },
+   {
+    "src": "replay/N/task_7/state47/record/episodes/repeat_n21482_init47_seed22482.npz",
+    "name": "t7_repeat_n21482_init47_seed22482.npz"
+   }
+  ]
+ }
+}

@@ -1,0 +1,329 @@
+{
+ "provenance": {
+  "records": 274,
+  "commit": "527ba808bdb107d268462c45388f573d96e7d7ff"
+ },
+ "harness": {
+  "same": {
+   "session0": 12,
+   "session1": 12
+  },
+  "episodes": 12,
+  "passes": true
+ },
+ "replay": {
+  "candidates": {
+   "O": 115,
+   "N": 138
+  },
+  "replayed": {
+   "O": 115,
+   "N": 138
+  },
+  "matched": 108
+ },
+ "per_state_replay": {
+  "0/6": {
+   "candidates": {
+    "O": 22,
+    "N": 22
+   },
+   "replayed": {
+    "O": 22,
+    "N": 22
+   },
+   "matched": 22
+  },
+  "0/8": {
+   "candidates": {
+    "O": 14,
+    "N": 21
+   },
+   "replayed": {
+    "O": 14,
+    "N": 21
+   },
+   "matched": 14
+  },
+  "4/11": {
+   "candidates": {
+    "O": 13,
+    "N": 8
+   },
+   "replayed": {
+    "O": 13,
+    "N": 8
+   },
+   "matched": 8
+  },
+  "4/26": {
+   "candidates": {
+    "O": 7,
+    "N": 13
+   },
+   "replayed": {
+    "O": 7,
+    "N": 13
+   },
+   "matched": 7
+  },
+  "6/8": {
+   "candidates": {
+    "O": 16,
+    "N": 17
+   },
+   "replayed": {
+    "O": 16,
+    "N": 17
+   },
+   "matched": 16
+  },
+  "6/12": {
+   "candidates": {
+    "O": 12,
+    "N": 16
+   },
+   "replayed": {
+    "O": 12,
+    "N": 16
+   },
+   "matched": 12
+  },
+  "7/33": {
+   "candidates": {
+    "O": 19,
+    "N": 31
+   },
+   "replayed": {
+    "O": 19,
+    "N": 31
+   },
+   "matched": 19
+  },
+  "7/47": {
+   "candidates": {
+    "O": 12,
+    "N": 10
+   },
+   "replayed": {
+    "O": 12,
+    "N": 10
+   },
+   "matched": 10
+  }
+ },
+ "totals": {
+  "base": [
+   1,
+   256
+  ],
+  "O0": [
+   119,
+   256
+  ],
+  "O1": [
+   113,
+   256
+  ],
+  "O2": [
+   120,
+   256
+  ],
+  "N0": [
+   106,
+   256
+  ],
+  "N1": [
+   97,
+   256
+  ],
+  "N2": [
+   103,
+   256
+  ]
+ },
+ "per_state": {
+  "0/6": {
+   "base": 0,
+   "O0": 2,
+   "O1": 2,
+   "O2": 3,
+   "N0": 3,
+   "N1": 2,
+   "N2": 2
+  },
+  "0/8": {
+   "base": 0,
+   "O0": 29,
+   "O1": 30,
+   "O2": 32,
+   "N0": 28,
+   "N1": 27,
+   "N2": 28
+  },
+  "4/11": {
+   "base": 0,
+   "O0": 13,
+   "O1": 4,
+   "O2": 10,
+   "N0": 10,
+   "N1": 9,
+   "N2": 8
+  },
+  "4/26": {
+   "base": 0,
+   "O0": 10,
+   "O1": 8,
+   "O2": 10,
+   "N0": 7,
+   "N1": 9,
+   "N2": 5
+  },
+  "6/8": {
+   "base": 0,
+   "O0": 17,
+   "O1": 19,
+   "O2": 14,
+   "N0": 2,
+   "N1": 1,
+   "N2": 4
+  },
+  "6/12": {
+   "base": 1,
+   "O0": 6,
+   "O1": 11,
+   "O2": 8,
+   "N0": 12,
+   "N1": 13,
+   "N2": 14
+  },
+  "7/33": {
+   "base": 0,
+   "O0": 19,
+   "O1": 18,
+   "O2": 21,
+   "N0": 25,
+   "N1": 21,
+   "N2": 24
+  },
+  "7/47": {
+   "base": 0,
+   "O0": 23,
+   "O1": 21,
+   "O2": 22,
+   "N0": 19,
+   "N1": 15,
+   "N2": 18
+  }
+ },
+ "rule": {
+  "read": true,
+  "test1": {
+   "per_seed": {
+    "0": {
+     "n": 256,
+     "first": 119,
+     "second": 1,
+     "first_only": 119,
+     "second_only": 1,
+     "p": 9.103028252767794e-35,
+     "passes": true
+    },
+    "1": {
+     "n": 256,
+     "first": 113,
+     "second": 1,
+     "first_only": 112,
+     "second_only": 0,
+     "p": 1.925929944387236e-34,
+     "passes": true
+    },
+    "2": {
+     "n": 256,
+     "first": 120,
+     "second": 1,
+     "first_only": 120,
+     "second_only": 1,
+     "p": 4.5891299456102104e-35,
+     "passes": true
+    }
+   },
+   "passes": true
+  },
+  "control": {
+   "per_seed": {
+    "0": {
+     "n": 256,
+     "first": 106,
+     "second": 1,
+     "first_only": 106,
+     "second_only": 1,
+     "p": 6.656013887802287e-31,
+     "passes": true
+    },
+    "1": {
+     "n": 256,
+     "first": 97,
+     "second": 1,
+     "first_only": 96,
+     "second_only": 0,
+     "p": 1.262177448353619e-29,
+     "passes": true
+    },
+    "2": {
+     "n": 256,
+     "first": 103,
+     "second": 1,
+     "first_only": 102,
+     "second_only": 0,
+     "p": 1.9721522630525295e-31,
+     "passes": true
+    }
+   },
+   "passes": true
+  },
+  "test2": {
+   "n": 768,
+   "O": 352,
+   "N": 306,
+   "O_only": 154,
+   "N_only": 108,
+   "p": 0.005334284168014558,
+   "diff_interval": [
+    0.01880453426749256,
+    0.10098713239917412
+   ],
+   "same_direction": true,
+   "passes": true,
+   "run": true,
+   "per_seed": {
+    "0": {
+     "n": 256,
+     "first": 119,
+     "second": 106,
+     "first_only": 52,
+     "second_only": 39,
+     "p": 0.20817442238117587
+    },
+    "1": {
+     "n": 256,
+     "first": 113,
+     "second": 97,
+     "first_only": 53,
+     "second_only": 37,
+     "p": 0.11334435404342065
+    },
+    "2": {
+     "n": 256,
+     "first": 120,
+     "second": 103,
+     "first_only": 49,
+     "second_only": 32,
+     "p": 0.07478815428283367
+    }
+   }
+  },
+  "reading": "offset successes distil better than noise successes, for these six adapters"
+ },
+ "reading": "offset successes distil better than noise successes, for these six adapters"
+}

@@ -1,0 +1,28 @@
+Stage 2 S4: do constant-offset successes distil as constant-noise successes do? (README "## Stage 2 S4")
+provenance: 274 records, commit 527ba808bdb107d268462c45388f573d96e7d7ff
+harness: {'session0': 12, 'session1': 12} of 12 reproduced per session
+replay: candidates {'O': 115, 'N': 138}, replayed successfully {'O': 115, 'N': 138}, matched per arm 108 (gate >= 40)
+per state (task/state): candidates, replayed, matched:
+  0/6: {'O': 22, 'N': 22}, {'O': 22, 'N': 22}, 22
+  0/8: {'O': 14, 'N': 21}, {'O': 14, 'N': 21}, 14
+  4/11: {'O': 13, 'N': 8}, {'O': 13, 'N': 8}, 8
+  4/26: {'O': 7, 'N': 13}, {'O': 7, 'N': 13}, 7
+  6/8: {'O': 16, 'N': 17}, {'O': 16, 'N': 17}, 16
+  6/12: {'O': 12, 'N': 16}, {'O': 12, 'N': 16}, 12
+  7/33: {'O': 19, 'N': 31}, {'O': 19, 'N': 31}, 19
+  7/47: {'O': 12, 'N': 10}, {'O': 12, 'N': 10}, 10
+successes per policy over 32 seeds x 8 states (exact 95% intervals):
+  base: 1/256 (0.4%, 0.0-2.2%)
+  O0: 119/256 (46.5%, 40.3-52.8%)
+  O1: 113/256 (44.1%, 38.0-50.5%)
+  O2: 120/256 (46.9%, 40.6-53.2%)
+  N0: 106/256 (41.4%, 35.3-47.7%)
+  N1: 97/256 (37.9%, 31.9-44.1%)
+  N2: 103/256 (40.2%, 34.2-46.5%)
+per state: 0/6 base 0 O0 2 O1 2 O2 3 N0 3 N1 2 N2 2; 0/8 base 0 O0 29 O1 30 O2 32 N0 28 N1 27 N2 28; 4/11 base 0 O0 13 O1 4 O2 10 N0 10 N1 9 N2 8; 4/26 base 0 O0 10 O1 8 O2 10 N0 7 N1 9 N2 5; 6/8 base 0 O0 17 O1 19 O2 14 N0 2 N1 1 N2 4; 6/12 base 1 O0 6 O1 11 O2 8 N0 12 N1 13 N2 14; 7/33 base 0 O0 19 O1 18 O2 21 N0 25 N1 21 N2 24; 7/47 base 0 O0 23 O1 21 O2 22 N0 19 N1 15 N2 18
+positive control (N_i above base, as test 1): N0 106 vs 1 p 6.66e-31; N1 97 vs 1 p 1.26e-29; N2 103 vs 1 p 1.97e-31 -> passes
+test 1 (O_i above base, one-sided McNemar, 2 of 3 seeds): O0 119 vs 1 p 9.1e-35; O1 113 vs 1 p 1.93e-34; O2 120 vs 1 p 4.59e-35 -> passes
+test 2 (O against N, pooled, two-sided McNemar, and all 3 seed pairs agree): O 352/768, N 306/768, discordant 154/108, p 0.00533; O - N 1.9 to 10.1 points (approximate 95%); all 3 seed pairs in one direction: yes -> passes
+  p and interval treat the 768 pairs as independent: the 256 episodes recur for each seed and adapters vary, so both are too narrow (README S4, Power)
+  O_i against N_i (reported): seed 0 119 vs 106 p 0.208; seed 1 113 vs 97 p 0.113; seed 2 120 vs 103 p 0.0748
+READING: offset successes distil better than noise successes, for these six adapters
