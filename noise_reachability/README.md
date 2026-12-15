@@ -2556,3 +2556,89 @@ adapters.* Post hoc, not pre-registered: the difference rests on one state, 6/8 
 and N 299 of 672 (p 0.89), and N is ahead on 6/12 and 7/33. So the supported conclusion is that distillation is not
 specific to constant noise, as the hypothesis expected (O near N, about 40%); that offsets are the better teacher in
 general is not shown. An independent recount (`checks/check_s4.py`) agrees on every number.
+
+### Stage 2 S4 follow-up: where do O and N fail on 6/8? (protocol 2026-12-14, before any episode of this run)
+
+S4's difference between O and N rests on one state, 6/8 (O 50, N 7 of 96; see S4's result). This run repeats those 192
+episodes with a log of every step to see where each one fails. It explains S4's numbers and adds no new evidence on
+O against N: same adapters, same episodes, one state.
+
+**What suggested it (exploratory, after S4's result).** N's training episodes on 6/8 miss the first mug grasp and retry in
+10 of 16, O's in 4 of 16 (Fisher p 0.073). On a local RTX 4090 (seeds 16-23, 24 episodes per arm) N missed the first
+grasp in 24 of 24 and succeeded once; O missed 1 of 24 and succeeded 20 times. The same 48 episodes on Kaggle's T4s gave O 8
+and N 5 successes, so the local rollouts do not describe S4's episodes, and the question has to be asked on T4s.
+
+**Hypothesis.** In S4's T4 episodes too, N fails on 6/8 because it misses the first grasp of the mug: most of N's failures
+follow a missed first grasp, and N misses it in more of its 96 episodes than O.
+
+**Episodes.** O0-O2 and N0-N2 (S4's adapters, checked by sha256) on 6/8, seeds 16-47, as S4's evaluation:
+`n_action_steps=10`, 520 steps, hard resets, sampled noise, no offset, Kaggle 2 x T4. The log (arm state, action, object
+positions) only reads the simulator. Harness first, as S4.
+
+**Rule (`analyze_s4_state68.py`; the definitions are those fixed for the local rollouts, before 47 of their 48).**
+- *Gate:* step 16's harness reproduced (at least 11 of 12) in every session, and at least 176 of the 192 episodes have S4's exact success and step count (the harness's 11 of 12); otherwise
+  not read.
+- *First grasp:* the first gripper closing that lasts more than 5 steps; *missed* if the mug has not risen 3 cm within 40
+  steps of it. *Furthest stage:* never lifted; lifted, not on plate; mug placed (within 5 cm of the plate's centre in x-y and
+  at most 3 cm above its start, after a lift), pudding not; success.
+- *Reading:* the hypothesis holds if more than half of N's failures have a missed first grasp and N misses more often
+  than O. Otherwise: "the missed-first-grasp account does not describe S4's T4 episodes". Counts only, no test: six adapters
+  on one state.
+
+**What it cannot show.** That N learned the miss from its training episodes: the base policy is not run and nothing is
+retrained with the missed-grasp episodes removed. Nothing beyond 6/8.
+
+**Run** (`kaggle_s4_state68.ipynb`, built by `build_s4_state68_notebook.py`; `record_s4_state68.py`): input is the output
+of `stage2-s4-offset-distillation` version 2. About 1 h for the episodes at S4's rate plus install and tests, about 2 h in all (an estimate).
+
+**Local check (RTX 4090, code only).** On O1 and N0, seeds 24 and 25, the logged run gives the same success and step
+count as `self_filtered_bc.py --stage eval` in 4 of 4 episodes. The analysis's rule gives the local diagnostic's
+classification in 48 of 48.
+
+## Second VLA: pi0 (DRAFT 2026-12-14, no episode of this protocol run)
+
+Every result so far is on one checkpoint, SmolVLA. This asks whether the first one, that a constant noise found by
+search solves initial states that sampling does not (steps 8, 11 and S2), also holds for a second flow-matching VLA.
+
+**Policy.** `lerobot/pi0_libero_finetuned_v044` at `45dcc8fc0e02601c8ccf0554fbd1d26a55070c1f`, `--rename_map '{}'`,
+`n_action_steps=10`, 520 steps, hard resets, tokenizer `google/paligemma-3b-pt-224` at `35e4f46485` (lerobot loads its latest revision, so the notebook stops if that has moved), uncompiled (the checkpoint asks for `torch.compile`; `load_base_policy` turns it off, so
+sampled and fixed noise run the same code). Chosen because published success on LIBERO-10 leaves room to fail: 43.4% at
+10 executed actions (arXiv 2611.38676, Table 25), against 94.2% for pi0.5. All episodes on one GPU type, a Colab L4, since
+fixed-noise episodes differ between GPU types.
+
+**Hypothesis.** On initial states where pi0 fails all of 32 sampled episodes, a fresh constant noise per episode (`repeat`)
+succeeds more often than sampling at equal episodes. Expected size: SmolVLA's, about 5.5% against under 1% (S2's design
+input). There is no pi0 evidence for that size.
+
+**P0, cost and repeatability** (`colab_pi0_timing.ipynb`). The same 6 episodes with one process, then two at once. Go on only if
+all 6 repeat exactly (success and steps; the report prints GO or NO-GO); where two processes do not fit in RAM, one process runs them twice. Its episodes count nowhere.
+
+**P1, base rate.** 10 tasks x initial states 0-29 x 1 sampled episode (300), ids 70000 + 30t + s. *Gate:* success between 33%
+and 54%, within about 10 points of the published 43.4%; otherwise the stack is checked before going on (FAIL-006). The
+published number may use other initial states and episode counts, so the gate is wide.
+
+**P2, screen.** States that failed in P1, in rounds over the tasks, lowest state first, at most 40 states: `sampled` j = 0-7, then j = 8-31 for
+the first 20 at 0 of 8. *Eligible:* 0 of 32. Up to 8 are selected in the same rounds, after `check_scene.py`.
+
+**P3, the test.** 40 `repeat` and 40 `sampled` episodes per selected state, the same new ids in both arms. P1's and P2's
+episodes do not count.
+
+**Rule.** *Gate:* at least 4 selected states, otherwise not read. *Test:* `repeat` above `sampled`, exact stratified by
+state (`stratified_tests`), one-sided, 0.05. *Reported:* counts per state, coverage, the pooled rates with exact intervals,
+leave-one-state-out p. *Reading:* a pass is "constant noise found by search also solves resistant states of pi0";
+a fail is "not shown for pi0", not "absent".
+
+**Power** (`calibration/pi0_power.py`, `week6/pi0_second_vla/power.txt`; assumed equal rates, an estimate). With sampling at
+0.4%: 8 states, 0.99 at a `repeat` rate of 5.5%, 0.77 at 3%, 0.45 at 2%; 4 states, 0.81, 0.34 and 0.13. So a fail with few states
+or a small effect says little.
+
+**Cost (an estimate from the laptop's speed; P0 replaces it).** P1 300 episodes, P2 at most 800 (40 x 8 + 20 x 24),
+P3 640: at most 1,740. At 0.112 s per step (RTX 4090, one
+process) and at most 520 steps, at most about 28 h for one process. An L4's speed is not known.
+
+**Open before this is fixed:** the L4's speed (P0); whether P1's 300 episodes are worth their cost; the ids; the analysis
+and the notebook for P1-P3, which are not written. The first-grasp result and S4 say nothing about pi0.
+
+**Checks so far (local RTX 4090).** `check_step5a.py` on pi0 passes all eight checks (the base's own noise, fixed, gives its
+chunk bit for bit). The timing notebook's one-process cells and its analysis run end to end; two processes at once are
+not tested (this laptop has too little RAM).

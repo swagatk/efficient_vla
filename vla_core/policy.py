@@ -29,6 +29,14 @@ DEFAULT_RENAME_MAP = {"observation.images.image": "observation.images.camera1",
                       "observation.images.image2": "observation.images.camera2"}
 
 
+def action_queue(policy):
+    """The queue ``select_action`` takes its actions from: pi0 and pi0.5 keep it in ``_action_queue`` (their
+    ``_queues[ACTION]`` exists but stays empty), SmolVLA in ``_queues[ACTION]``."""
+    from lerobot.utils.constants import ACTION
+
+    return policy._action_queue if hasattr(policy, "_action_queue") else policy._queues[ACTION]
+
+
 @dataclass
 class BasePolicy:
     policy: Any
@@ -45,10 +53,8 @@ class BasePolicy:
         """Position, within its chunk, of the action the last ``act`` returned: 0 if that call ran an inference,
         k for the k-th later action taken from lerobot's queue (which ``select_action`` refills with exactly
         ``n_action_steps`` actions when it is empty). Reads the queue only; call it right after ``act``."""
-        from lerobot.utils.constants import ACTION
-
         n = int(self.policy.config.n_action_steps)
-        left = len(self.policy._queues[ACTION])
+        left = len(action_queue(self.policy))
         if not 0 <= left < n:
             raise RuntimeError(f"action queue holds {left} actions, more than n_action_steps {n} allows")
         return n - 1 - left
@@ -91,6 +97,10 @@ def load_base_policy(policy_path: str, env_cfg, device: str = "cuda", n_action_s
     cfg.device = device
     if n_action_steps is not None:
         cfg.n_action_steps = n_action_steps
+    # pi0's checkpoint asks for torch.compile, which wraps sample_actions on the instance, where the fixed-noise wrapper
+    # goes: off, so every policy runs uncompiled with sampled and with fixed noise (SmolVLA's checkpoint has it off)
+    if getattr(cfg, "compile_model", False):
+        cfg.compile_model = False
     policy = make_policy(cfg=cfg, env_cfg=env_cfg, rename_map=rename_map or None)
     policy.eval()
     for param in policy.parameters():

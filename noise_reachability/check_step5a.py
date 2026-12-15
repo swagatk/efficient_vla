@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step 5a checks on the real SmolVLA, one observation of task 0 (README.md, step 5a).
+"""Step 5a checks on the real SmolVLA (or pi0, with --rename_map '{}'), one observation of task 0 (README.md, step 5a).
 
 1. A fixed noise equal to the one the base draws for a seed gives the base's chunk bit for bit.
 2. A fixed noise is repeatable: the same chunk from different torch seeds. A different noise changes the chunk.
@@ -20,12 +20,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 def main(argv=None) -> int:
     import torch
-    from lerobot.utils.constants import ACTION
-
     from deep_noise_search import install_fixed_noise, make_noise, uninstall_fixed_noise
     from vla_core.envs import libero_env_config, make_libero_env, reset_to_init_state
     from vla_core.evaluation import seed_everything
-    from vla_core.policy import DEFAULT_RENAME_MAP, load_base_policy
+    from vla_core.policy import DEFAULT_RENAME_MAP, action_queue, load_base_policy
 
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--task_id", type=int, default=0)
@@ -60,7 +58,7 @@ def main(argv=None) -> int:
             seed_everything(seed)
             base.reset()
             base.act(obs, task)
-            return torch.stack(list(policy._queues[ACTION]))
+            return torch.stack(list(action_queue(policy)))
 
         def with_noise(noise, seed):
             uninstall_fixed_noise(policy)
@@ -89,9 +87,9 @@ def main(argv=None) -> int:
         install_fixed_noise(policy, z)
         try:
             first = chunk(1)
-            policy._queues[ACTION].clear()
+            action_queue(policy).clear()
             base.act(obs, task)
-            second = torch.stack(list(policy._queues[ACTION]))
+            second = torch.stack(list(action_queue(policy)))
         finally:
             uninstall_fixed_noise(policy)
         check("the same noise reaches a second inference", torch.equal(first, second))
