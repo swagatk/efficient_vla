@@ -2,7 +2,8 @@
 
     python noise_reachability/build_colab_pi0_timing_notebook.py <commit> [output path]
 
-P0 of README "Second VLA: pi0": can a Colab L4 run pi0, how fast, with how much memory, and do episodes repeat exactly?
+P0 of README "Second VLA: pi0": can a Colab L4 run pi0, how fast, with how much memory, and do episodes repeat exactly
+(executed actions bit for bit, from recordings)?
 The code, environment, sanity and job cells are the Colab T4 check's, unchanged. Edit this builder, not the notebook.
 """
 import json
@@ -37,7 +38,10 @@ CHECKPOINT_REPO, CHECKPOINT_REVISION = "lerobot/pi0_libero_finetuned_v044", "45d
 TOKENIZER_REPO, TOKENIZER_REVISION = "google/paligemma-3b-pt-224", "35e4f46485b4d07967e7e9935bc3786aad50687c"   # gated: the HF_TOKEN secret's account must have accepted its licence
 N_ACTION_STEPS = 10
 TASK, STATE, IDS = {a.TASK}, {a.STATE}, "{a.IDS[0]}-{a.IDS[-1]}"
+CHECK_TASK = 0                     # check_step5a on task 0: task 5's caddy moves 1.8 mm with the environment seed, so its
+                                   # seed check fails there (diag_fixture.py, 2026-12-15); P0 uses the same seeds in both stages
 TIMING_JOBS = {list(a.JOBS)!r}
+FRAME_STRIDE = {a.FRAME_STRIDE}                 # each episode is recorded: actions every step, states every FRAME_STRIDE steps
 GB_PER_JOB = 20                    # measured on the laptop: 18-19 GB of host RAM per process while loading
 DRIVE_DIR = "/content/drive/MyDrive/efficient_vla_runs/pi0_timing"
 OUT_ROOT = f"{{DRIVE_DIR}}/{{time.strftime('%Y%m%d_%H%M%S')}}"   # a new folder per run: timings are not resumed
@@ -45,7 +49,8 @@ STOP_AT_H = 2.0                    # no new work after this many hours of the se
 
 ''' + SETTINGS[SETTINGS.index("# Commits of the editable installs"):]
 SETTINGS = SETTINGS[:SETTINGS.index('print(f"Colab')] + '''print(f"pi0 timing at {REPO_REF}: {CHECKPOINT_REPO}, task {TASK} state {STATE}, ids {IDS}, jobs {TIMING_JOBS}, "
-      f"n_action_steps {N_ACTION_STEPS}, one process, then two at once, output {OUT_ROOT}")
+      f"n_action_steps {N_ACTION_STEPS}, recorded (states every {FRAME_STRIDE} steps), one process, then two at once, "
+      f"output {OUT_ROOT}")
 
 
 ''' + SETTINGS[SETTINGS.index("def sh(cmd"):]
@@ -65,7 +70,8 @@ md("""
 
 P0 of `noise_reachability/README.md`, "Second VLA: pi0". The same 6 episodes run with one process and then with two
 processes at once (or, without the RAM for two, with one process again). It measures cost and checks that episodes
-repeat exactly; it is no evidence about pi0's success rate.
+repeat exactly: every episode is recorded, and the report compares the executed actions bit for bit at every step. It
+is no evidence about pi0's success rate.
 
 **Before running:** Runtime > Change runtime type > **L4 GPU**; and in the key icon on the left, a secret named `HF_TOKEN`
 with notebook access, from a Hugging Face account that has accepted the licence of `google/paligemma-3b-pt-224`.
@@ -105,9 +111,9 @@ assert r.stdout.split()[-1] == TOKENIZER_REVISION, f"{TOKENIZER_REPO} is now at 
 Path(OUT_ROOT, "repo_commit.txt").write_text(sh(f"git -C {REPO} log -1 --format='%H'").stdout)''')
 md("## 6. Helpers")
 code(t4_cell("def run_jobs(jobs"))
-md("## 7. The fixed-noise wrapper check on pi0; stops the run if it fails")
+md("## 7. The fixed-noise wrapper check on pi0 (task 0, whose scene the init state fixes); stops the run if it fails")
 code('''
-r = sh(f"cd {REPO} && {PY} -u noise_reachability/check_step5a.py --task_id {TASK} --policy_path {POLICY_PATH} "
+r = sh(f"cd {REPO} && {PY} -u noise_reachability/check_step5a.py --task_id {CHECK_TASK} --policy_path {POLICY_PATH} "
        f"--rename_map '{{}}' --n_action_steps {N_ACTION_STEPS}", check=False, env=RUN_ENV)
 if r.returncode != 0:
     fail("check_step5a failed on pi0")
@@ -137,7 +143,8 @@ for stage, parallel in (("one", 1), ("two", 2) if TWO else ("again", 1)):
     jobs = {f"{stage}_{family}": (
         f"cd {REPO} && {PY} -u noise_reachability/deep_noise_search.py --policy_path {POLICY_PATH} --rename_map '{{}}' "
         f"--n_action_steps {N_ACTION_STEPS} --task_id {TASK} --init_state {STATE} --family {family} --noise_ids {IDS} "
-        f"--output_dir {OUT_ROOT}/{stage}/{family}", 0) for family in TIMING_JOBS}
+        f"--output_dir {OUT_ROOT}/{stage}/{family} --record_dir {OUT_ROOT}/{stage}/{family}/record "
+        f"--frame_stride {FRAME_STRIDE}", 0) for family in TIMING_JOBS}
     try:
         codes = run_jobs(jobs, max_parallel=parallel, poll_s=2)
     finally:
@@ -149,8 +156,8 @@ for stage, parallel in (("one", 1), ("two", 2) if TWO else ("again", 1)):
 md("## 9. Report")
 code('''
 if not FAILURE:
-    r = sh(f"cd {REPO} && python3 -S noise_reachability/analyze_pi0_timing.py --root {OUT_ROOT} --out {OUT_ROOT}/pi0_timing.txt",
-           check=False)
+    r = sh(f"cd {REPO} && {PY} noise_reachability/analyze_pi0_timing.py --root {OUT_ROOT} --out {OUT_ROOT}/pi0_timing.txt",
+           check=False, env=RUN_ENV)
     if r.returncode != 0:
         fail("the timing analysis failed")
 ''')

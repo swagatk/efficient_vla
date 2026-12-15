@@ -1,0 +1,7 @@
+pi0 timing (README "Second VLA: pi0", P0); no success rate is read from these episodes
+task 5 state 0, noise ids 0-2, jobs sampled, repeat
+one process: 0.2158 s per step per process over 2273 steps; peak GPU 9540 MiB; least host RAM available 13.2 GB; 3 of 6 episodes succeeded
+one process, second time: 0.2157 s per step per process over 2273 steps; peak GPU 9540 MiB; least host RAM available 13.3 GB; 3 of 6 episodes succeeded
+repeatability: 6 of 6 episodes identical in both stages (every executed action bit for bit, recorded states, success and steps)
+P0: GO, every episode repeats
+two processes at once: not run (host RAM)
