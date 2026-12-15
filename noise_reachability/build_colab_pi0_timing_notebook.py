@@ -2,10 +2,11 @@
 
     python noise_reachability/build_colab_pi0_timing_notebook.py <commit> [output path]
 
-P0 of README "Second VLA: pi0": can a Colab L4 run pi0, how fast, with how much memory, and do episodes repeat exactly
+P0 of README "Second VLA: pi0": can a Colab L4 or A100 run pi0, how fast, with how much memory, and do episodes repeat exactly
 (executed actions bit for bit, from recordings)?
 The code, environment, sanity and job cells are the Colab T4 check's, unchanged. Edit this builder, not the notebook.
 """
+import inspect
 import json
 import sys
 from pathlib import Path
@@ -42,18 +43,21 @@ CHECK_TASK = 0                     # check_step5a on task 0: task 5's caddy move
                                    # seed check fails there (diag_fixture.py, 2026-12-15); P0 uses the same seeds in both stages
 TIMING_JOBS = {list(a.JOBS)!r}
 FRAME_STRIDE = {a.FRAME_STRIDE}                 # each episode is recorded: actions every step, states every FRAME_STRIDE steps
-GB_PER_JOB = 20                    # measured on the laptop: 18-19 GB of host RAM per process while loading
 DRIVE_DIR = "/content/drive/MyDrive/efficient_vla_runs/pi0_timing"
 OUT_ROOT = f"{{DRIVE_DIR}}/{{time.strftime('%Y%m%d_%H%M%S')}}"   # a new folder per run: timings are not resumed
 STOP_AT_H = 2.0                    # no new work after this many hours of the session
 
 ''' + SETTINGS[SETTINGS.index("# Commits of the editable installs"):]
 SETTINGS = SETTINGS[:SETTINGS.index('print(f"Colab')] + '''print(f"pi0 timing at {REPO_REF}: {CHECKPOINT_REPO}, task {TASK} state {STATE}, ids {IDS}, jobs {TIMING_JOBS}, "
-      f"n_action_steps {N_ACTION_STEPS}, recorded (states every {FRAME_STRIDE} steps), one process, then two at once, "
-      f"output {OUT_ROOT}")
+      f"n_action_steps {N_ACTION_STEPS}, recorded (states every {FRAME_STRIDE} steps), one process, then as many at once "
+      f"as fit, output {OUT_ROOT}")
 
 
 ''' + SETTINGS[SETTINGS.index("def sh(cmd"):]
+# The rule for how many processes run at once is the analysis's own (tested) code, copied in.
+PARALLEL_RULE = (f"GPUS = {a.GPUS!r}\nGB_PER_JOB, GPU_MIB_PER_JOB, MAX_PARALLEL = {a.GB_PER_JOB}, {a.GPU_MIB_PER_JOB}, "
+                 f"{a.MAX_PARALLEL}\nJOBS = {a.JOBS!r}\n\n\n" + inspect.getsource(a.choose_parallel) + "\n\n"
+                 + inspect.getsource(a.copy_names) + "\n\n")
 cells = []
 
 
@@ -66,14 +70,15 @@ def code(text):
 
 
 md("""
-# pi0 on a Colab L4: speed, memory, repeatability
+# pi0 on a Colab L4 or A100: speed, memory, repeatability
 
-P0 of `noise_reachability/README.md`, "Second VLA: pi0". The same 6 episodes run with one process and then with two
-processes at once (or, without the RAM for two, with one process again). It measures cost and checks that episodes
-repeat exactly: every episode is recorded, and the report compares the executed actions bit for bit at every step. It
-is no evidence about pi0's success rate.
+P0 of `noise_reachability/README.md`, "Second VLA: pi0". The same 6 episodes run with one process, then again with as
+many processes at once as the GPU memory and host RAM allow (2 on an L4, 3-4 on an A100; one process again if only one
+fits). It measures cost and checks that episodes repeat exactly: every episode is recorded, and the report compares the
+executed actions bit for bit at every step. It is no evidence about pi0's success rate. The GPU this runs on is the GPU
+of P1-P3.
 
-**Before running:** Runtime > Change runtime type > **L4 GPU**; and in the key icon on the left, a secret named `HF_TOKEN`
+**Before running:** Runtime > Change runtime type > **L4 GPU** or **A100 GPU** (with High-RAM if offered); and in the key icon on the left, a secret named `HF_TOKEN`
 with notebook access, from a Hugging Face account that has accepted the licence of `google/paligemma-3b-pt-224`.
 The token is passed on to the programs and never printed. **Run all.** About 45 min with the install (an estimate).
 
@@ -81,21 +86,24 @@ Download from step 10: `pi0_timing.zip`.
 """)
 md("## 1. Settings")
 code(SETTINGS)
-md("## 2. GPU, RAM, Drive and the Hugging Face token")
-code('''
+md("## 2. GPU, RAM, Drive and the Hugging Face token; how many pi0 processes fit at once")
+code(PARALLEL_RULE + '''
 smi = sh("nvidia-smi --query-gpu=name,memory.total,compute_cap,driver_version --format=csv,noheader")
 gpus = [line.split(", ") for line in smi.stdout.strip().splitlines()]
-assert len(gpus) == 1 and "L4" in gpus[0][0], f"GPU {gpus}: set the runtime type to L4 GPU (the protocol's GPU)"
+assert len(gpus) == 1 and any(g in gpus[0][0] for g in GPUS), f"GPU {gpus}: set the runtime type to one of {GPUS}"
 CUDA_DRIVER = float(re.search(r"CUDA Version: ([0-9.]+)", sh("nvidia-smi").stdout).group(1))
 avail_gb = int(re.search(r"MemAvailable:\\s+(\\d+)", open("/proc/meminfo").read()).group(1)) / 1e6
 assert avail_gb > GB_PER_JOB + 2, f"{avail_gb:.0f} GB of host RAM available: too little for one pi0 process"
-TWO = avail_gb > 2 * GB_PER_JOB + 2
+PARALLEL = choose_parallel(float(gpus[0][1].split()[0]), avail_gb)
+COPIES = copy_names(PARALLEL)
 print(f"{gpus}, driver supports CUDA {CUDA_DRIVER}; {os.cpu_count()} CPU cores; {avail_gb:.0f} GB RAM available; "
-      f"two processes at once: {'yes' if TWO else 'no, not enough RAM (one process twice instead)'}")
+      f"second stage: {PARALLEL} process(es) at once, copies {[c for c, _ in COPIES]}")
 
 from google.colab import drive, userdata
 drive.mount("/content/drive")
 os.makedirs(f"{OUT_ROOT}/logs", exist_ok=True)
+Path(OUT_ROOT, "timing.json").write_text(json.dumps({"gpu": gpus[0][0], "gpu_mib": gpus[0][1], "ram_available_gb": round(avail_gb, 1),
+                                                     "parallel": PARALLEL}, indent=1) + "\\n")
 os.environ["HF_TOKEN"] = userdata.get("HF_TOKEN")   # the cells below pass it on in the environment; never printed
 ''')
 md("## 3. Code")
@@ -118,7 +126,7 @@ r = sh(f"cd {REPO} && {PY} -u noise_reachability/check_step5a.py --task_id {CHEC
 if r.returncode != 0:
     fail("check_step5a failed on pi0")
 ''')
-md("## 8. The timing: the two jobs one after the other, then at once (or once more one after the other)")
+md("## 8. The timing: the two jobs one after the other with one process, then PARALLEL copies of them at once")
 code('''
 import threading
 
@@ -134,17 +142,17 @@ def sample_memory(stage, stop):
 
 
 Path(OUT_ROOT, "memory.csv").write_text("stage,gpu_mib,ram_available_gb\\n")
-for stage, parallel in (("one", 1), ("two", 2) if TWO else ("again", 1)):
+for stage, runs, parallel in (("one", [(f, f) for f in TIMING_JOBS], 1), ("many", COPIES, PARALLEL)):
     if FAILURE:
         continue
     stop = threading.Event()
     sampler = threading.Thread(target=sample_memory, args=(stage, stop))
     sampler.start()
-    jobs = {f"{stage}_{family}": (
+    jobs = {f"{stage}_{folder}": (
         f"cd {REPO} && {PY} -u noise_reachability/deep_noise_search.py --policy_path {POLICY_PATH} --rename_map '{{}}' "
         f"--n_action_steps {N_ACTION_STEPS} --task_id {TASK} --init_state {STATE} --family {family} --noise_ids {IDS} "
-        f"--output_dir {OUT_ROOT}/{stage}/{family} --record_dir {OUT_ROOT}/{stage}/{family}/record "
-        f"--frame_stride {FRAME_STRIDE}", 0) for family in TIMING_JOBS}
+        f"--output_dir {OUT_ROOT}/{stage}/{folder} --record_dir {OUT_ROOT}/{stage}/{folder}/record "
+        f"--frame_stride {FRAME_STRIDE}", 0) for folder, family in runs}
     try:
         codes = run_jobs(jobs, max_parallel=parallel, poll_s=2)
     finally:
@@ -172,7 +180,7 @@ if FAILURE:
 
 metadata = json.loads(json.dumps(t4["metadata"]))
 if "colab" in metadata:
-    metadata["colab"]["gpuType"] = "L4"
+    metadata["colab"].pop("gpuType", None)   # L4 or A100: chosen when the runtime is set
 nb = {"cells": cells, "metadata": metadata, "nbformat": 4, "nbformat_minor": 5}
 for c in nb["cells"]:
     lines = c["source"].split("\n")

@@ -2611,7 +2611,7 @@ search solves initial states that sampling does not (steps 8, 11 and S2), also h
 **Policy.** `lerobot/pi0_libero_finetuned_v044` at `45dcc8fc0e02601c8ccf0554fbd1d26a55070c1f`, `--rename_map '{}'`,
 `n_action_steps=10`, 520 steps, hard resets, tokenizer `google/paligemma-3b-pt-224` at `35e4f46485` (lerobot loads its latest revision, so the notebook stops if that has moved), uncompiled (the checkpoint asks for `torch.compile`; `load_base_policy` turns it off, so
 sampled and fixed noise run the same code). Chosen because published success on LIBERO-10 leaves room to fail: 43.4% at
-10 executed actions (arXiv 2611.38676, Table 25), against 94.2% for pi0.5. All episodes on one GPU type, a Colab L4, since
+10 executed actions (arXiv 2611.38676, Table 25), against 94.2% for pi0.5. All episodes on one GPU type, the one P0 ran on (a Colab L4 or A100, whichever is available first), since
 fixed-noise episodes differ between GPU types.
 
 **Hypothesis.** On initial states where pi0 fails all of 32 sampled episodes, a fresh constant noise per episode (`repeat`)
@@ -2619,8 +2619,12 @@ succeeds more often than sampling at equal episodes. Expected size: SmolVLA's, a
 input). There is no pi0 evidence for that size.
 
 **P0, cost and repeatability** (`colab_pi0_timing.ipynb`). The same 6 episodes (task 5, state 0, `sampled` and `repeat`,
-ids 0-2) with one process, then two at once; where two processes do not fit in RAM, one process runs them twice. Every
-episode is recorded, and go on only if all 6 repeat exactly: every executed action bit for bit, the recorded states,
+ids 0-2) with one process, then again with as many processes at once as fit (`choose_parallel`: by GPU memory, 10,500 MiB
+each, and host RAM, 20 GB each, at most 4; 2 on an L4, 3-4 on an A100), each a copy of one job, every copy checked
+against the first stage; where only one fits, one process runs both jobs again. The report also gives P1-P3's hours at
+these speeds (an upper bound). Every
+episode is recorded, and go on only if every episode of the second stage repeats the first exactly: every executed
+action bit for bit, the recorded states,
 success and steps (the report prints GO or NO-GO). Its episodes count nowhere.
 *First run, 2026-12-15 (Colab L4, `cbadbc7`, task 0 state 0, compared success and steps only):* 0.0789 s per step with one
 process, 0.0851 per process with two at once (1.86 x the steps per hour), peak GPU 19,807 MiB for two, least host RAM
@@ -2632,7 +2636,7 @@ the desk caddy's pose depends on the environment seed (1.8 mm between seeds 7 an
 fails there, as on task 8. P0 uses the same seeds in both stages; P1-P3 treat task 5 like task 8 (a scene that varies
 with the seed, met by both arms alike).
 *Smoke of this check, 2026-12-15 (Kaggle T4, `d319a45` with the changed analysis, builder and tests written over it,
-`week6/pi0_second_vla/p0_kaggle_smoke/`, its builder there; not P0, which is on the L4):* the wrapper check passes on task
+`week6/pi0_second_vla/p0_kaggle_smoke/`, its builder there; not P0, which is on an L4 or A100):* the wrapper check passes on task
 0, and the 6 episodes repeat bit for bit in a second process (`pi0_timing.txt`: actions, states, success and steps; 3 of
 the 6 succeeded, so the episodes ended at different steps). 0.216 s per step on a T4, one process at a time.
 
@@ -2657,9 +2661,9 @@ or a small effect says little.
 
 **Cost (an estimate from the laptop's speed; P0 replaces it).** P1 300 episodes, P2 at most 800 (40 x 8 + 20 x 24),
 P3 640: at most 1,740. At 0.112 s per step (RTX 4090, one
-process) and at most 520 steps, at most about 28 h for one process. An L4's speed is not known.
+process) and at most 520 steps, at most about 28 h for one process. P0 replaces this with the measured speed of its GPU.
 
-**Open before this is fixed:** repeatability on the L4 (P0 again, with recordings); whether P1's 300 episodes are worth their cost; the ids; the analysis
+**Open before this is fixed:** P0 on an L4 or A100 (with recordings); whether P1's 300 episodes are worth their cost; the ids; the analysis
 and the notebook for P1-P3, which are not written. The first-grasp result and S4 say nothing about pi0.
 
 **Checks so far (local RTX 4090).** `check_step5a.py` on pi0 passes all eight checks (the base's own noise, fixed, gives its
