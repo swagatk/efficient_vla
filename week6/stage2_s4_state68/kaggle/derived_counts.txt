@@ -1,0 +1,2 @@
+O: failures with a missed first grasp 41 of 46 failures; first grasp held 39 of 96, of which succeeded 34; after a miss: mug lifted later 56 of 57, succeeded 16 of 57
+N: failures with a missed first grasp 79 of 89 failures; first grasp held 10 of 96, of which succeeded 0; after a miss: mug lifted later 50 of 86, succeeded 7 of 86

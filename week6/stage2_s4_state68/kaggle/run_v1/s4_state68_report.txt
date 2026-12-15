@@ -1,0 +1,12 @@
+Stage 2 S4 follow-up: where O and N fail on 6/8 (README "Stage 2 S4 follow-up")
+commit cbadbc7905f0644d892ab70eb4709dbf29f41ede
+reproduced: 192 of 192 episodes have S4's exact success and steps (needs 176)
+O: success 50/96; first grasp missed 57/96; failures with a missed / held first grasp 41/5; after a miss: mug lifted later 56, success 16; stages {'never lifted': 1, 'lifted, not on plate': 26, 'mug placed, pudding not': 19, 'success': 50}
+N: success 7/96; first grasp missed 86/96; failures with a missed / held first grasp 79/10; after a miss: mug lifted later 50, success 7; stages {'never lifted': 36, 'lifted, not on plate': 45, 'mug placed, pudding not': 8, 'success': 7}
+O0: success 17/32; first grasp missed 19/32; failures with a missed / held first grasp 14/1; after a miss: mug lifted later 19, success 5; stages {'never lifted': 0, 'lifted, not on plate': 8, 'mug placed, pudding not': 7, 'success': 17}
+O1: success 19/32; first grasp missed 18/32; failures with a missed / held first grasp 12/1; after a miss: mug lifted later 18, success 6; stages {'never lifted': 0, 'lifted, not on plate': 8, 'mug placed, pudding not': 5, 'success': 19}
+O2: success 14/32; first grasp missed 20/32; failures with a missed / held first grasp 15/3; after a miss: mug lifted later 19, success 5; stages {'never lifted': 1, 'lifted, not on plate': 10, 'mug placed, pudding not': 7, 'success': 14}
+N0: success 2/32; first grasp missed 29/32; failures with a missed / held first grasp 27/3; after a miss: mug lifted later 15, success 2; stages {'never lifted': 14, 'lifted, not on plate': 15, 'mug placed, pudding not': 1, 'success': 2}
+N1: success 1/32; first grasp missed 28/32; failures with a missed / held first grasp 27/4; after a miss: mug lifted later 16, success 1; stages {'never lifted': 12, 'lifted, not on plate': 16, 'mug placed, pudding not': 3, 'success': 1}
+N2: success 4/32; first grasp missed 29/32; failures with a missed / held first grasp 25/3; after a miss: mug lifted later 19, success 4; stages {'never lifted': 10, 'lifted, not on plate': 14, 'mug placed, pudding not': 4, 'success': 4}
+READING: N's failures in S4 mostly follow a missed first grasp, and N misses more often than O

@@ -2595,6 +2595,14 @@ of `stage2-s4-offset-distillation` version 2. About 1 h for the episodes at S4's
 count as `self_filtered_bc.py --stage eval` in 4 of 4 episodes. The analysis's rule gives the local diagnostic's
 classification in 48 of 48.
 
+**Result (2026-12-15, `swagatk/stage2-s4-state68-grasp` v1, one session; `week6/stage2_s4_state68/`).** Gate passed:
+192 of 192 episodes reproduce S4's success and steps, harness reproduced; `validate_run.py` and an independent recount
+agree. O: 50 successes, first grasp missed in 57 of 96; N: 7 successes, missed in 86 of 96, and 79 of N's 89 failures
+follow a missed first grasp. **Reading: the hypothesis holds** for S4's T4 episodes. Descriptive, beyond the rule: O's
+failures also mostly follow a miss (41 of 46), so the arms differ in how often they miss and in recovery: after a miss
+the mug is lifted later in 56 of 57 (O) against 50 of 86 (N), and N never lifts it in 36 episodes (O: 1). The local
+diagnostic's miss rate for O (1 of 24) did not carry over to the T4s.
+
 ## Second VLA: pi0 (DRAFT 2026-12-14, no episode of this protocol run)
 
 Every result so far is on one checkpoint, SmolVLA. This asks whether the first one, that a constant noise found by
