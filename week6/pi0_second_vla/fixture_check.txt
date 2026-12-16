@@ -1,0 +1,9 @@
+diag_fixture.py <task> 0 (week6/noise_reachability_step7_kaggle/), local, 2026-12-16, commit cc0603b; max body displacement in m between resets to state 0
+ task 1 state 0 seeded same: 0 of 29 bodies moved, max 0 {}
+ task 1 state 0 other seed: 0 of 29 bodies moved, max 0 {}
+ task 2 state 0 seeded same: 0 of 30 bodies moved, max 0 {}
+ task 2 state 0 other seed: 1 of 30 bodies moved, max 0.0018 {'flat_stove_1_main': 0.0018}
+ task 3 state 0 seeded same: 2 of 31 bodies moved, max 0.0115 {'white_cabinet_1_main': 0.0115, 'wine_rack_1_main': 0.0072}
+ task 3 state 0 other seed: 2 of 31 bodies moved, max 0.0106 {'white_cabinet_1_main': 0.0106, 'wine_rack_1_main': 0.007}
+ task 9 state 0 seeded same: 1 of 27 bodies moved, max 0.0115 {'microwave_1_main': 0.0115}
+ task 9 state 0 other seed: 1 of 27 bodies moved, max 0.0106 {'microwave_1_main': 0.0106}

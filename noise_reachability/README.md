@@ -2603,7 +2603,7 @@ failures also mostly follow a miss (41 of 46), so the arms differ in how often t
 the mug is lifted later in 56 of 57 (O) against 50 of 86 (N), and N never lifts it in 36 episodes (O: 1). The local
 diagnostic's miss rate for O (1 of 24) did not carry over to the T4s.
 
-## Second VLA: pi0 (DRAFT 2026-12-14, no episode of this protocol run)
+## Second VLA: pi0 (protocol fixed 2026-12-16 at the commit `colab_pi0_main.ipynb` is pinned to, before any P1 episode)
 
 Every result so far is on one checkpoint, SmolVLA. This asks whether the first one, that a constant noise found by
 search solves initial states that sampling does not (steps 8, 11 and S2), also holds for a second flow-matching VLA.
@@ -2647,15 +2647,34 @@ and 3 ran to 520 steps, so the check had episodes that ended at different steps.
 and a separate script that does not use the analysis finds all 12 recordings byte for byte equal in pairs (`CHECK.txt`).
 P1-P3 therefore run on a Colab L4, two processes at once.
 
-**P1, base rate.** 10 tasks x initial states 0-29 x 1 sampled episode (300), ids 70000 + 30t + s. *Gate:* success between 33%
-and 54%, within about 10 points of the published 43.4%; otherwise the stack is checked before going on (FAIL-006). The
-published number may use other initial states and episode counts, so the gate is wide.
+**Harness, every session, first (stops the run).** P0's 6 committed episodes (task 5 state 0, `sampled` and `repeat`, ids
+0-2, `deep_noise_search.py`) and its 3 `sampled` ones again through `eval_noise_selection.py --policies base` (seeds
+1000-1002, the program P1 runs): all 9 must equal P0's success and steps (`week6/pi0_second_vla/p0_colab_v2/one/`,
+sha256-checked). The second part is P1's switched-off check: the two programs run the same `sampled` episode (both call
+`run_episode` with nothing installed), so P1's program is checked on pi0 and the L4 before any P1 episode. A session
+that dies inside its harness has it set aside (`harness/_aborted_session<k>`); its episodes count nowhere.
+`check_step5a.py` runs on task 0 every session, as in P0.
 
-**P2, screen.** States that failed in P1, in rounds over the tasks, lowest state first, at most 40 states: `sampled` j = 0-7, then j = 8-31 for
-the first 20 at 0 of 8. *Eligible:* 0 of 32. Up to 8 are selected in the same rounds, after `check_scene.py`.
+**P1, base rate.** 10 tasks x initial states 0-29 x 1 sampled episode (300) through `eval_noise_selection.py --policies
+base`, one seed per task, 71000 + t (the same seed on a task's 30 states; ten states per process, since a pi0 process
+takes about 2.7 min to load, P0's memory trace). *Gate:* 99 to 162 successes of 300 (33% to 54%), within about 10 points
+of the published 43.4%; otherwise the stack is checked before going on (FAIL-006). The published number may use other
+initial states and episode counts, so the gate is wide.
 
-**P3, the test.** 40 `repeat` and 40 `sampled` episodes per selected state, the same new ids in both arms. P1's and P2's
-episodes do not count.
+**P2, screen.** States that failed in P1, in rounds over the tasks, lowest state first, at most 40 states. The i-th has
+`sampled` ids 80000 + 40i + j: j = 0-7, then j = 8-31 for the first 20 at 0 of 8 (in screen order). *Eligible:* 0 of 32.
+Up to 8 are selected in the same rounds, after `check_scene.py` (one fixed noise, two environment seeds, 120 steps, as in
+step 8): no body may move, except the fixtures LIBERO places at random at every reset, on the five tasks that have
+them: task 2's stove and task 5's desk caddy move with the environment seed, task 3's cabinet and wine rack, task 8's
+stove (FAIL-010) and task 9's microwave move even with the same seed (`diag_fixture.py`, state 0,
+`week6/pi0_second_vla/fixture_check.txt`, 2026-12-16; tasks 0, 1, 4, 6 and 7 have no such fixture and nothing moved).
+Both arms meet that variation alike, as task 8 did in steps 1, 6 and 7; on tasks 2 and 5 an episode's scene is fixed by
+its seed, and the arms share seeds, so each pair of episodes meets the same scene. Found by the fresh-context review
+(2026-12-16): a rule allowing only tasks 5 and 8 would have dropped every state of tasks 2, 3 and 9.
+
+**P3, the test.** 40 `repeat` and 40 `sampled` episodes per selected state, the same new ids in both arms: 90000 + 100e +
+j (e = place in the selection, j = 0-39), episode seed 1000 + id, blocks of 10 ids per process, the arms interleaved.
+P1's and P2's episodes do not count. Fewer than 4 selected states: P3 does not run.
 
 **Rule.** *Gate:* at least 4 selected states, otherwise not read. *Test:* `repeat` above `sampled`, exact stratified by
 state (`stratified_tests`), one-sided, 0.05. *Reported:* counts per state, coverage, the pooled rates with exact intervals,
@@ -2666,13 +2685,18 @@ a fail is "not shown for pi0", not "absent".
 0.4%: 8 states, 0.99 at a `repeat` rate of 5.5%, 0.77 at 3%, 0.45 at 2%; 4 states, 0.81, 0.34 and 0.13. So a fail with few states
 or a small effect says little.
 
-**Cost (an estimate from the laptop's speed; P0 replaces it).** P1 300 episodes, P2 at most 800 (40 x 8 + 20 x 24),
-P3 640: at most 1,740. At 0.112 s per step (RTX 4090, one
-process) and at most 520 steps, at most about 28 h for one process. *Measured by P0 (Colab L4):* at most 18.9 h with
-one process, 10.0 h with two at once, an upper bound since it counts every episode at 520 steps (`pi0_timing.txt`).
+**Cost (an estimate from P0's measured speed).** P1 300 episodes, P2 at most 800 (40 x 8 + 20 x 24),
+P3 640: at most 1,740. At P0's 0.0793 s per step per process with two at once, every episode at 520 steps, that is at most
+10.0 h of episodes (`pi0_timing.txt`); loading pi0 adds about 2.7 min per process (P0's memory trace), about 210
+processes at most, so at most about 15 h with two at once, plus about 20 min of setup per Colab session (install, tests,
+checkpoint; not measured). Several sessions, resumed from Google Drive.
 
-**Open before this is fixed:** whether P1's 300 episodes are worth their cost; the ids; the analysis
-and the notebook for P1-P3, which are not written. The first-grasp result and S4 say nothing about pi0.
+**Code.** `analyze_pi0_main.py` (harness, P1 gate, screen order and ids, scene rule, selection, P3 ids, provenance: one
+commit, clean trees, `NVIDIA L4` only, pi0 at its revision with `rename_map {}`; the rule and the report;
+`tests/test_analyze_pi0_main.py`), `build_colab_pi0_main_notebook.py`, which writes `colab_pi0_main.ipynb` pinned to a
+clean commit (`tests/test_build_colab_pi0_main_notebook.py` runs its cells from the resume cell to the end, two sessions,
+against a fake episode program). Episodes run through `deep_noise_search.py`, `eval_noise_selection.py` and
+`check_scene.py` unchanged. The first-grasp result and S4 say nothing about pi0.
 
 **Checks so far (local RTX 4090).** `check_step5a.py` on pi0 passes all eight checks (the base's own noise, fixed, gives its
 chunk bit for bit). The timing notebook's one-process cells and its analysis run end to end; two processes at once are
