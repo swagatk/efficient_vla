@@ -1,0 +1,19 @@
+pi0 P0, second Colab run (the P0 of record). Checked 2026-12-16.
+
+Run folder on Colab: pi0_timing/20261215_223151; notebook colab_pi0_timing.ipynb at f6fb35d (pinned in 70e778e).
+Zip sha256: 88ecc269cd6f02d69acc2ed88f7161e2a5f4ef14430151092444a275383db0fb
+Recordings (12 npz, about 8 MB) are in neither git nor the HF archive (no npz there): only in
+~/archive/efficient_vla/pi0-timing-colab-v2, with the zip and SHA256SUMS. The HF dataset holds the files of this folder.
+
+Checks:
+- provenance: all four jobs at f6fb35d, git_dirty false, checkpoint snapshot 45dcc8fc0e02, task 5, families sampled and repeat.
+- analyze_pi0_timing.py rerun locally on the unpacked zip: report identical to pi0_timing.txt (diff empty).
+- independent_compare.py (does not use the analysis code), on the unpacked zip with recordings:
+    sampled_n0_init00_seed1000.npz one/sampled same {'actions': (311, 7)}
+    sampled_n1_init00_seed1001.npz one/sampled same {'actions': (207, 7)}
+    sampled_n2_init00_seed1002.npz one/sampled same {'actions': (195, 7)}
+    repeat_n0_init00_seed1000.npz one/repeat same {'actions': (520, 7)}
+    repeat_n1_init00_seed1001.npz one/repeat same {'actions': (520, 7)}
+    repeat_n2_init00_seed1002.npz one/repeat same {'actions': (520, 7)}
+    6/6 identical byte for byte, all arrays
+- logs: no error or traceback.

@@ -2611,7 +2611,7 @@ search solves initial states that sampling does not (steps 8, 11 and S2), also h
 **Policy.** `lerobot/pi0_libero_finetuned_v044` at `45dcc8fc0e02601c8ccf0554fbd1d26a55070c1f`, `--rename_map '{}'`,
 `n_action_steps=10`, 520 steps, hard resets, tokenizer `google/paligemma-3b-pt-224` at `35e4f46485` (lerobot loads its latest revision, so the notebook stops if that has moved), uncompiled (the checkpoint asks for `torch.compile`; `load_base_policy` turns it off, so
 sampled and fixed noise run the same code). Chosen because published success on LIBERO-10 leaves room to fail: 43.4% at
-10 executed actions (arXiv 2611.38676, Table 25), against 94.2% for pi0.5. All episodes on one GPU type, the one P0 ran on (a Colab L4 or A100, whichever is available first), since
+10 executed actions (arXiv 2611.38676, Table 25), against 94.2% for pi0.5. All episodes on one GPU type, the one P0 ran on: a Colab L4 (P0 of record below), since
 fixed-noise episodes differ between GPU types.
 
 **Hypothesis.** On initial states where pi0 fails all of 32 sampled episodes, a fresh constant noise per episode (`repeat`)
@@ -2639,6 +2639,13 @@ with the seed, met by both arms alike).
 `week6/pi0_second_vla/p0_kaggle_smoke/`, its builder there; not P0, which is on an L4 or A100):* the wrapper check passes on task
 0, and the 6 episodes repeat bit for bit in a second process (`pi0_timing.txt`: actions, states, success and steps; 3 of
 the 6 succeeded, so the episodes ended at different steps). 0.216 s per step on a T4, one process at a time.
+*P0 of record, 2026-12-15 (Colab L4, `f6fb35d`, notebook pinned in `70e778e`, `week6/pi0_second_vla/p0_colab_v2/`):* GO.
+One process 0.0752 s per step, two at once 0.0793 per process (1.90 x the steps per hour); peak GPU 9,659 MiB for one,
+19,314 MiB for two; least host RAM available 18.8 GB with two. All 6 episodes of the second stage repeat the first:
+every executed action bit for bit, the recorded states, success and steps; 3 of the 6 succeeded (311, 207 and 195 steps)
+and 3 ran to 520 steps, so the check had episodes that ended at different steps. The report rerun locally is identical,
+and a separate script that does not use the analysis finds all 12 recordings byte for byte equal in pairs (`CHECK.txt`).
+P1-P3 therefore run on a Colab L4, two processes at once.
 
 **P1, base rate.** 10 tasks x initial states 0-29 x 1 sampled episode (300), ids 70000 + 30t + s. *Gate:* success between 33%
 and 54%, within about 10 points of the published 43.4%; otherwise the stack is checked before going on (FAIL-006). The
@@ -2661,9 +2668,10 @@ or a small effect says little.
 
 **Cost (an estimate from the laptop's speed; P0 replaces it).** P1 300 episodes, P2 at most 800 (40 x 8 + 20 x 24),
 P3 640: at most 1,740. At 0.112 s per step (RTX 4090, one
-process) and at most 520 steps, at most about 28 h for one process. P0 replaces this with the measured speed of its GPU.
+process) and at most 520 steps, at most about 28 h for one process. *Measured by P0 (Colab L4):* at most 18.9 h with
+one process, 10.0 h with two at once, an upper bound since it counts every episode at 520 steps (`pi0_timing.txt`).
 
-**Open before this is fixed:** P0 on an L4 or A100 (with recordings); whether P1's 300 episodes are worth their cost; the ids; the analysis
+**Open before this is fixed:** whether P1's 300 episodes are worth their cost; the ids; the analysis
 and the notebook for P1-P3, which are not written. The first-grasp result and S4 say nothing about pi0.
 
 **Checks so far (local RTX 4090).** `check_step5a.py` on pi0 passes all eight checks (the base's own noise, fixed, gives its

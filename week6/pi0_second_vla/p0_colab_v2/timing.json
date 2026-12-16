@@ -1,0 +1,6 @@
+{
+ "gpu": "NVIDIA L4",
+ "gpu_mib": "23034 MiB",
+ "ram_available_gb": 53.7,
+ "parallel": 2
+}
