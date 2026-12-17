@@ -2712,3 +2712,26 @@ states to be asked on within this screen; this says nothing for or against const
 states were screened. No published pi0 LIBERO-10 number exists to compare the 49% with (checked 2026-12-17): the checkpoint's model card
 reports no LIBERO result, and the openpi LIBERO README and the LeRobot LIBERO docs report only pi0.5 (92.4% and
 96.0% on LIBERO-10). Whether 49% is the checkpoint or this harness is open until a `lerobot-eval` cross-check.
+
+**Cross-check of P1 against `lerobot-eval` (protocol fixed 2026-12-17, before any episode; `colab_pi0_lerobot_eval.ipynb`).**
+*Question:* is P1's 147 of 300 the checkpoint or this harness? *Run:* `baseline_performance/evaluate_all.py` (LeRobot's
+own `lerobot-eval`, one process per task) with the same checkpoint at `45dcc8fc…` (local snapshot), `n_action_steps`
+10, episode length 520, 256 x 256 images, no rename map and `torch.compile` off (the checkpoint asks for it;
+`vla_core/policy.py` turns it off, so P1 ran without it; `evaluate_all.py --compile_model false`), all as P1; tasks
+0-9, `--n_episodes 30` with batch size 1, so episode i starts from initial state i: P1's 300 (task, state) pairs, one
+episode each; `--seeds 0`; Colab NVIDIA L4, two processes at once; P1's package versions (checked). A one-episode
+smoke run (task 0, `_smoke/`, not analysed) goes first; a task that crashes stops the run.
+*What still differs from P1* (each a candidate cause if the reading is "differs"): the rollout loop; the seeds
+(lerobot-eval seeds the env with i for episode i and torch once per process, P1 seeds both per episode from
+71000 + t), so the noise draws and the fixture positions on tasks 2, 3, 5, 8 and 9 differ; lerobot-eval turns on TF32
+matmuls and `cudnn.benchmark` (`lerobot_eval.py`), which P1 never does, and pi0's vision tower runs in float32; 30
+episodes per process (P1: 10); lerobot-eval renders videos of episodes 0-9 (no effect on physics). The pre- and
+post-processors are LeRobot's own in both (`vla_core/policy.py` builds the same chain).
+*Rule (`analyze_pi0_lerobot_eval.py`):* pair each (task, state) with P1's episode; exact two-sided McNemar test and
+exact 95% interval of the paired difference. **differs** if p < 0.05: no pi0 rate is reported until the cause is
+found. **agrees** if p >= 0.05 and the interval lies within +-10 points: 49% stands as the checkpoint's rate in this
+setting. **inconclusive** otherwise (p >= 0.05, interval beyond +-10 points): no difference detected and none
+excluded; P1's rate is reported only with that caveat. Reported with both rates, exact 95% intervals, the paired
+difference and its interval, and per task. Power (an estimate, `week6/pi0_second_vla/lerobot_eval_power.txt`): 80%
+or more for a difference of 10 points if 100 of the 300 pairs disagree, 12 points if 150 do; 8 points only 47-62%.
+*Cost (an estimate):* about 1.5-2 h on the L4 plus setup.

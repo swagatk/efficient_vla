@@ -1,0 +1,8 @@
+100 discordant pairs, difference 8 points: power 0.62
+100 discordant pairs, difference 10 points: power 0.83
+100 discordant pairs, difference 12 points: power 0.94
+100 discordant pairs, difference 14 points: power 0.99
+150 discordant pairs, difference 8 points: power 0.47
+150 discordant pairs, difference 10 points: power 0.66
+150 discordant pairs, difference 12 points: power 0.82
+150 discordant pairs, difference 14 points: power 0.92

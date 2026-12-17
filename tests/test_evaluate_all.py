@@ -67,6 +67,14 @@ def test_optional_policy_overrides_are_appended():
     assert cmd[16:] == ["--policy.n_action_steps=1", '--rename_map={"observation.images.image": "observation.images.camera1"}']
 
 
+def test_compile_model_override_is_appended_only_when_set():
+    assert build_command(3, 1, "out", compile_model=None) == build_command(3, 1, "out")
+    assert build_command(3, 1, "out", compile_model=False)[16:] == ["--policy.compile_model=false"]
+    assert build_command(3, 1, "out", compile_model=True)[16:] == ["--policy.compile_model=true"]
+    cmd = build_command(3, 1, "out", n_action_steps=10, compile_model=False)
+    assert cmd[16:] == ["--policy.n_action_steps=10", "--policy.compile_model=false"]
+
+
 def test_seed_major_order(tmp_path, fake_eval):
     out = tmp_path / "out"
     started = []

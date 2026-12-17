@@ -21,11 +21,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def build_command(task, seed, run_dir, lerobot_eval="lerobot-eval", policy_path="HuggingFaceVLA/smolvla_libero",
-                  n_episodes=10, episode_length=520, observation_size=256, n_action_steps=None, rename_map=None):
+                  n_episodes=10, episode_length=520, observation_size=256, n_action_steps=None, rename_map=None,
+                  compile_model=None):
     """lerobot-eval command for one (task, seed); the defaults are the protocol of results_300926.
 
     n_action_steps overrides the checkpoint's value; rename_map ({env key: policy key}) maps the LIBERO camera
-    keys onto a checkpoint that names its cameras differently. Neither is passed when left at None.
+    keys onto a checkpoint that names its cameras differently. compile_model (True/False) overrides the checkpoint's
+    torch.compile setting (pi0's checkpoint asks for it; vla_core.policy.load_base_policy turns it off). None of the
+    three is passed when left at None.
     """
     cmd = [
         lerobot_eval,
@@ -49,6 +52,8 @@ def build_command(task, seed, run_dir, lerobot_eval="lerobot-eval", policy_path=
         cmd.append(f"--policy.n_action_steps={n_action_steps}")
     if rename_map:
         cmd.append(f"--rename_map={json.dumps(rename_map)}")
+    if compile_model is not None:
+        cmd.append(f"--policy.compile_model={str(bool(compile_model)).lower()}")
     return cmd
 
 
@@ -195,6 +200,8 @@ def main():
     parser.add_argument("--rename_map", type=json.loads, default=None,
                         help='JSON map from env observation keys to policy keys, e.g. '
                              '\'{"observation.images.image": "observation.images.camera1"}\'')
+    parser.add_argument("--compile_model", choices=["true", "false"], default=None,
+                        help="Override the checkpoint's torch.compile setting (default: use the checkpoint's value)")
     parser.add_argument("--order", choices=["task", "seed"], default="task",
                         help="Run all seeds of a task first (task, default) or all tasks of a seed first (seed)")
     parser.add_argument("--jobs", type=int, default=1, help="Runs in parallel (default: 1)")
@@ -232,7 +239,8 @@ def main():
 
     command_kwargs = {"lerobot_eval": args.lerobot_eval, "policy_path": args.policy_path, "n_episodes": args.n_episodes,
                       "episode_length": args.episode_length, "observation_size": args.observation_size,
-                      "n_action_steps": args.n_action_steps, "rename_map": args.rename_map}
+                      "n_action_steps": args.n_action_steps, "rename_map": args.rename_map,
+                      "compile_model": None if args.compile_model is None else args.compile_model == "true"}
     run_all(
         output_root, args.tasks, args.seeds, command_kwargs, jobs=args.jobs,
         gpus=[g for g in args.gpus.split(",") if g.strip()],
