@@ -1,0 +1,6 @@
+pi0 P1-P3 (README "Second VLA: pi0"): repeat against sampled on states where pi0 fails 32 of 32
+provenance: 90 records, commit 1b746db9396751e16c3ce598747ced1168bff4a1
+harness: {'session0': 9, 'session1': 9} of 9 equal to P0 per session; set aside (a session ended inside its harness): none
+P1: 147 of 300 (49.0%, exact 95% 43.2-54.8%), gate 99-162: passes; per task 0: 9, 1: 19, 2: 22, 3: 19, 4: 9, 5: 20, 6: 9, 7: 9, 8: 9, 9: 22
+P2: 40 states screened, 4 at 0 of 8, 0 eligible (0 of 32); selected after the scene check: none
+READING: not read: 0 selected states (< 4)

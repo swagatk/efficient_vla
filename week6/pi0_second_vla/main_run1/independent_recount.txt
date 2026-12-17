@@ -1,0 +1,55 @@
+P1 task 0: 9 of 30
+P1 task 1: 19 of 30
+P1 task 2: 22 of 30
+P1 task 3: 19 of 30
+P1 task 4: 9 of 30
+P1 task 5: 20 of 30
+P1 task 6: 9 of 30
+P1 task 7: 9 of 30
+P1 task 8: 9 of 30
+P1 task 9: 22 of 30
+P1 total: 147 of 300
+p2/task_0/screen1/state0/per_episode_sampled_state0.csv 8 episodes, 2 successes
+p2/task_0/screen1/state2/per_episode_sampled_state2.csv 8 episodes, 2 successes
+p2/task_0/screen1/state4/per_episode_sampled_state4.csv 8 episodes, 0 successes
+p2/task_0/screen1/state5/per_episode_sampled_state5.csv 8 episodes, 2 successes
+p2/task_0/screen2/state4/per_episode_sampled_state4.csv 24 episodes, 2 successes
+p2/task_1/screen1/state10/per_episode_sampled_state10.csv 8 episodes, 6 successes
+p2/task_1/screen1/state6/per_episode_sampled_state6.csv 8 episodes, 6 successes
+p2/task_1/screen1/state8/per_episode_sampled_state8.csv 8 episodes, 6 successes
+p2/task_1/screen1/state9/per_episode_sampled_state9.csv 8 episodes, 4 successes
+p2/task_2/screen1/state0/per_episode_sampled_state0.csv 8 episodes, 6 successes
+p2/task_2/screen1/state14/per_episode_sampled_state14.csv 8 episodes, 3 successes
+p2/task_2/screen1/state5/per_episode_sampled_state5.csv 8 episodes, 5 successes
+p2/task_2/screen1/state7/per_episode_sampled_state7.csv 8 episodes, 8 successes
+p2/task_3/screen1/state0/per_episode_sampled_state0.csv 8 episodes, 4 successes
+p2/task_3/screen1/state6/per_episode_sampled_state6.csv 8 episodes, 4 successes
+p2/task_3/screen1/state8/per_episode_sampled_state8.csv 8 episodes, 6 successes
+p2/task_3/screen1/state9/per_episode_sampled_state9.csv 8 episodes, 6 successes
+p2/task_4/screen1/state1/per_episode_sampled_state1.csv 8 episodes, 1 successes
+p2/task_4/screen1/state4/per_episode_sampled_state4.csv 8 episodes, 2 successes
+p2/task_4/screen1/state5/per_episode_sampled_state5.csv 8 episodes, 4 successes
+p2/task_4/screen1/state6/per_episode_sampled_state6.csv 8 episodes, 1 successes
+p2/task_5/screen1/state14/per_episode_sampled_state14.csv 8 episodes, 7 successes
+p2/task_5/screen1/state15/per_episode_sampled_state15.csv 8 episodes, 2 successes
+p2/task_5/screen1/state19/per_episode_sampled_state19.csv 8 episodes, 1 successes
+p2/task_5/screen1/state20/per_episode_sampled_state20.csv 8 episodes, 2 successes
+p2/task_6/screen1/state1/per_episode_sampled_state1.csv 8 episodes, 2 successes
+p2/task_6/screen1/state2/per_episode_sampled_state2.csv 8 episodes, 3 successes
+p2/task_6/screen1/state5/per_episode_sampled_state5.csv 8 episodes, 3 successes
+p2/task_6/screen1/state6/per_episode_sampled_state6.csv 8 episodes, 5 successes
+p2/task_7/screen1/state1/per_episode_sampled_state1.csv 8 episodes, 1 successes
+p2/task_7/screen1/state2/per_episode_sampled_state2.csv 8 episodes, 0 successes
+p2/task_7/screen1/state3/per_episode_sampled_state3.csv 8 episodes, 0 successes
+p2/task_7/screen1/state4/per_episode_sampled_state4.csv 8 episodes, 1 successes
+p2/task_7/screen2/state2/per_episode_sampled_state2.csv 24 episodes, 4 successes
+p2/task_7/screen2/state3/per_episode_sampled_state3.csv 24 episodes, 1 successes
+p2/task_8/screen1/state0/per_episode_sampled_state0.csv 8 episodes, 1 successes
+p2/task_8/screen1/state1/per_episode_sampled_state1.csv 8 episodes, 3 successes
+p2/task_8/screen1/state4/per_episode_sampled_state4.csv 8 episodes, 1 successes
+p2/task_8/screen1/state6/per_episode_sampled_state6.csv 8 episodes, 2 successes
+p2/task_9/screen1/state10/per_episode_sampled_state10.csv 8 episodes, 3 successes
+p2/task_9/screen1/state11/per_episode_sampled_state11.csv 8 episodes, 4 successes
+p2/task_9/screen1/state12/per_episode_sampled_state12.csv 8 episodes, 7 successes
+p2/task_9/screen1/state4/per_episode_sampled_state4.csv 8 episodes, 0 successes
+p2/task_9/screen2/state4/per_episode_sampled_state4.csv 24 episodes, 7 successes

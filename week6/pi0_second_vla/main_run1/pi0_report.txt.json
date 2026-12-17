@@ -1,0 +1,63 @@
+{
+ "provenance": {
+  "records": 90,
+  "commit": "1b746db9396751e16c3ce598747ced1168bff4a1"
+ },
+ "harness": {
+  "same": {
+   "session0": 9,
+   "session1": 9
+  },
+  "episodes": 9,
+  "passes": true,
+  "aborted": []
+ },
+ "p1": {
+  "successes": 147,
+  "episodes": 300,
+  "passes": true,
+  "per_task": {
+   "0": 9,
+   "1": 19,
+   "2": 22,
+   "3": 19,
+   "4": 9,
+   "5": 20,
+   "6": 9,
+   "7": 9,
+   "8": 9,
+   "9": 22
+  },
+  "interval": [
+   0.43210864385316694,
+   0.5480907564969241
+  ]
+ },
+ "screened": 40,
+ "second": [
+  [
+   9,
+   4
+  ],
+  [
+   7,
+   2
+  ],
+  [
+   0,
+   4
+  ],
+  [
+   7,
+   3
+  ]
+ ],
+ "eligible": [],
+ "selected": [],
+ "per_state": {},
+ "rule": {
+  "read": false,
+  "reading": "not read: 0 selected states (< 4)"
+ },
+ "reading": "not read: 0 selected states (< 4)"
+}

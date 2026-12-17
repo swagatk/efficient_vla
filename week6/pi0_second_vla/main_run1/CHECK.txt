@@ -1,0 +1,14 @@
+pi0 P1-P3 run1 (Colab NVIDIA L4, notebook colab_pi0_main.ipynb @ 25dc662, code 1b746db), checked locally 2026-12-17.
+
+Zip: pi0_main_results.zip, sha256 312138d071a95fb4e9c628c515cad4068aa157e4a93f6e2b71a186631cdd7d36, 193 files,
+unzipped into a new scratch folder; logs/ (60 files) not committed (gitignored), kept in the archive.
+
+- Two sessions (repo_commit.txt: two lines, both 1b746db); session 0 disconnected after the screen, session 1 resumed.
+- Provenance: 90 records, all commit 1b746db, clean (analysis provenance check).
+- Harness: 9 of 9 equal to P0 in session0 and session1; none set aside.
+- check_step5a: "all passed" in both sessions; tokenizer revision 35e4f46485b4d07967e7e9935bc3786aad50687c both.
+- tools/validate_run.py on each P1 task (seed 71000+t, states 0-29, n_action_steps=10, max_steps=520): OK x 10.
+- No Traceback or error in any log.
+- analyze_pi0_main.py --root <unzipped> rerun locally: report identical to pi0_report.txt.
+- independent_recount.py (CSV only, no repo code): P1 147 of 300, per task and screen counts as in the report
+  (independent_recount.txt).

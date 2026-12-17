@@ -2701,3 +2701,12 @@ against a fake episode program). Episodes run through `deep_noise_search.py`, `e
 **Checks so far (local RTX 4090).** `check_step5a.py` on pi0 passes all eight checks (the base's own noise, fixed, gives its
 chunk bit for bit). The timing notebook's one-process cells and its analysis run end to end; two processes at once are
 not tested (this laptop has too little RAM).
+
+**Result, run 1 (2026-12-17; Colab NVIDIA L4, code `1b746db`, two sessions; files `week6/pi0_second_vla/main_run1/`,
+checks in its `CHECK.txt`).** Harness: P0's 9 episodes equal in both sessions. P1: 147 of 300 (49.0%, exact 95%
+43.2-54.8%), inside the gate 99-162; per task 9, 19, 22, 19, 9, 20, 9, 9, 9, 22 of 30. P2: 40 failed states screened
+(the first 4 of each task); 36 succeeded at least once in 8 `sampled` episodes; the other 4 (task 0 state 4, task 7
+states 2 and 3, task 9 state 4) succeeded 2, 4, 1 and 7 times in the next 24. No state failed all 32, so none was
+selected and P3 did not run. **Reading: not read** (0 selected states, fewer than 4): for pi0 the question has no
+states to be asked on within this screen; this says nothing for or against constant noise. Only 40 of P1's 153 failed
+states were screened. The 49% base rate has not been compared with the checkpoint's own reported LIBERO-10 number.
