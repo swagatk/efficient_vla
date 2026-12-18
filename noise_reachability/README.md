@@ -2811,3 +2811,11 @@ fewer than two processes fit (the first harness runs two at once). Episodes run 
 unchanged; the checkpoint is pinned as pi0's is, by downloading its revision and passing the local snapshot as
 `--policy_path`. The first session whose harness remains runs `a` and `b`; a session that died inside its harness is
 set aside, as for pi0, and the next one runs both again.
+
+**Result, P1 run 1** (Colab L4, code `870c55a`, one session, under 2 h; files in `week6/pi05_second_vla/p1_run1/`,
+checks in its `CHECK.txt`). Harness: session 0, `a` and `b` equal on all 3 episodes. P1: 285 of 300 (95.0%, exact 95%
+91.9-97.2%), gate passes; the published 94.2% is inside the interval. Per task of 30: 30, 30, 30, 29, 30, 30, 29, 29,
+20, 28. Failed states (15): 3/23, 6/14, 7/3, 8/2, 8/5, 8/6, 8/7, 8/8, 8/9, 8/10, 8/12, 8/13, 8/21, 9/10, 9/24. Beside
+pi0's P1 on the same 300 pairs: both 143, pi0.5 only 142, pi0 only 4, neither 11; pi0 also failed 11 of pi0.5's 15
+failed states. **Reading: 15 failed states (>= 8), so P2 may run**, after the wrapper fix and `check_step5a.py` on
+pi0.5 (above). 10 of the 15 failed states are on task 8, so a P2 on pi0.5 would mostly measure that one task.

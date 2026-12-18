@@ -1,0 +1,19 @@
+pi0.5 P1 run1 (Colab NVIDIA L4, notebook colab_pi05_p1.ipynb @ 78d4f44, code 870c55a), checked locally 2026-12-18.
+
+Zip: pi05_p1_results.zip, sha256 9ddb9529aa24c0f057a5c057f5ebc5ee1ffbc7b5d04b0e6ea1a872936bafdc21, 42 files,
+unzipped into a new scratch folder; the 12 logs/*.log files (92 KB, git-ignored) not committed, kept in the archive.
+
+- One session (repo_commit.txt: one line, 870c55a); provenance dates 14:37-16:30 UTC; 2 processes at once.
+- Provenance: 32 records (2 harness + 10 tasks x 3 processes of 10 episodes), all commit 870c55a, clean, GPU
+  NVIDIA L4, policy_path .../models--lerobot--pi05_libero_finetuned_v044/snapshots/7152f13e34c6c115d808aea0e5d08aca74eac14b,
+  n_action_steps 10, max_steps 520, rename_map {}. Tokenizer revision 35e4f46485 (tokenizer_*.txt).
+- tools/validate_run.py on p1/task_t --tasks t --seeds 71000+t --init_states 0-29 --expect n_action_steps=10
+  --expect max_steps=520, t = 0-9: OK each; harness/session0/a and /b --tasks 5 --seeds 1000-1002 --init_states 0: OK.
+- Logs: every process printed "All keys loaded successfully!" (1 per harness log, 3 per task log), none matched
+  "Could not load|Missing keys|Unexpected keys", no Traceback. The "Vision embedding key might need handling"
+  warning is informational: lerobot's _fix_pytorch_state_dict_keys keeps the key (no skip), and the strict load
+  then reports all keys loaded.
+- Harness: session 0, a and b equal on all 3 episodes (gate_harness.json, passes).
+- analyze_pi05_p1.py --root <unzipped> rerun locally: report identical to pi05_p1_report.txt.
+- independent_recount.py (per-episode CSVs + pi0 main_run1 CSVs, scipy, no repo code): same counts and interval
+  (independent_recount.txt).
