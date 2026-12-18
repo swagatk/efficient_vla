@@ -2709,9 +2709,13 @@ checks in its `CHECK.txt`).** Harness: P0's 9 episodes equal in both sessions. P
 states 2 and 3, task 9 state 4) succeeded 2, 4, 1 and 7 times in the next 24. No state failed all 32, so none was
 selected and P3 did not run. **Reading: not read** (0 selected states, fewer than 4): for pi0 the question has no
 states to be asked on within this screen; this says nothing for or against constant noise. Only 40 of P1's 153 failed
-states were screened. No published pi0 LIBERO-10 number exists to compare the 49% with (checked 2026-12-17): the checkpoint's model card
-reports no LIBERO result, and the openpi LIBERO README and the LeRobot LIBERO docs report only pi0.5 (92.4% and
-96.0% on LIBERO-10). Whether 49% is the checkpoint or this harness is open until a `lerobot-eval` cross-check.
+states were screened. The published pi0 number to compare the 49% with is the one this protocol was chosen on: 43.4% on
+LIBERO-10 at 10 executed actions (arXiv 2611.38676, Table 25; see "Chosen because" above), inside P1's exact 95%
+interval; that it is the same checkpoint is not confirmed. The checkpoint's model card reports no LIBERO result, and
+the openpi LIBERO README and the LeRobot LIBERO docs report only pi0.5 (92.4% and 96.0% on LIBERO-10; checked
+2026-12-17). (Corrected 2026-12-18: an earlier version of this sentence said that no published pi0 number exists,
+overlooking the citation above.) The `lerobot-eval` cross-check below asks whether 49% is the checkpoint or this
+harness.
 
 **Cross-check of P1 against `lerobot-eval` (protocol fixed 2026-12-17, before any episode; `colab_pi0_lerobot_eval.ipynb`).**
 *Question:* is P1's 147 of 300 the checkpoint or this harness? *Run:* `baseline_performance/evaluate_all.py` (LeRobot's
