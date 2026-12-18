@@ -1,0 +1,16 @@
+pi0 lerobot-eval cross-check run1 (Colab NVIDIA L4, notebook colab_pi0_lerobot_eval.ipynb @ 33327bb, code 2befce5),
+checked locally 2026-12-18.
+
+Zip: pi0_lerobot_eval_results.zip, sha256 15776edfb20367c869ebb0fc19066c0de88a39d4427472b9184b1da1620e5fd2, 37 files,
+unzipped into a new scratch folder; the 11 eval.log files (about 24 MB) not committed, kept in the archive.
+
+- One session (repo_commit.txt: one line, 2befce5); 10 runs, 2 at a time, 95.8 min (evaluate_all.log).
+- Provenance: 1 record, commit 2befce5, clean; settings tasks 0-9, seed 0, 30 episodes, n_action_steps 10,
+  episode_length 520, observation_size 256, compile_model false, no rename map; GPU NVIDIA L4 (also environment json).
+- tools/validate_run.py lerobot_eval --tasks 0-9 --seeds 0 --init_states 0-29 with those settings expected and
+  "'n_action_steps': 10" and "'compile_model': False" in every eval.log: OK (no traceback).
+- Smoke run (_smoke, task 0, 1 episode): 1 of 1, not analysed.
+- analyze_pi0_lerobot_eval.py --root <unzipped> rerun locally (P1 file hashes, provenance, packages equal to P1's):
+  report identical to pi0_lerobot_eval_report.txt.
+- independent_recount.py (eval_info.json + P1 CSVs, scipy, no repo code): same counts and p
+  (independent_recount.txt); per_episode.csv sums to 130.

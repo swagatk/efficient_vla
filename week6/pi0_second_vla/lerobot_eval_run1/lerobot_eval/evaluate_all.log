@@ -1,0 +1,27 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Output directory: /content/drive/MyDrive/efficient_vla_runs/pi0_lerobot_eval/run1/lerobot_eval
+0 runs already finished, 10 to run, 2 at a time
+[   0.0 min] task 0 seed 0: started
+[   0.1 min] task 1 seed 0: started
+[  19.5 min] task 1 seed 0: done
+[  19.5 min] task 2 seed 0: started
+[  21.1 min] task 0 seed 0: done
+[  21.1 min] task 3 seed 0: started
+[  35.0 min] task 2 seed 0: done
+[  35.0 min] task 4 seed 0: started
+[  36.1 min] task 3 seed 0: done
+[  36.1 min] task 5 seed 0: started
+[  51.6 min] task 5 seed 0: done
+[  51.6 min] task 6 seed 0: started
+[  57.1 min] task 4 seed 0: done
+[  57.1 min] task 7 seed 0: started
+[  71.5 min] task 6 seed 0: done
+[  71.5 min] task 8 seed 0: started
+[  78.6 min] task 7 seed 0: done
+[  78.6 min] task 9 seed 0: started
+[  92.4 min] task 8 seed 0: done
+[  95.8 min] task 9 seed 0: done
+
+Report: /content/drive/MyDrive/efficient_vla_runs/pi0_lerobot_eval/run1/lerobot_eval/consolidated_summary.txt

@@ -1,0 +1,47 @@
+{
+  "per_task": [
+    {
+      "task_group": "libero_10",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          1.0
+        ],
+        "max_rewards": [
+          1.0
+        ],
+        "successes": [
+          true
+        ],
+        "video_paths": [
+          "/content/drive/MyDrive/efficient_vla_runs/pi0_lerobot_eval/run1/_smoke/task_0_seed_0/videos/libero_10_0/eval_episode_0.mp4"
+        ],
+        "predicted_video_paths": []
+      }
+    }
+  ],
+  "per_group": {
+    "libero_10": {
+      "avg_sum_reward": 1.0,
+      "avg_max_reward": 1.0,
+      "pc_success": 100.0,
+      "n_episodes": 1,
+      "video_paths": [
+        "/content/drive/MyDrive/efficient_vla_runs/pi0_lerobot_eval/run1/_smoke/task_0_seed_0/videos/libero_10_0/eval_episode_0.mp4"
+      ],
+      "predicted_video_paths": []
+    }
+  },
+  "overall": {
+    "avg_sum_reward": 1.0,
+    "avg_max_reward": 1.0,
+    "pc_success": 100.0,
+    "n_episodes": 1,
+    "eval_s": 39.930967807769775,
+    "eval_ep_s": 39.93096876144409,
+    "video_paths": [
+      "/content/drive/MyDrive/efficient_vla_runs/pi0_lerobot_eval/run1/_smoke/task_0_seed_0/videos/libero_10_0/eval_episode_0.mp4"
+    ],
+    "predicted_video_paths": []
+  }
+}

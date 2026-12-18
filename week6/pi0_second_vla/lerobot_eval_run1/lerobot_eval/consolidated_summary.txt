@@ -1,0 +1,15 @@
+=== Baseline Evaluation Consolidated Summary ===
+
+Task  0 | Mean Success:  36.67% | Std:  0.00% | Seeds: 1
+Task  1 | Mean Success:  43.33% | Std:  0.00% | Seeds: 1
+Task  2 | Mean Success:  70.00% | Std:  0.00% | Seeds: 1
+Task  3 | Mean Success:  73.33% | Std:  0.00% | Seeds: 1
+Task  4 | Mean Success:  16.67% | Std:  0.00% | Seeds: 1
+Task  5 | Mean Success:  60.00% | Std:  0.00% | Seeds: 1
+Task  6 | Mean Success:  30.00% | Std:  0.00% | Seeds: 1
+Task  7 | Mean Success:  10.00% | Std:  0.00% | Seeds: 1
+Task  8 | Mean Success:  30.00% | Std:  0.00% | Seeds: 1
+Task  9 | Mean Success:  63.33% | Std:  0.00% | Seeds: 1
+
+----------------------------------------
+Overall Mean Success: 43.33%

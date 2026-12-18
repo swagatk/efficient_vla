@@ -2735,3 +2735,12 @@ excluded; P1's rate is reported only with that caveat. Reported with both rates,
 difference and its interval, and per task. Power (an estimate, `week6/pi0_second_vla/lerobot_eval_power.txt`): 80%
 or more for a difference of 10 points if 100 of the 300 pairs disagree, 12 points if 150 do; 8 points only 47-62%.
 *Cost (an estimate):* about 1.5-2 h on the L4 plus setup.
+
+**Result, cross-check run 1** (Colab L4, code `2befce5`, one session, 96 min; files in
+`week6/pi0_second_vla/lerobot_eval_run1/`, checks in its `CHECK.txt`). `lerobot-eval`: 130 of 300 (43.3%, exact 95%
+37.6-49.1%); P1: 147 of 300 (49.0%, 43.2-54.8%). Paired by (task, state): both 81, P1 only 66, `lerobot-eval` only
+49, neither 104; difference `lerobot-eval` - P1 -5.7 points (exact 95% -12.7 to +1.7), exact McNemar p = 0.135. Per
+task (P1, `lerobot-eval`) of 30: 9/11, 19/13, 22/21, 19/22, 9/5, 20/18, 9/9, 9/3, 9/9, 22/19. **Reading:
+inconclusive**: no difference detected, but one of up to 12.7 points (lower in `lerobot-eval`) is not excluded. So
+pi0's P1 rate of 49% is reported only with this caveat. `lerobot-eval` did not give a higher rate, so there is no sign
+that this harness lowers pi0's success.

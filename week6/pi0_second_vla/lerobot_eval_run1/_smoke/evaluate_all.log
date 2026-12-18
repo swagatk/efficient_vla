@@ -1,0 +1,9 @@
+[robosuite WARNING] No private macro file found! (macros.py:53)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:54)
+[robosuite WARNING] To setup, run: python /tmp/venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (macros.py:55)
+Output directory: /content/drive/MyDrive/efficient_vla_runs/pi0_lerobot_eval/run1/_smoke
+0 runs already finished, 1 to run, 2 at a time
+[   0.0 min] task 0 seed 0: started
+[   3.6 min] task 0 seed 0: done
+
+Report: /content/drive/MyDrive/efficient_vla_runs/pi0_lerobot_eval/run1/_smoke/consolidated_summary.txt
