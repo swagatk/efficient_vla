@@ -1,0 +1,5 @@
+P1: 300 episodes; gate >= 252 successes (84.0%); P2 runs if failed states >= 8
+success 94.2%: expected failed 17.4; P(failed >= 8) = 0.997; P(gate fails, successes < 252) = 7.01e-11
+success 96.0%: expected failed 12.0; P(failed >= 8) = 0.915; P(gate fails, successes < 252) = 1.11e-16
+success 97.0%: expected failed 9.0; P(failed >= 8) = 0.680; P(gate fails, successes < 252) = 0.00e+00
+success 98.0%: expected failed 6.0; P(failed >= 8) = 0.255; P(gate fails, successes < 252) = 0.00e+00

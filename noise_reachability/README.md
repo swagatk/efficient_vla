@@ -2748,3 +2748,66 @@ task (P1, `lerobot-eval`) of 30: 9/11, 19/13, 22/21, 19/22, 9/5, 20/18, 9/9, 9/3
 inconclusive**: no difference detected, but one of up to 12.7 points (lower in `lerobot-eval`) is not excluded. So
 pi0's P1 rate of 49% is reported only with this caveat. `lerobot-eval` did not give a higher rate, so there is no sign
 that this harness lowers pi0's success.
+
+## Second VLA: pi0.5, P1 (DRAFT 2026-12-18; fixed at the commit its notebook is pinned to, before any episode)
+
+*Why.* pi0's P2 found no resistant state: all 40 screened failed states succeeded within 32 sampled episodes (reading
+"not read", above). pi0.5 fails far less often (published 94.2% on LIBERO-10 at 10 executed actions, arXiv 2611.38676,
+Table 25; 96.0% in the LeRobot LIBERO docs), and the guess, not yet evidence, is that a strong policy's rare failures
+are more often tied to the state. P1 measures pi0.5's base rate and which states fail; P2 and P3 follow pi0's protocol
+only if P1 leaves enough failed states.
+
+**Policy.** `lerobot/pi05_libero_finetuned_v044` at `7152f13e34c6c115d808aea0e5d08aca74eac14b` (licence gemma, not
+gated, 7.5 GB), `--rename_map '{}'` (its cameras are `observation.images.image` and `image2`, plus one empty camera, as
+pi0's), `n_action_steps=10` (the checkpoint says 50; 10 as for pi0 and SmolVLA and as the published 94.2%), 520 steps,
+hard resets, tokenizer `google/paligemma-3b-pt-224` at `35e4f46485` (the checkpoint's preprocessor names it; the notebook
+stops if the revision has moved), uncompiled (the checkpoint asks for `torch.compile` with `max-autotune`;
+`load_base_policy` turns it off, as for pi0). Same noise shape as pi0 and SmolVLA, 50 x 32, 10 flow steps. Colab
+NVIDIA L4 only, two processes at once (pi0 is the same size, 2B + 300M; P0 of record above), lerobot at `b6ec006`.
+
+**Known code gap (not needed for P1).** pi0.5 calls `model.sample_actions(images, img_masks, tokens, masks,
+states=..., state_masks=...)`, by keyword (`modeling_pi05.py`, `select_action` and `sample_actions`), where pi0 and
+SmolVLA pass `state` by position. Every fixed-noise wrapper here (`noise_processes.py`, `noise_selection.py`,
+`noise_steering.py`) takes `state` by position, so any `repeat` episode on pi0.5 would stop with a TypeError at its first
+inference. P1 runs `sampled` episodes with nothing installed, so it does not depend on this. Before P2, the wrappers
+accept both calls, with tests on both signatures, and `check_step5a.py` passes on pi0.5 (the base's own noise, fixed,
+gives its chunk bit for bit) on the L4.
+
+**Harness, every session, first (stops the run).** 3 `sampled` episodes, task 5 state 0, seeds 1000-1002, through
+`eval_noise_selection.py --policies base` (P1's program). Session 0 runs them twice in two processes at once; success
+and steps must match between the two (pi0.5 has no P0; this is its repeatability check on the L4). Every later session
+runs them once more and must match session 0. A session that dies inside its harness is set aside, as for pi0.
+
+**P1, base rate.** 10 tasks x initial states 0-29 x 1 `sampled` episode (300) through `eval_noise_selection.py
+--policies base`, seed 71000 + t on all of task t's states, ten states per process: pi0's P1 exactly, so each
+(task, state) episode can be set beside pi0's. *Gate:* at least 252 of 300 (84.0%, 10 points below the published
+94.2%); below that the stack is checked before anything else (FAIL-006). No upper gate.
+*Then:* P2 runs only if at least 8 states fail (`week6/pi05_second_vla/p1_design.txt`, an estimate: 0.997 likely at
+94.2%, 0.91 at 96%, 0.68 at 97%, 0.25 at 98%). With fewer, the reading is "pi0.5 fails too rarely here for the
+question", and nothing more is run on it.
+
+**P2 and P3, if P1 allows (their own commit, after the wrapper fix).** As pi0's: screen every failed state (at most 40),
+`sampled` ids 80000 + 40i + j, j = 0-7, then j = 8-31 for each state at 0 of 8; eligible at 0 of 32; scene rule and
+fixtures as for pi0; P3 40 `repeat` and 40 `sampled` per selected state (at most 8), ids 90000 + 100e + j; gate 4
+states; exact stratified test, one-sided, 0.05. *Reading, not a test (stated now):* the share of screened failed
+states at 0 of 8, set against pi0's 4 of 40, with exact intervals; with about 8-17 failed states it can show only a
+large difference.
+
+**Reported from P1.** Successes of 300 with the exact 95% interval and per task; the failed (task, state) list; beside
+pi0's P1, the paired table on the same 300 (task, state) pairs and how many of pi0.5's failed states pi0 also failed.
+
+**Cost (an estimate, from pi0's P0 speed, 0.0793 s per step per process with two at once).** At most 300 x 520 steps
+= 1.7 h of episodes with two processes at once, plus about 2.7 min to load each of 30 processes (0.7 h with two at
+once), plus the harness and about 20 min of setup: under 3 h, one Colab session. Successful episodes end early, so
+less.
+
+**Code.** `analyze_pi05_p1.py` (harness, gate, failed-state list, the paired table beside pi0's committed P1 (its
+files sha256-checked), provenance: one clean commit, `NVIDIA L4` only, pi0.5 at its revision with `rename_map {}`,
+n_action_steps 10, 520 steps; `tests/test_analyze_pi05_p1.py`), `build_colab_pi05_p1_notebook.py`, which writes
+`colab_pi05_p1.ipynb` pinned to a clean commit (`tests/test_build_colab_pi05_p1_notebook.py` runs its cells from the
+resume cell to the end against a fake episode program: two sessions, an unfinished harness set aside, a harness that
+does not repeat, out of time). The notebook also stops if the checkpoint's preprocessor names another tokenizer, or if
+fewer than two processes fit (the first harness runs two at once). Episodes run through `eval_noise_selection.py`
+unchanged; the checkpoint is pinned as pi0's is, by downloading its revision and passing the local snapshot as
+`--policy_path`. The first session whose harness remains runs `a` and `b`; a session that died inside its harness is
+set aside, as for pi0, and the next one runs both again.
