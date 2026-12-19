@@ -72,15 +72,17 @@ def check_settings(root, f: Path, r: dict) -> None:
     raise ValueError(f"provenance: an unexpected folder {f.parent}")
 
 
-def check_provenance(root) -> dict:
+def check_provenance(root, check=None) -> dict:
     """One commit, clean trees, L4 only, pi0.5 at its revision with no rename, n_action_steps 10, 520 steps, one package
-    set and one policy path in every record; each record has the protocol's settings for its folder."""
+    set and one policy path in every record; each record has the protocol's settings for its folder (``check``, by
+    default P1's check_settings; analyze_pi05_main passes P2's)."""
+    check = check_settings if check is None else check
     records = []
     for f in sorted(Path(root).rglob("provenance.jsonl")):
         for line in open(f):
             r = json.loads(line)
             stg = r["settings"]
-            check_settings(root, f, r)
+            check(root, f, r)
             flags = [r[k] for k in a.DIRTY_KEYS if k in r]
             _require(r.get("git_dirty") is False and flags and all(v is False for v in flags), f, "a dirty tree")
             _require(stg["n_action_steps"] == 10 and stg["max_steps"] == 520, f, "n_action_steps or max_steps")

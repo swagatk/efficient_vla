@@ -89,12 +89,15 @@ def install_fixed_noise(policy, noise) -> None:
         raise ValueError(f"noise has shape {tuple(noise.shape)}, expected {shape}")
     original = model.sample_actions  # the bound class method
 
-    def sample_actions(images, img_masks, lang_tokens, lang_masks, state, noise=None, **kwargs):
+    def sample_actions(*args, noise=None, **kwargs):
+        from sampler_call import batch_and_device
+
         if noise is not None:
             raise ValueError("the fixed noise wrapper supplies the noise")
-        if state.shape[0] != 1:
-            raise ValueError(f"fixed noise expects one observation per call, got batch {state.shape[0]}")
-        return original(images, img_masks, lang_tokens, lang_masks, state, noise=fixed.to(state.device), **kwargs)
+        batch, device = batch_and_device(args)
+        if batch != 1:
+            raise ValueError(f"fixed noise expects one observation per call, got batch {batch}")
+        return original(*args, noise=fixed.to(device), **kwargs)
 
     fixed = noise
     model.sample_actions = sample_actions

@@ -92,12 +92,14 @@ def install_noise_process(policy, process: NoiseProcess) -> None:
         raise ValueError(f"process has shape {tuple(process.shape)}, expected {shape}")
     original = model.sample_actions
 
-    def sample_actions(images, img_masks, lang_tokens, lang_masks, state, noise=None, **kwargs):
+    def sample_actions(*args, noise=None, **kwargs):
+        from sampler_call import batch_and_device
+
         if noise is not None:
             raise ValueError("the noise process supplies the noise")
-        if state.shape[0] != 1:
-            raise ValueError(f"a noise process expects one observation per call, got batch {state.shape[0]}")
-        return original(images, img_masks, lang_tokens, lang_masks, state, noise=process.next().to(state.device),
-                        **kwargs)
+        batch, device = batch_and_device(args)
+        if batch != 1:
+            raise ValueError(f"a noise process expects one observation per call, got batch {batch}")
+        return original(*args, noise=process.next().to(device), **kwargs)
 
     model.sample_actions = sample_actions

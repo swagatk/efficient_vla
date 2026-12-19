@@ -53,6 +53,13 @@ def pooled_features(prefix_out, pad_masks, state, state_dim: int):
     return torch.cat([pooled, state[:, :state_dim].float()], dim=-1)
 
 
+def _require_state(state) -> None:
+    """Steering features end with the normalised state, which SmolVLA and pi0 pass by position; pi0.5 passes none
+    (its state is in the prompt; sampler_call.py), so steering is not defined for it."""
+    if state is None:
+        raise ValueError("noise steering needs the state passed by position (SmolVLA, pi0); pi0.5 passes none")
+
+
 def executed_shape(policy) -> tuple[int, int]:
     """(executed positions, real action dimensions) of one chunk: the part of the noise a callback chooses."""
     cfg = policy.config
@@ -67,9 +74,10 @@ def install(policy, choose_noise, state_dim: int = 8) -> Steering:
     st = Steering(*executed_shape(policy), state_dim=state_dim)
     original = model.sample_actions  # the bound class method
 
-    def sample_actions(images, img_masks, lang_tokens, lang_masks, state, noise=None, **kwargs):
+    def sample_actions(images, img_masks, lang_tokens, lang_masks, state=None, noise=None, **kwargs):
         if noise is not None:
             raise ValueError("noise steering draws its own noise")
+        _require_state(state)
         if state.shape[0] != 1:
             raise ValueError(f"noise steering expects one observation per call, got batch {state.shape[0]}")
         noise = model.sample_noise((1, model.config.chunk_size, model.config.max_action_dim), state.device)
@@ -101,9 +109,10 @@ def install_repeated(policy, choose_noise, state_dim: int = 8) -> Steering:
     original = model.sample_actions  # the bound class method
     size, dim = model.config.chunk_size, model.config.max_action_dim
 
-    def sample_actions(images, img_masks, lang_tokens, lang_masks, state, noise=None, **kwargs):
+    def sample_actions(images, img_masks, lang_tokens, lang_masks, state=None, noise=None, **kwargs):
         if noise is not None:
             raise ValueError("noise steering draws its own noise")
+        _require_state(state)
         if state.shape[0] != 1:
             raise ValueError(f"noise steering expects one observation per call, got batch {state.shape[0]}")
         feats = prefix_features(model, images, img_masks, lang_tokens, lang_masks, state, st.state_dim)

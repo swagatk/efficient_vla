@@ -51,6 +51,9 @@ def select_index(score: str, chunks: torch.Tensor, velocities: list[torch.Tensor
     raise ValueError(f"unknown score {score!r}; expected one of {SCORES}")
 
 
+STATE_KWARGS = ("states", "state_masks")   # pi0.5 passes its (optional) state by keyword; see sampler_call.py
+
+
 def _repeat(x, n):
     if isinstance(x, (list, tuple)):
         return type(x)(_repeat(t, n) for t in x)
@@ -83,11 +86,21 @@ def install(policy, n_samples: int, score: str) -> Selector:
                    action_dim=cfg.action_feature.shape[0])
     original = model.sample_actions  # the bound class method
 
-    def sample_actions(images, img_masks, lang_tokens, lang_masks, state, noise=None, **kwargs):
+    def sample_actions(*args, noise=None, **kwargs):
+        from sampler_call import batch_and_device
+
         if noise is not None:
             raise ValueError("noise selection draws its own noise")
+        _, device = batch_and_device(args)
         n = sel.n_samples
-        noise = model.sample_noise((n, model.config.chunk_size, model.config.max_action_dim), state.device)
+        args = tuple(_repeat(x, n) for x in args)          # refuses a batch other than 1
+        for key, value in kwargs.items():
+            if key in STATE_KWARGS:                         # pi0.5's states / state_masks: None or one row each
+                if value is not None:
+                    kwargs[key] = _repeat(value, n)
+            elif hasattr(value, "shape"):
+                raise ValueError(f"noise selection does not know how to repeat the tensor argument {key!r}")
+        noise = model.sample_noise((n, model.config.chunk_size, model.config.max_action_dim), device)
         velocities = []
         step = model.denoise_step
 
@@ -98,8 +111,7 @@ def install(policy, n_samples: int, score: str) -> Selector:
 
         model.denoise_step = recording_step
         try:
-            chunks = original(_repeat(images, n), _repeat(img_masks, n), _repeat(lang_tokens, n),
-                              _repeat(lang_masks, n), _repeat(state, n), noise=noise, **kwargs)
+            chunks = original(*args, noise=noise, **kwargs)
         finally:
             del model.denoise_step
         i = select_index(sel.score, chunks, velocities, sel.n_exec, sel.action_dim)

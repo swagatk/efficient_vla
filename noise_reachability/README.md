@@ -2819,3 +2819,81 @@ checks in its `CHECK.txt`). Harness: session 0, `a` and `b` equal on all 3 episo
 pi0's P1 on the same 300 pairs: both 143, pi0.5 only 142, pi0 only 4, neither 11; pi0 also failed 11 of pi0.5's 15
 failed states. **Reading: 15 failed states (>= 8), so P2 may run**, after the wrapper fix and `check_step5a.py` on
 pi0.5 (above). 10 of the 15 failed states are on task 8, so a P2 on pi0.5 would mostly measure that one task.
+
+## Second VLA: pi0.5, P2 and P3 (DRAFT 2026-12-18; fixed at the commit its notebook is pinned to, before any episode)
+
+*Question, as for pi0.* On initial states where pi0.5 fails all of 32 sampled episodes, does a fresh constant noise
+per episode (`repeat`) succeed more often than sampling at equal episodes? *Expected size:* SmolVLA's, about 5.5%
+against under 1% (S2's design input); there is no pi0.5 evidence for it. *Reading, not a test (stated in P1's
+protocol, above):* the share of screened failed states at 0 of 8 beside pi0's 4 of 40, with exact intervals.
+
+**Input.** P1 run 1's 15 failed states (`week6/pi05_second_vla/p1_run1/`, its per-episode files sha256-checked by the
+analysis). The policy and every run setting are P1's: `lerobot/pi05_libero_finetuned_v044` at `7152f13e…`,
+`--rename_map '{}'`, `n_action_steps=10`, 520 steps, hard resets, tokenizer at `35e4f46485`, uncompiled, Colab NVIDIA
+L4 only, two processes at once, lerobot at `b6ec006`.
+
+**Wrapper fix (before any `repeat` episode).** pi0.5 calls `model.sample_actions(images, img_masks, tokens, masks,
+states=..., state_masks=...)` with `states` None (its state is written into the prompt), where SmolVLA and pi0 pass
+`state` fifth by position. `sampler_call.py` takes the batch size and device from the state when it is passed by
+position, as before, and otherwise from the language tokens; the fixed-noise wrapper (`deep_noise_search.py`,
+used by `repeat`, `check_scene.py` and `check_step5a.py`), the noise processes and noise selection now take any
+positional arguments (at most five, so a noise cannot be passed by position) and pass the rest through unchanged.
+Steering and the first-feature recorder build features from the state and refuse pi0.5's call. Tests:
+`tests/test_sampler_call_pi05.py`, a fake with pi0.5's signature and noise draw (the fixed noise reaches every
+call, the base's own noise fixed gives its chunk exactly, refusals), and a source check of the installed lerobot's
+three signatures and call sites; the existing wrapper tests pass unchanged. Not yet run on the real pi0.5: the
+harness below is the first.
+
+**Harness, every session, first (stops the run).** (1) P1's 3 harness episodes again (task 5 state 0, seeds
+1000-1002, `eval_noise_selection.py --policies base`): success and steps equal to P1 run 1's session 0 `a`
+(committed, sha256-checked). (2) `check_step5a.py` on task 0 passes all its checks: the base's own noise, fixed, gives
+its chunk bit for bit on pi0.5 through the fixed wrapper, a fixed noise repeats across torch seeds and reaches a
+second inference, the environment seed does not change a fixed-noise chunk, jitter does. (3) 3 `repeat` episodes,
+task 5 state 0, ids 0-2 (`deep_noise_search.py`): session 0 runs them twice in two processes at once and success and
+steps must match (pi0.5 has no P0, so this is its repeatability check with fixed noise); every later session runs them
+once and must match session 0. A session that dies inside its harness is set aside (`harness/_aborted_session<k>`);
+its episodes count nowhere.
+
+**P2, screen (pi0's rule).** P1's failed states in rounds over the tasks, each task's lowest state first: 3/23, 6/14,
+7/3, 8/2, 9/10, 8/5, 9/24, 8/6, 8/7, 8/8, 8/9, 8/10, 8/12, 8/13, 8/21 (`analyze_pi0_main.round_robin` on P1 run 1;
+all 15, under pi0's cap of 40). The i-th (from 0) has `sampled` ids 80000 + 40i + j, episode seed 1000 + id: j = 0-7,
+then j = 8-31 for every state at 0 of 8 (pi0's cap of 20 is not reached). *Eligible:* 0 of 32. Up to 8 are selected in
+rounds over the tasks, lowest state first, after `check_scene.py` (one fixed noise, two environment seeds, 120 steps):
+no body may move except the fixtures LIBERO places at random (pi0's list, `fixture_check.txt`: task 3's cabinet and wine
+rack, task 8's stove and task 9's microwave move even with the same seed; tasks 6 and 7 have none). Both arms meet that
+variation alike. 10 of the 15 states are on task 8, so the selection, and P3, may be mostly task 8.
+
+**P3, the test (pi0's rule).** 40 `repeat` and 40 `sampled` episodes per selected state, the same new ids in both arms:
+90000 + 100e + j (e = place in the selection, j = 0-39), episode seed 1000 + id, blocks of 10 ids per process, the arms
+interleaved. P1's and P2's episodes do not count. Fewer than 4 selected states: P3 does not run.
+
+**Rule (pi0's).** *Gate:* at least 4 selected states, otherwise **not read**. *Test:* `repeat` above `sampled`, exact
+stratified by state (`stratified_tests`), one-sided, 0.05. *Reported:* counts per state, the pooled rates with exact
+intervals, leave-one-state-out p, the share of P2's states at 0 of 8 beside pi0's 4 of 40, and how many selected
+states are on task 8. *Reading:* a pass is "constant noise found by search also solves resistant states of pi0.5"; a
+fail is "not shown for pi0.5", not "absent". With most selected states on one task, a pass speaks mainly for that task.
+
+**Power** (pi0's design, so pi0's table applies: `week6/pi0_second_vla/power.txt`; an estimate, assumed equal rates).
+With sampling at 0.4%: 8 states, 0.99 at a `repeat` rate of 5.5%, 0.45 at 2%; 4 states, 0.81 and 0.13. Only 15 states
+are screened, so fewer than 4 eligible is a likely outcome.
+
+**Cost (an estimate from P1 run 1's logs: 0.0931 s per step per process with two at once, failed episodes about 46 s;
+P1 took 1.9 h for 300 episodes in 32 processes).** P2 at most 480 episodes (15 x 8 + 15 x 24), P3 at most 640, so at most
+1,120 plus about 12 harness episodes per session. At 520 steps each that is at most 7.5 h of episodes with two at once,
+plus loading, about 3 min per process from P1's wall time (an estimate that includes setup): about 140 processes at
+most, 3.5 h with two at once. At most about 11 h, likely two Colab sessions, resumed from Google Drive. A screen that
+selects fewer than 4 states ends after P2: at most about 5 h.
+
+**Code.** `analyze_pi05_main.py`: P1's failed states and harness episodes from the committed run 1 files and pi0's
+4 of 40 from its committed report (all sha256-checked), then `analyze_pi0_main`'s screen ids, scene rule, selection,
+P3 ids and rule unchanged (the reading named for pi0.5); harness (1)-(3); provenance as P1's
+(`analyze_pi05_p1.check_provenance`, with this protocol's folders; a P1 folder in the run is refused). Gates for the
+notebook: `harness`, `screen`, `second`, `select`. `tests/test_analyze_pi05_main.py`: the screen order and ids on the
+committed P1, a changed committed file refused, each harness part failing on one episode, provenance refusals, 3 and 4
+selected states, exact p by hand (one `repeat` success per state and none sampled: 0.5^4 = 0.0625 fails, 0.5^5 passes).
+`build_colab_pi05_main_notebook.py` writes `colab_pi05_main.ipynb` pinned to a clean commit; every process's log must
+show a clean weight load (P1's guard), `check_step5a` included. `tests/test_build_colab_pi05_main_notebook.py` runs the
+cells from the resume cell to the end against a fake of the four programs: two sessions, an unfinished harness set
+aside, fewer than 4 selected, a harness that does not repeat, a failed wrapper check, weights that did not load, out of
+time. Episodes run through `deep_noise_search.py`, `eval_noise_selection.py` and `check_scene.py` with the wrapper fix
+above, and nothing else changed.

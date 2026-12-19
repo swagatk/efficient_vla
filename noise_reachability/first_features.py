@@ -24,7 +24,10 @@ def install_first_features(policy, store: dict, state_dim: int = STATE_DIM) -> N
     if getattr(inner, "_records_first_features", False):
         raise RuntimeError("a feature recorder is already installed on this policy")
 
-    def sample_actions(images, img_masks, lang_tokens, lang_masks, state, noise=None, **kwargs):
+    def sample_actions(images, img_masks, lang_tokens, lang_masks, state=None, noise=None, **kwargs):
+        if state is None:
+            raise ValueError("the feature recorder needs the state passed by position (SmolVLA, pi0); pi0.5 "
+                             "passes none")
         if "features" not in store:
             import torch
 
