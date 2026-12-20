@@ -2907,3 +2907,86 @@ further episodes gave 8 successes, so 0 states were eligible (0 of 32), none sel
 pi0 4/40 (2.8-23.7%); the protocol has no test of this difference. Described, not tested: 14 of pi0.5's 15 failed P1
 states were solved by at least one of 8 sampled noises, so pi0.5 on LIBERO-10 offers no states on which to compare
 constant against sampled noise under this protocol.
+
+## Third VLA: X-VLA, P1 (DRAFT 2026-12-20; fixed at the commit its notebook is pinned to, before any episode)
+
+*Why.* pi0's P2 found no resistant state among 40 screened, and pi0.5's none among 15: almost every failed state of
+both was solved by some sampled noise (readings "not read", above). X-VLA is a third architecture (Florence-2 encoder,
+soft-prompted flow-matching head, absolute end-effector actions), published at 91.0% on LIBERO-Long at 10 executed
+actions (arXiv 2611.38676, Section 4.3 and Table 25). P1 measures its base rate and which states fail, on pi0's and
+pi0.5's 300 (task, state) pairs and seeds. *Expectation, stated now:* about 27 failed states at 91.0%; given pi0.5's
+P2, P3 may again have fewer than 4 eligible states. P1 is the cheap check before any P2 code.
+
+*Not yet guarded for X-VLA (P2 work, not used by P1):* `vla_core/residual.py` clips to [-1, 1] and `action_offset.py`
+scales offsets by delta-action spreads; both assume relative actions.
+
+**Policy.** `lerobot/xvla-libero` at `8e6aeef01f634f5d3b5be4340328f19cc2c25a65` (Apache-2.0, not gated, 3.5 GB, 0.9B),
+`--rename_map '{}'` (its cameras are `observation.images.image` and `image2`, plus one empty camera), `n_action_steps=10`
+(the checkpoint says 30; 10 as for the other three VLAs and as the published 91.0%), 520 steps (lerobot's docs use 800;
+520 as for the others), hard resets, tokenizer `facebook/bart-large` at `cb48c1365b` (the checkpoint's preprocessor
+names it; the notebook stops if the revision has moved), domain id 3 (LIBERO; the checkpoint's preprocessor sets it
+after lerobot's env step, which sets 0). Noise shape 30 x 20 (`ee6d` action space), 10 flow steps. Colab NVIDIA L4
+only, two processes at once (the parallel rule of pi0, conservative for a smaller model), lerobot at `b6ec006`.
+
+**Absolute control.** X-VLA outputs absolute end-effector targets (position, 6D rotation turned into axis-angle by
+lerobot's X-VLA env postprocessor, gripper); lerobot runs it with `--env.control_mode=absolute`. Before this change
+`vla_core.envs.libero_env_config` never set a control mode, so X-VLA would have run silently on relative (delta)
+control. Now `libero_env_config(control_mode=...)` passes it to lerobot's `LiberoEnv`; `vla_core.policy.policy_control_mode`
+reads the checkpoint's type (`absolute` for `xvla`, `relative` for every other); `eval_noise_selection.py`,
+`deep_noise_search.py`, `check_scene.py` and `check_step5a.py` build their env with it and write it to every provenance
+record (`control_mode`); `load_base_policy` refuses an env config whose mode does not match the policy type, so any
+other program fails loudly on X-VLA instead of running the wrong control. The record only repeats the setting, so the
+three episode programs also pass it to `run_episode`, which reads the simulator's arm controllers (`use_delta`) after
+every reset, before the first action, and stops the process if they are in another mode
+(`vla_core.envs.controller_control_mode`); `eval_noise_selection.py` prints `control=<mode>` on every episode line after
+that check. SmolVLA, pi0 and pi0.5 runs are unchanged (relative, as before, now also checked in the simulator).
+
+**Noise.** X-VLA ignores the `noise` argument and draws its flow start with `torch.randn` inside
+`XVLAModel.generate_actions`. `vla_core/xvla.py` gives its model a `sample_actions(input_ids, image_input, image_mask,
+domain_id, proprio, noise=None, steps=None)`, lerobot's loop line for line with the start taken from `noise` when
+given and drawn by the same `torch.randn` call otherwise, and routes the policy's chunk through it. Both are class
+methods of a subclass swapped onto the two instances (no lerobot edit, no instance attribute), so the fixed-noise
+wrappers install and uninstall exactly as on SmolVLA; the state, `proprio`, is fifth by position, as for SmolVLA and
+pi0. `load_base_policy` installs it for every X-VLA. The source of lerobot's two copied methods is pinned by sha256 in
+a test. Noise selection needs `denoise_step`, which X-VLA lacks, and stops on it (no protocol here uses it). P1 runs
+`sampled` episodes with no wrapper installed, through this path; with no noise given it draws the same numbers and
+returns the same chunk as lerobot's own code (`tests/test_xvla_sampler.py`). `model.sample_noise` is X-VLA's own draw
+(same call and dtype), so `check_step5a.py` runs on X-VLA unchanged.
+
+**Adapter check, every session, before the harness (stops the run).** `check_step5a.py --task_id 0` on the real X-VLA
+on the L4: the base's own noise, fixed, gives its chunk bit for bit; a fixed noise repeats across torch seeds and
+reaches a second inference; another noise and jitter change the chunk; the environment seed does not. P1 runs no
+wrapper, but this is the first run of X-VLA on this stack (the local GPU was busy, so no local smoke run was made),
+and P2 needs it.
+
+**Harness, every session, first (stops the run).** pi0.5 P1's exactly: 3 `sampled` episodes, task 5 state 0, seeds
+1000-1002, through `eval_noise_selection.py --policies base`; session 0 runs them twice in two processes at once and
+they must agree in success and steps; every later session runs them once more and must match session 0; a session that
+dies inside its harness is set aside. The notebook also stops if a harness log shows a key warning or an episode line
+without `control=absolute` (X-VLA's loader is strict, so a key mismatch already stops the process).
+
+**P1, base rate.** 10 tasks x initial states 0-29 x 1 `sampled` episode (300) through `eval_noise_selection.py
+--policies base`, seed 71000 + t on all of task t's states, ten states per process: pi0's and pi0.5's P1 exactly.
+*Gate:* at least 243 of 300 (81.0%, 10 points below the published 91.0%); below that the stack is checked before
+anything else (FAIL-006). No upper gate. *Then:* P2 may run only if at least 8 states fail (pi0.5's rule;
+`week6/xvla_third_vla/p1_design.txt`, an estimate: 1.000 likely at 91.0%, 0.984 at 95%, 0.680 at 97%), after
+`check_step5a.py` passes on X-VLA; P2 and P3 would follow pi0.5's protocol in their own commit. With fewer, the reading
+is "X-VLA fails too rarely here for the question".
+
+**Reported from P1.** Successes of 300 with the exact 95% interval and per task; the failed (task, state) list; how
+many failures ran to the 520-step limit and how many ended earlier (lerobot's docs run X-VLA for 800 steps, so a
+failure at the limit may be a slow episode cut short; descriptive); beside pi0's and pi0.5's committed P1 (sha256-checked), the paired table on the same 300 pairs and how many of X-VLA's failed
+states each also failed. Descriptive: no test is stated on these.
+
+**Cost (an estimate, from pi0.5's P1 run 1: 1.9 h for 300 episodes on the L4 with two at once; X-VLA is smaller, not
+yet timed).** Under 3 h, one Colab session.
+
+**Code.** `vla_core/xvla.py` (sampler and control-mode map), `vla_core/envs.py` and `vla_core/policy.py` (control mode,
+the loader's check and install), the four programs above (control mode in the env and the record),
+`analyze_xvla_p1.py` (pi0.5 P1's harness, folders and settings, plus X-VLA's revision, absolute control and lerobot
+`b6ec006` in every record; gate 243; failures at the step limit; beside pi0 and pi0.5; `tests/test_analyze_xvla_p1.py`), `build_colab_xvla_p1_notebook.py`, which
+writes `colab_xvla_p1.ipynb` pinned to a clean commit (`tests/test_build_colab_xvla_p1_notebook.py` runs its cells from
+the resume cell to the end against a fake episode program: two sessions, an unfinished harness set aside, a harness
+that does not repeat, a key warning, a harness episode not on absolute control, a failed gate, out of time). The notebook also
+checks the checkpoint's type (`xvla`, `ee6d`, chunk 30), its tokenizer and its domain id step (3), and runs
+`check_step5a.py` before the harness (a failed check is also tested).

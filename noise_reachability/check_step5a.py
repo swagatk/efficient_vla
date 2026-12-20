@@ -23,7 +23,7 @@ def main(argv=None) -> int:
     from deep_noise_search import install_fixed_noise, make_noise, uninstall_fixed_noise
     from vla_core.envs import libero_env_config, make_libero_env, reset_to_init_state
     from vla_core.evaluation import seed_everything
-    from vla_core.policy import DEFAULT_RENAME_MAP, action_queue, load_base_policy
+    from vla_core.policy import DEFAULT_RENAME_MAP, action_queue, load_base_policy, policy_control_mode
 
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--task_id", type=int, default=0)
@@ -38,7 +38,8 @@ def main(argv=None) -> int:
         raise SystemExit("robosuite_mujoco_patch is not loaded: run with the repo root on PYTHONPATH (FAIL-003)")
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    env_cfg = libero_env_config(args.task_id, episode_length=520, hard_reset=True)
+    env_cfg = libero_env_config(args.task_id, episode_length=520, hard_reset=True,
+                                control_mode=policy_control_mode(args.policy_path))
     base = load_base_policy(args.policy_path, env_cfg, device=device, n_action_steps=args.n_action_steps,
                             rename_map=args.rename_map)
     policy, model = base.policy, base.policy.model

@@ -36,18 +36,27 @@ def seed_everything(seed: int) -> None:
 
 
 def run_episode(env, init_state: int, seed: int, choose_action: Callable, max_steps: int,
-                on_step: Callable | None = None, on_reset: Callable | None = None) -> dict:
+                on_step: Callable | None = None, on_reset: Callable | None = None,
+                control_mode: str | None = None) -> dict:
     """Run one episode from benchmark init state ``init_state``.
 
     ``choose_action(obs) -> np.ndarray`` returns the action to execute. ``on_reset(obs)`` is called once after
     the reset; ``on_step(obs, action, reward, next_obs, terminated, info)`` after every step. The episode ends
-    at success, at a terminal state, or after ``max_steps`` steps, as in lerobot-eval.
+    at success, at a terminal state, or after ``max_steps`` steps, as in lerobot-eval. With ``control_mode`` given,
+    the simulator's arm controllers must be in that mode after the reset (``vla_core.envs.controller_control_mode``),
+    before the first action, or the episode stops with a RuntimeError.
     """
     from vla_core.envs import reset_to_init_state
 
     s = episode_seed(seed, init_state)
     seed_everything(s)
     obs, _ = reset_to_init_state(env, init_state, seed=s)
+    if control_mode is not None:
+        from vla_core.envs import controller_control_mode
+
+        found = controller_control_mode(env)
+        if found != control_mode:
+            raise RuntimeError(f"the arm controllers are in {found} control, not {control_mode}")
     if on_reset is not None:
         on_reset(obs)
     success, steps = False, 0

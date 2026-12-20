@@ -3,7 +3,7 @@
 `make_libero_env` constructs LeRobot's ``LiberoEnv`` with the arguments ``lerobot-eval`` passes for
 ``--env.type=libero``, so a policy run through ``vla_core`` sees the same environment as
 ``baseline_performance/results_300926``: benchmark init states set after the reset, 10 no-op settling steps,
-relative (delta) control, 256x256 cameras, horizon 520. The 180-degree image rotation and the 8-dimensional
+relative (delta) control (absolute for X-VLA, ``libero_env_config``), 256x256 cameras, horizon 520. The 180-degree image rotation and the 8-dimensional
 state are applied by LeRobot's LIBERO processor step in ``vla_core.policy`` (FAIL-006 lists what goes wrong
 when these are re-implemented by hand).
 
@@ -20,14 +20,23 @@ ACTION_HIGH = 1.0
 ACTION_DIM = 7
 
 
+CONTROL_MODES = ("relative", "absolute")
+
+
 def libero_env_config(task_id: int, suite: str = "libero_10", episode_length: int = 520, observation_size: int = 256,
-                      hard_reset: bool = True):
-    """LeRobot's LIBERO env config with the lerobot-eval settings used for results_300926."""
+                      hard_reset: bool = True, control_mode: str = "relative"):
+    """LeRobot's LIBERO env config with the lerobot-eval settings used for results_300926.
+
+    ``control_mode`` is lerobot's ``--env.control_mode``: ``relative`` (delta, every policy here except X-VLA) or
+    ``absolute`` (X-VLA's absolute end-effector targets; ``vla_core.xvla.control_mode_for``).
+    """
     from lerobot.envs.configs import LiberoEnv as LiberoEnvConfig
 
+    if control_mode not in CONTROL_MODES:
+        raise ValueError(f"control_mode must be one of {CONTROL_MODES}, got {control_mode!r}")
     return LiberoEnvConfig(task=suite, task_ids=[task_id], episode_length=episode_length,
                            observation_height=observation_size, observation_width=observation_size,
-                           hard_reset=hard_reset)
+                           hard_reset=hard_reset, control_mode=control_mode)
 
 
 def make_libero_env(env_cfg):
@@ -138,6 +147,17 @@ def parse_index_ranges(spec: str) -> list[int]:
     if len(set(out)) != len(out):
         raise ValueError(f"duplicate indices in {spec!r}")
     return out
+
+
+def controller_control_mode(env) -> str:
+    """The control mode the simulator's arm controllers are in right now (``relative`` if they take deltas): read from
+    robosuite after a reset, where LiberoEnv sets ``use_delta`` from its ``control_mode``."""
+    if env._env is None:
+        raise RuntimeError("the LIBERO simulator is created on the first reset")
+    modes = {"relative" if robot.controller.use_delta else "absolute" for robot in env._env.robots}
+    if len(modes) != 1:
+        raise RuntimeError(f"the arms are in different control modes: {modes}")
+    return modes.pop()
 
 
 def task_sim(env):

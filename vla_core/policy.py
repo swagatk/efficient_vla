@@ -20,6 +20,7 @@ import numpy as np
 import torch
 
 from vla_core.envs import add_batch_dim
+from vla_core.xvla import control_mode_for, install_sampler
 
 # The LIBERO env key of the third-person camera; after the env processor it is the first image the policy sees.
 AGENTVIEW_KEY = "observation.images.image"
@@ -82,6 +83,14 @@ class BasePolicy:
         return action[0].astype(np.float32), env_obs
 
 
+def policy_control_mode(policy_path: str) -> str:
+    """The LIBERO control mode the checkpoint at ``policy_path`` needs (reads its config only, no weights)."""
+    import lerobot.policies  # noqa: F401  (registers the policy config types, as load_base_policy's imports do)
+    from lerobot.configs.policies import PreTrainedConfig
+
+    return control_mode_for(PreTrainedConfig.from_pretrained(policy_path).type)
+
+
 def load_base_policy(policy_path: str, env_cfg, device: str = "cuda", n_action_steps: int | None = None,
                      rename_map: dict[str, str] | None = None) -> BasePolicy:
     """Load and freeze a SmolVLA checkpoint the way lerobot-eval does for ``--policy.path``.
@@ -93,6 +102,11 @@ def load_base_policy(policy_path: str, env_cfg, device: str = "cuda", n_action_s
     from lerobot.policies.factory import make_policy, make_pre_post_processors
 
     cfg = PreTrainedConfig.from_pretrained(policy_path)
+    needed = control_mode_for(cfg.type)
+    if getattr(env_cfg, "control_mode", None) != needed:
+        raise ValueError(f"policy type {cfg.type!r} needs control_mode {needed!r}, the env config has "
+                         f"{getattr(env_cfg, 'control_mode', None)!r} (build it with libero_env_config(..., "
+                         f"control_mode=policy_control_mode(policy_path)))")
     cfg.pretrained_path = Path(policy_path)
     cfg.device = device
     if n_action_steps is not None:
@@ -102,6 +116,8 @@ def load_base_policy(policy_path: str, env_cfg, device: str = "cuda", n_action_s
     if getattr(cfg, "compile_model", False):
         cfg.compile_model = False
     policy = make_policy(cfg=cfg, env_cfg=env_cfg, rename_map=rename_map or None)
+    if cfg.type == "xvla":
+        install_sampler(policy)  # X-VLA draws its noise inside generate_actions; see vla_core/xvla.py
     policy.eval()
     for param in policy.parameters():
         param.requires_grad_(False)

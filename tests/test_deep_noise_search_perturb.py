@@ -91,7 +91,7 @@ def test_main_runs_each_noise_on_each_perturbed_scene(tmp_path, monkeypatch):
     env = FakeEnv(bench)
     seen = []
 
-    def run_episode(env_, state, seed, choose, max_steps):
+    def run_episode(env_, state, seed, choose, max_steps, control_mode=None):  # the real one checks the mode
         assert choose("obs") == "action"                              # the policy's action, not its observation
         seen.append((seed, np.array(env_._init_states, copy=True)))
         return {"success": seed % 2 == 0, "steps": 7}
@@ -100,6 +100,7 @@ def test_main_runs_each_noise_on_each_perturbed_scene(tmp_path, monkeypatch):
     monkeypatch.setattr(e, "make_libero_env", lambda cfg: env)
     monkeypatch.setattr(ev, "run_episode", run_episode)
     monkeypatch.setattr(pol, "load_base_policy", lambda *a, **k: FakeBase())
+    monkeypatch.setattr(pol, "policy_control_mode", lambda path: "relative")  # no checkpoint config read
     monkeypatch.setattr(prov, "collect", lambda root, settings: {"settings": settings})
     monkeypatch.setattr(prov, "git_state", lambda root, paths: {"git_dirty": False})
     monkeypatch.setattr(d, "install_family", lambda *a, **k: None)

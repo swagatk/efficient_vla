@@ -52,7 +52,7 @@ def evaluate(args) -> int:
 
     from vla_core.envs import libero_env_config, make_libero_env, parse_index_ranges
     from vla_core.evaluation import append_episode_row, load_episode_rows, run_episode
-    from vla_core.policy import load_base_policy
+    from vla_core.policy import load_base_policy, policy_control_mode
     from vla_core.provenance import append_jsonl, collect, git_state
 
     policies = [p.strip() for p in args.policies.split(",") if p.strip()]
@@ -68,9 +68,12 @@ def evaluate(args) -> int:
         require_mujoco_patch()
         record = collect(str(REPO_ROOT), vars(args))
         record["git_dirty_noise_reachability"] = git_state(str(REPO_ROOT), ("noise_reachability",))["git_dirty"]
+        control_mode = policy_control_mode(args.policy_path)  # absolute for X-VLA, else relative
+        record["control_mode"] = control_mode
         append_jsonl(str(out / "provenance.jsonl"), record)
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        env_cfg = libero_env_config(args.task_id, episode_length=args.max_steps, hard_reset=True)
+        env_cfg = libero_env_config(args.task_id, episode_length=args.max_steps, hard_reset=True,
+                                    control_mode=control_mode)
         env = make_libero_env(env_cfg)
         base = load_base_policy(args.policy_path, env_cfg, device=device, n_action_steps=args.n_action_steps,
                                 rename_map=args.rename_map)
@@ -80,7 +83,8 @@ def evaluate(args) -> int:
                 sel = install(base.policy, *specs[p]) if specs[p] else None
                 base.reset()
                 t0 = time.time()
-                r = run_episode(env, i, s, lambda obs: base.act(obs, env.task_description)[0], args.max_steps)
+                r = run_episode(env, i, s, lambda obs: base.act(obs, env.task_description)[0], args.max_steps,
+                                control_mode=control_mode)
                 append_episode_row(out / f"per_episode_{p}.csv", {"task_id": args.task_id, "seed": s, "init_state": i,
                                                                  "success": int(r["success"]), "steps": r["steps"]})
                 extra = ""
@@ -88,7 +92,7 @@ def evaluate(args) -> int:
                     counts = [sel.chosen.count(k) for k in range(sel.n_samples)]
                     extra = f" inferences={len(sel.chosen)} chosen_per_sample={counts}"
                 print(f"[eval] {p} task {args.task_id} seed {s} init {i}: success={int(r['success'])} "
-                      f"steps={r['steps']} time={time.time() - t0:.0f}s{extra}", flush=True)
+                      f"steps={r['steps']} control={control_mode} time={time.time() - t0:.0f}s{extra}", flush=True)
         finally:
             uninstall(base.policy)
             env.close()

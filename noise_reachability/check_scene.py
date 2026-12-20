@@ -84,7 +84,7 @@ def main(argv=None) -> int:
     from deep_noise_search import install_fixed_noise, make_noise, uninstall_fixed_noise
     from vla_core.envs import libero_env_config, make_libero_env
     from vla_core.evaluation import run_episode
-    from vla_core.policy import load_base_policy
+    from vla_core.policy import load_base_policy, policy_control_mode
     from vla_core.provenance import append_jsonl, collect, git_state
 
     if "robosuite_mujoco_patch" not in sys.modules:
@@ -92,10 +92,12 @@ def main(argv=None) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     record = collect(str(REPO_ROOT), vars(args))
     record["git_dirty_noise_reachability"] = git_state(str(REPO_ROOT), ("noise_reachability",))["git_dirty"]
+    control_mode = policy_control_mode(args.policy_path)  # absolute for X-VLA, else relative
+    record["control_mode"] = control_mode
     append_jsonl(str(path.parent / "provenance.jsonl"), record)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    env_cfg = libero_env_config(args.task_id, episode_length=args.max_steps, hard_reset=True)
+    env_cfg = libero_env_config(args.task_id, episode_length=args.max_steps, hard_reset=True, control_mode=control_mode)
     env = make_libero_env(env_cfg)
     base = load_base_policy(args.policy_path, env_cfg, device=device, n_action_steps=args.n_action_steps,
                             rename_map=args.rename_map)
@@ -112,7 +114,8 @@ def main(argv=None) -> int:
                 return action
 
             base.reset()
-            r = run_episode(env, args.init_state, seed, choose, SCENE_STEPS, on_reset=lambda _: poses.update(body_poses(env)))
+            r = run_episode(env, args.init_state, seed, choose, SCENE_STEPS, on_reset=lambda _: poses.update(body_poses(env)),
+                            control_mode=control_mode)
             runs.append({"seed": seed, "steps": r["steps"], "success": int(r["success"]), "actions": actions, "poses": poses})
             print(f"[scene] task {args.task_id} state {args.init_state} seed {seed}: {r}", flush=True)
     finally:

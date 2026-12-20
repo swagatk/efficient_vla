@@ -241,10 +241,12 @@ def test_the_loader_never_compiles_the_policy(monkeypatch, asked):
         return policy
 
     monkeypatch.setattr(cp.PreTrainedConfig, "from_pretrained",
-                        classmethod(lambda cls, path: SimpleNamespace(compile_model=asked, n_action_steps=50)))
+                        classmethod(lambda cls, path: SimpleNamespace(type="pi0", compile_model=asked,
+                                                                     n_action_steps=50)))
     monkeypatch.setattr(pf, "make_policy", make_policy)
     monkeypatch.setattr(pf, "make_pre_post_processors", lambda **k: (None, None))
     monkeypatch.setattr(ef, "make_env_pre_post_processors", lambda **k: (None, None))
-    base = load_base_policy("p", None, device="cpu", n_action_steps=10)
+    # the loader now checks the env config's control mode against the policy type (relative for pi0)
+    base = load_base_policy("p", SimpleNamespace(control_mode="relative"), device="cpu", n_action_steps=10)
     assert seen["compile"] is False and base.policy.config.n_action_steps == 10
     assert not any(p.requires_grad for p in base.policy.parameters())

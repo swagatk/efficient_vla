@@ -301,7 +301,7 @@ def main(argv=None) -> int:
 
     from vla_core.envs import libero_env_config, make_libero_env, parse_index_ranges
     from vla_core.evaluation import append_episode_row, load_episode_rows, run_episode
-    from vla_core.policy import load_base_policy
+    from vla_core.policy import load_base_policy, policy_control_mode
     from vla_core.provenance import append_jsonl, collect, git_state
 
     noise_ids = parse_index_ranges(args.noise_ids)
@@ -335,6 +335,8 @@ def main(argv=None) -> int:
         raise SystemExit("robosuite_mujoco_patch is not loaded: run with the repo root on PYTHONPATH (FAIL-003)")
     record = collect(str(REPO_ROOT), vars(args))
     record["git_dirty_noise_reachability"] = git_state(str(REPO_ROOT), ("noise_reachability",))["git_dirty"]
+    control_mode = policy_control_mode(args.policy_path)  # absolute for X-VLA, else relative
+    record["control_mode"] = control_mode
     if args.action_offset_scale is not None:
         import action_offset
 
@@ -345,7 +347,7 @@ def main(argv=None) -> int:
     append_jsonl(str(out / "provenance.jsonl"), record)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    env_cfg = libero_env_config(args.task_id, episode_length=args.max_steps, hard_reset=True)
+    env_cfg = libero_env_config(args.task_id, episode_length=args.max_steps, hard_reset=True, control_mode=control_mode)
     env = make_libero_env(env_cfg)
     base = load_base_policy(args.policy_path, env_cfg, device=device, n_action_steps=args.n_action_steps,
                             rename_map=args.rename_map)
@@ -370,7 +372,7 @@ def main(argv=None) -> int:
                     env, "_benchmark_init_states") else env._init_states, args.task_id, state, args.perturb_scale, s))
             recorder = EpisodeRecorder(args.frame_stride) if args.record_dir else None
             r = run_episode(env, state, s, episode_choose(base, env.task_description, args, k, recorder),
-                            args.max_steps)
+                            args.max_steps, control_mode=control_mode)
             if recorder is not None:
                 jitter = s if jitter_seeds else None
                 if keep_recording(args, r):

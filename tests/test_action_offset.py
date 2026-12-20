@@ -1,6 +1,7 @@
 """action_offset.py and deep_noise_search's --action_offset_scale: the step-19 control's offsets (CPU only)."""
 import json
 import sys
+import types
 from pathlib import Path
 
 import numpy as np
@@ -103,6 +104,8 @@ class _Env:
 
     def __init__(self):
         self.actions = []
+        # the simulator's arm, as run_episode now reads it after the reset (relative control, as for SmolVLA)
+        self._env = types.SimpleNamespace(robots=[types.SimpleNamespace(controller=types.SimpleNamespace(use_delta=True))])
 
     def step(self, action):
         self.actions.append(np.array(action, copy=True))
@@ -135,6 +138,7 @@ def _run_main(tmp_path, monkeypatch, flags, base_cls=_Base):
     monkeypatch.setattr(envs, "make_libero_env", lambda cfg: env)
     monkeypatch.setattr(envs, "reset_to_init_state", lambda e, s, seed=None: ({}, {}))
     monkeypatch.setattr(policy, "load_base_policy", lambda *a, **k: base_cls())
+    monkeypatch.setattr(policy, "policy_control_mode", lambda path: "relative")  # no checkpoint config read
     monkeypatch.setattr(d, "install_family", lambda *a, **k: None)
     import vla_core.provenance as prov
     monkeypatch.setattr(prov, "gpu_names", lambda: [])        # no nvidia-smi in a CPU test
@@ -345,6 +349,7 @@ def _run_main_queue(tmp_path, monkeypatch, flags, max_steps=7):
     monkeypatch.setattr(envs, "make_libero_env", lambda cfg: env)
     monkeypatch.setattr(envs, "reset_to_init_state", lambda e, s, seed=None: ({}, {}))
     monkeypatch.setattr(policy, "load_base_policy", lambda *a, **k: _QueueBase(3))
+    monkeypatch.setattr(policy, "policy_control_mode", lambda path: "relative")  # no checkpoint config read
     monkeypatch.setattr(d, "install_family", lambda *a, **k: None)      # --family sampled installs no noise
     monkeypatch.setattr(prov, "gpu_names", lambda: [])
     monkeypatch.setattr(ao, "ACTION_STD", tuple(STD))
