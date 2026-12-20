@@ -2990,3 +2990,69 @@ the resume cell to the end against a fake episode program: two sessions, an unfi
 that does not repeat, a key warning, a harness episode not on absolute control, a failed gate, out of time). The notebook also
 checks the checkpoint's type (`xvla`, `ee6d`, chunk 30), its tokenizer and its domain id step (3), and runs
 `check_step5a.py` before the harness (a failed check is also tested).
+
+**Result, X-VLA P1 run 1: stopped at the adapter check** (Colab L4, code `11c54ed`, 2026-12-20; no harness or P1
+episode ran). `check_step5a.py --task_id 0` on the real X-VLA: the base's own noise, fixed, gave its chunk bit for bit
+(max |diff| 0); a fixed noise repeated across torch seeds and reached a second inference; the environment seed did not
+change a fixed-noise chunk; jitter changed it (max |diff| 0.000356); `repeat` noise 1 against 0 changed it by 0.00386;
+but `full` noise 1 against 0 changed it by only 0.000586, under the check's 0.001, so the check failed and the run
+stopped as designed. The adapter works (the noise reaches the model); the noise moves X-VLA's chunk very little at
+this one observation (the check's maximum is over all 20 raw ee6d outputs of the queued actions, so xyz targets, in metres, moved at most 0.6 mm). The threshold is not changed
+after the fact; the measurement below decides what happens next.
+
+## X-VLA: how much does the noise move the actions? (protocol 2026-12-20, before any measurement)
+
+*Why.* The only number so far is one observation (above). Before P1 (about 3 h of L4) or anything on X-VLA, measure
+how far a different noise moves the hand, for X-VLA and, on the same footing, for pi0.5 and
+SmolVLA, whose noise is known to matter (their P2 screens and step 1). *Hypothesis, stated now:* X-VLA's spread is at
+least ten times smaller than pi0.5's and SmolVLA's at most observations.
+
+**Observations.** For each policy, tasks 0-9, initial state 0, seed 71000 + t (P1's first episode of each task), the
+policy's own `sampled` rollout through `run_episode` (control mode checked in the simulator); the observation is
+taken at steps 0, 50 and 150 (each at a chunk boundary with 10 executed actions), as far as the episode lasts (it
+ends at success), so at most 30 per policy. Step 0 is the same observation for all three policies; later ones are
+each policy's own.
+
+**Noises.** At each observation, `full` noises 0-31 (`deep_noise_search.make_noise`, each policy's own shape),
+installed with the fixed-noise wrapper; for each, the 10 executed actions of the chunk in env units (`BasePolicy.act`
+ten times: one inference, then lerobot's queue, through every processor), executed in the simulator restored to the
+observation's state (MuJoCo state, gripper actuation, step counter and time; a hash of it on every line, one per
+observation; the first noise is executed twice and must give identical positions).
+
+**Metric (measured hand position).** The hand's position (the OSC controller's measured end effector) after
+k = 1..10 executed steps, per noise. Spread at an observation: s_k = sqrt(mean over x, y, z of the sample variance
+across the 32 noises), in mm; s = s_10 (end of the executed chunk); also max over k. Reported too: the number of
+observations where the 32 noises disagree on the gripper (open or close) at any of the 10 steps, and the spread of
+the *commanded* position (absolute: `action[:3]`; relative: the running sum of the deltas with robosuite's scaling),
+not read.
+
+*Amended 2026-12-20, before any Colab data.* The first version measured the commanded position. The fresh review
+showed that is not fair between control modes: in delta mode robosuite's OSC sets each step's goal from the measured
+hand position plus the scaled delta, so the part of a delta the arm does not reach in that step is dropped, and the
+sum of deltas overstates the motion (on 9 recorded SmolVLA episodes the hand moved a median 0.08-0.23 of the summed
+deltas over 10 steps), while an absolute target stays put. That would have inflated pi0.5's and SmolVLA's spreads
+against X-VLA's by about the factor of the reading's 0.1. Measuring the hand treats both modes the same. A local CPU
+smoke run of the amended program (task 0, steps 0 and 10, 4 noises; not a result) gave a measured end-of-chunk spread
+of about 1.1-1.4 mm for SmolVLA (about 8.8 mm commanded for 2 noises) and about 0.04 mm for X-VLA. Because SmolVLA's
+value sits at the first version's 1 mm floor for "not read", which was meant only to catch a metric that shows
+nothing for the references, the floor was lowered to 0.1 mm (the restored simulator repeats exactly, so any spread
+is real); the other thresholds are unchanged. This change was made after seeing that smoke run.
+
+**Reading, stated now (on s, per policy: median and maximum over its observations).**
+- *X-VLA nearly noise-insensitive:* X-VLA's maximum s < 1 mm and its median s < 0.1 x the smaller of pi0.5's and
+  SmolVLA's medians. X-VLA is then closed for constant-noise reachability (nothing to reach); written up, no P1.
+- *X-VLA noise-sensitive:* X-VLA's median s >= 0.5 x pi0.5's median. P1 may run, with check_step5a's "another noise"
+  threshold set for X-VLA from this measurement, in its own commit before any episode.
+- *Otherwise:* reported as in between; the user decides.
+- *Not read* if pi0.5's or SmolVLA's median s is under 0.1 mm (the metric would not show the noise effect known for them).
+
+**Settings.** X-VLA `lerobot/xvla-libero` @ `8e6aeef` (absolute control); pi0.5
+`lerobot/pi05_libero_finetuned_v044` @ `7152f13` and SmolVLA `lerobot/smolvla_libero` @ `a24f1f3` (relative control;
+SmolVLA with its camera renaming, the others `{}`); n_action_steps 10; one process per policy, every policy's 10
+tasks in it (10 resets, as in P1's processes on Colab); Colab L4. *Cost (an estimate):* 30 observations x 32
+inferences and 33 x 10 executed steps plus at most 150 steps x 10 tasks of rollout per policy, plus loading: under
+1 h for all three.
+
+**Code.** `measure_noise_sensitivity.py` (the episode program), `analyze_noise_sensitivity.py` (the metric, checks
+that every observation has all 32 noises once from one state, the restore check, provenance, reading), `build_colab_noise_sensitivity_notebook.py`
+writing `colab_noise_sensitivity.ipynb`, with tests.
