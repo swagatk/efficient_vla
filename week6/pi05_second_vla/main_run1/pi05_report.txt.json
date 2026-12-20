@@ -1,0 +1,70 @@
+{
+ "provenance": {
+  "records": 21,
+  "commit": "eaae15734273afa935b751de629fa0e534126fb1"
+ },
+ "harness": {
+  "same": {
+   "session0": {
+    "check_step5a": true,
+    "base": 3,
+    "repeat": 3
+   }
+  },
+  "episodes": 3,
+  "passes": true,
+  "aborted": [],
+  "repeat_reference": {
+   "1000": [
+    1,
+    180
+   ],
+   "1001": [
+    1,
+    194
+   ],
+   "1002": [
+    1,
+    180
+   ]
+  }
+ },
+ "screened": 15,
+ "second": [
+  [
+   8,
+   2
+  ]
+ ],
+ "eligible": [],
+ "selected": [],
+ "share_at_0_of_8": {
+  "pi05": [
+   1,
+   15
+  ],
+  "pi05_interval": [
+   0.0016864302413527018,
+   0.3194845665783032
+  ],
+  "pi0": [
+   4,
+   40
+  ],
+  "pi0_interval": [
+   0.02792541529421931,
+   0.23663739987609975
+  ]
+ },
+ "focus_task": {
+  "task": 8,
+  "screened": 10,
+  "selected": 0
+ },
+ "per_state": {},
+ "rule": {
+  "read": false,
+  "reading": "not read: 0 selected states (< 4)"
+ },
+ "reading": "not read: 0 selected states (< 4)"
+}

@@ -1,0 +1,23 @@
+pi0.5 P2-P3 run1 (Colab NVIDIA L4, notebook colab_pi05_main.ipynb @ e48b850, code eaae157), checked locally 2026-12-20.
+
+Zip: pi05_main_results.zip, sha256 1a5e2a7fa1b9aab7aae8f312b681a694ce7dd9ad4ed53f6c6f5d1b57e1b4f1bd, 101 entries,
+unzipped into a new scratch folder; the 19 logs/*.log files (84 KB, git-ignored) not committed, kept in the archive.
+
+- One session (repo_commit.txt: one line, eaae157); provenance dates 2026-12-19 23:20 to 2026-12-20 00:55 UTC;
+  notebook reported 2.0 h session time.
+- Provenance: 21 records (3 harness + 15 screen-1 folders + 3 processes of screen 2 on 8/2), all commit eaae157,
+  clean, GPU NVIDIA L4, policy_path .../models--lerobot--pi05_libero_finetuned_v044/snapshots/7152f13e34c6c115d808aea0e5d08aca74eac14b.
+  Tokenizer revision 35e4f46485 (tokenizer_*.txt), same as P1.
+- tools/validate_run.py on each of the 16 p2/task_t/screen<k>/state<s> folders --tasks t --init_states s
+  --seeds (1000 + the folder's noise_ids) --expect n_action_steps=10 --expect max_steps=520 --expect policy_path=<above>:
+  OK each. harness/session0/base, repeat_a, repeat_b --tasks 5 --seeds 1000-1002 --init_states 0 --expect n_action_steps=10: OK.
+- Logs: every process printed "All keys loaded successfully!" (1 per log, 3 in screen2_task8_state2.log), none matched
+  "missing key|unexpected key|size mismatch", no Traceback. No FAILED file anywhere.
+- Harness: check_step5a all 8 checks passed; base equal to the committed P1 harness on 3 of 3; repeat_a and repeat_b
+  equal on 3 of 3 (gate_harness.json, passes).
+- P2 ended with 0 eligible states, so no scene check and no P3 ran (gate_select.json: eligible [], selected []);
+  no pi05_table.csv was written.
+- analyze_pi05_main.py --root <unzipped> rerun locally: pi05_report.txt identical, pi05_report.txt.json identical
+  (keys sorted).
+- independent_recount.py (per-episode CSVs, scipy, no repo code): same per-state counts, same state at 0 of 8, same
+  0 eligible, same intervals (independent_recount.txt).

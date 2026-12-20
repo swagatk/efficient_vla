@@ -2897,3 +2897,13 @@ cells from the resume cell to the end against a fake of the four programs: two s
 aside, fewer than 4 selected, a harness that does not repeat, a failed wrapper check, weights that did not load, out of
 time. Episodes run through `deep_noise_search.py`, `eval_noise_selection.py` and `check_scene.py` with the wrapper fix
 above, and nothing else changed.
+
+**Result, P2 run 1** (Colab L4, code `eaae157`, one session, 2.0 h; files in `week6/pi05_second_vla/main_run1/`,
+checks in its `CHECK.txt`). Harness: `check_step5a` passed all checks on pi0.5; base equal to P1's harness on 3 of 3;
+`repeat_a` and `repeat_b` equal on 3 of 3. P2 screen, successes of 8 sampled episodes per state: 3/23 8, 6/14 6, 7/3 7,
+8/2 0, 8/5 5, 8/6 4, 8/7 7, 8/8 7, 8/9 2, 8/10 5, 8/12 5, 8/13 3, 8/21 5, 9/10 5, 9/24 7. Only 8/2 was at 0 of 8; its 24
+further episodes gave 8 successes, so 0 states were eligible (0 of 32), none selected, and no scene check or P3 ran.
+**Reading: not read, 0 selected states (< 4).** Share of screened states at 0 of 8: pi0.5 1/15 (exact 95% 0.2-31.9%),
+pi0 4/40 (2.8-23.7%); the protocol has no test of this difference. Described, not tested: 14 of pi0.5's 15 failed P1
+states were solved by at least one of 8 sampled noises, so pi0.5 on LIBERO-10 offers no states on which to compare
+constant against sampled noise under this protocol.

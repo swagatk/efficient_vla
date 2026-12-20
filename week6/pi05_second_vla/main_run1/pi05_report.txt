@@ -1,0 +1,6 @@
+pi0.5 P2-P3 (README "Second VLA: pi0.5, P2 and P3"): repeat against sampled on states where pi0.5 fails 32 of 32
+provenance: 21 records, commit eaae15734273afa935b751de629fa0e534126fb1
+harness per session (check_step5a, base equal to P1 of 3, repeat equal of 3): {'session0': {'check_step5a': True, 'base': 3, 'repeat': 3}}; set aside (a session ended inside its harness): none
+P2: 15 states screened, 1 at 0 of 8, 0 eligible (0 of 32); selected after the scene check: none
+share at 0 of 8: pi0.5 1/15 (exact 95% 0.2-31.9%), pi0 4/40 (2.8-23.7%); task 8: 10 of the screened, 0 of the selected
+READING: not read: 0 selected states (< 4)
