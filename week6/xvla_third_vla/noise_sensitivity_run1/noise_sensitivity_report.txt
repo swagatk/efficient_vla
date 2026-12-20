@@ -1,0 +1,6 @@
+Noise sensitivity (README "X-VLA: how much does the noise move the actions?"): measured hand position after the 10 executed actions of a chunk, spread across 32 full noises
+provenance: 3 records, commit 2458ae5c030a23216d9e7dcb298035a824626619
+X-VLA: 30 observations; spread s median 0.0332 mm (min 0.0185, max 1.13); at step 0 median 0.0396 mm; max over the chunk, median 0.0333 mm; commanded (not read) median 0.0341 mm; gripper disagrees at 0 of 30
+pi0.5: 30 observations; spread s median 0.974 mm (min 0.364, max 1.88); at step 0 median 1.23 mm; max over the chunk, median 0.998 mm; commanded (not read) median 4.24 mm; gripper disagrees at 5 of 30
+SmolVLA: 30 observations; spread s median 1.13 mm (min 0.532, max 2.75); at step 0 median 1.67 mm; max over the chunk, median 1.16 mm; commanded (not read) median 5.56 mm; gripper disagrees at 2 of 30
+READING: in between: reported; the user decides

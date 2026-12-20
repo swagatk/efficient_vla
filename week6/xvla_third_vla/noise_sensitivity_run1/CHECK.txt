@@ -1,0 +1,20 @@
+Noise sensitivity run1 (Colab NVIDIA L4, notebook colab_noise_sensitivity.ipynb @ 47d7aa2, code 2458ae5), checked locally 2026-12-20.
+
+Zip: noise_sensitivity_results.zip, sha256 c1bc9914edabbd7a61eccc1486f3645d4ece3f2b504d9debc3756111b640f1d2,
+unzipped into a new scratch folder; logs/*.log (git-ignored) not committed, kept in the archive.
+
+- One session (repo_commit.txt: one line, 2458ae5). Notebook step 9: DONE.
+- Provenance: 3 records (one per policy), commit 2458ae5, clean (git_dirty and git_dirty_noise_reachability false),
+  GPU NVIDIA L4, control_mode absolute (xvla) / relative (pi05, smolvla), pinned snapshots, rename maps and settings
+  as in the README (checked by analyze_noise_sensitivity.check_provenance).
+- actions.jsonl: 960 lines per policy = 10 tasks x steps 0/50/150 x noises 0-31; no ended.jsonl (every rollout reached
+  step 150: 151 steps, no success, in every log).
+- Each observation: one obs_hash for its 32 lines; restore_repeats True on the first noise's line (30 of 30 per
+  policy). The 10 step-0 states have the same hash for all three policies.
+- Logs: no Traceback; no "Could not load|Missing key|Unexpected key|size mismatch"; pi0.5 printed "All keys loaded
+  successfully!".
+- analyze_noise_sensitivity.py (identical to the code at 2458ae5) --root <unzipped> rerun locally:
+  noise_sensitivity_report.txt identical to the notebook's.
+- independent_recount.py (numpy, not the analysis code): same medians, minima and maxima (independent_recount.txt).
+- tools/validate_run.py not run: it checks per-episode result files, which this measurement does not write; the
+  checks above cover the same ground (commit, settings, completeness, duplicates, logs).

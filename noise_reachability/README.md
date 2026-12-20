@@ -3056,3 +3056,23 @@ inferences and 33 x 10 executed steps plus at most 150 steps x 10 tasks of rollo
 **Code.** `measure_noise_sensitivity.py` (the episode program), `analyze_noise_sensitivity.py` (the metric, checks
 that every observation has all 32 noises once from one state, the restore check, provenance, reading), `build_colab_noise_sensitivity_notebook.py`
 writing `colab_noise_sensitivity.ipynb`, with tests.
+
+**Result, run 1 (Colab L4, code `2458ae5`, 2026-12-20; `week6/xvla_third_vla/noise_sensitivity_run1/`).** All 30
+observations of each policy measured (no episode ended before step 150), every restore repeated exactly, the step-0
+states identical across the three policies; checks in `CHECK.txt`. Measured hand spread s after the 10 executed
+steps, over 30 observations (`noise_sensitivity_report.txt`, recounted independently in `independent_recount.txt`):
+X-VLA median 0.033 mm (min 0.018, max 1.13; 1 of 30 at or above 1 mm), pi0.5 median 0.97 mm (min 0.36, max 1.88;
+14 of 30), SmolVLA median 1.13 mm (min 0.53, max 2.75; 19 of 30). The 32 noises disagree on the gripper at 0 of 30
+observations for X-VLA, 5 for pi0.5 and 2 for SmolVLA. **Reading: in between** (X-VLA's median is under 0.1 x the
+smaller reference median, but its maximum is not under 1 mm). The one X-VLA observation over 1 mm (task 0, step 50,
+the next largest 0.195 mm, 28 of 30 under 0.05 mm): the 32 noises' commanded targets differ by at most 0.067 mm and
+the hand paths by at most 0.05 mm over the first 6 steps; all 32 command the gripper closed from step 6, and the paths
+then separate by up to 5.1 mm, so the simulator's contact amplified a difference the noise hardly made in the
+commands. Aside: pi0.5's and SmolVLA's *commanded* spreads (medians 4.2 and 5.6 mm) are 4-5 times their measured
+ones, the size of the overstatement the review found in the first metric.
+
+**Decision (the user's, 2026-12-20): X-VLA is closed for constant-noise reachability; no P1.** Under the rule this is
+"in between", not "insensitive": the threshold was not changed. The reason for closing: the noise hardly changes what
+X-VLA commands (29 of 30 observations under 0.2 mm, the exception driven by contact), so a noise search on X-VLA would
+mainly sample the simulator's contact, not the policy's choices, and its outcome could not be read as reachability.
+X-VLA, as fine-tuned for LIBERO, behaves as a nearly deterministic policy here, unlike pi0.5 and SmolVLA.

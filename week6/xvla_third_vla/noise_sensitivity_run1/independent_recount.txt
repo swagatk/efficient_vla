@@ -1,0 +1,6 @@
+xvla: n 30, median 0.03316 mm, min 0.01848, max 1.135; >= 1 mm: 1; top [((0, 50), 1.135), ((1, 50), 0.195), ((2, 0), 0.043)]
+pi05: n 30, median 0.9743 mm, min 0.3644, max 1.879; >= 1 mm: 14; top [((2, 0), 1.879), ((3, 150), 1.637), ((0, 0), 1.634)]
+smolvla: n 30, median 1.13 mm, min 0.5316, max 2.75; >= 1 mm: 19; top [((0, 150), 2.75), ((1, 0), 2.181), ((9, 0), 2.034)]
+step-0 states identical across the three policies: True 10
+X-VLA task 0 step 50: max commanded-target deviation from the median 0.067 mm; max hand deviation 5.06 mm
+  noise 21: hand deviation by step (mm) [0.01, 0.01, 0.02, 0.03, 0.05, 0.04, 1.44, 3.82, 4.9, 5.06]
