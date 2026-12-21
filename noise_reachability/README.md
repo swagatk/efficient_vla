@@ -3076,3 +3076,47 @@ ones, the size of the overstatement the review found in the first metric.
 X-VLA commands (29 of 30 observations under 0.2 mm, the exception driven by contact), so a noise search on X-VLA would
 mainly sample the simulator's contact, not the policy's choices, and its outcome could not be read as reachability.
 X-VLA, as fine-tuned for LIBERO, behaves as a nearly deterministic policy here, unlike pi0.5 and SmolVLA.
+
+## Second VLA: pi0, the rest of the screen (DRAFT 2026-12-20; fixed at the commit its notebook is pinned to, before any episode)
+
+*Why.* pi0's run 1 screened only 40 of P1's 153 failed states (the screen's cap, "Second VLA: pi0") and found none
+resistant (4 at 0 of 8, all of which then succeeded in 24 more). The remaining 113 were never asked. This run screens
+them with the same rule, so that "pi0 has no states for the question" rests on all of P1's failed states, not a
+quarter. *Expectation, stated now (an estimate, not evidence):* few or no eligible states. In run 1, 0 of 40 screened
+states were eligible (exact 95% upper bound 8.8%); at a true share of 3%, 113 states would give about 3.4 eligible, so
+P3 (which needs 4 selected) may well not run.
+
+**Unchanged from "Second VLA: pi0".** Checkpoint `lerobot/pi0_libero_finetuned_v044` @ `45dcc8fc…`, no rename map,
+n_action_steps 10, 520 steps, Colab NVIDIA L4 only, the gated tokenizer at `35e4f46…`; every session first runs
+check_step5a on task 0 and the harness (P0's 9 episodes, which must repeat P0 exactly). `sampled` screen episodes
+with deep_noise_search, the scene check and its rule (SCENE_VARIES), selection of up to 8 eligible states in rounds
+over the tasks, P3 (40 `repeat` and 40 `sampled` episodes per selected state, ids 90000 + 100e + j, blocks of 10), the
+test (exact stratified one-sided, 0.05; at least 4 selected states, else not read) and its reading.
+
+**What is new.** *P1 is not rerun:* the failed states come from run 1's committed P1 files
+(`week6/pi0_second_vla/main_run1/p1`, sha256-checked). *Screen order:* pi0's order (P1's failed states in rounds over
+the tasks, each task's lowest state first) without the cap: 153 states, of which the first 40 are exactly run 1's
+screened states (checked in a test); this run screens positions 40-152 (113 states: 17 each on tasks 0, 4, 6, 7 and 8,
+7 on tasks 1 and 3, 6 on task 5, 4 on tasks 2 and 9). *Ids:* pi0's formula on the position i in that order,
+80000 + 40i + j (j = 0-7, then 8-31), so 81600-86111: none used before, all below P3's. *Second part:* 24 more episodes
+on every state at 0 of 8, at most 40 (in screen order; run 1's cap was 20 of 40 states). Only this run's states are
+eligible or selected (run 1's 40 had none eligible).
+
+**Reported.** The screen (states at 0 of 8 and at 0 of 32) for this run and with run 1's 40 added (153 in all, exact
+95% intervals); if more than 40 states are at 0 of 8, those past the cap are not asked, so the eligible counts are
+given as lower bounds with the range up to all of them eligible; if P3 runs, pi0's report (per state, pooled, p, leave-one-out, coverage).
+
+**Power.** As pi0's (`week6/pi0_second_vla/power.txt`, an estimate): with sampling at 0.4%, 8 states 0.99 at a
+`repeat` rate of 5.5%, 0.77 at 3%; 4 states 0.81 and 0.34.
+
+**Cost (an estimate).** Screen 904 episodes; run 1's 416 screen episodes averaged 436 steps, so at P0's 0.0793 s per
+step per process with two at once about 4.3 h, plus about 2.5 h of loading (113 processes, 2.7 min each, two at once).
+Second part: deep_noise_search runs at most 10 episodes per process, so 24 episodes are 3 loads per state; at run 1's
+share (4 of 40) about 11 states, about 2.2 h; at the cap of 40, about 8.2 h. P3, if it runs, up to about 5 h with
+loading. Expected about 9 h without P3 (two sessions); at most about 21 h (every episode at 520 steps, the caps
+reached, P3 run). Plus about 20 min of setup, check_step5a and the harness per session (not estimated).
+
+**Code.** `analyze_pi0_rest.py` (the committed P1, the full screen order and its last 113 positions, the second part
+and selection over them, provenance through analyze_pi0_main's checks with P1 folders refused, harness and rule as
+pi0's, the report), `build_colab_pi0_rest_notebook.py` writing `colab_pi0_rest.ipynb` (Google Drive
+`efficient_vla_runs/pi0_rest/run1`, resumable), with tests.
