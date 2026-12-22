@@ -1,0 +1,7 @@
+commit: 11899be67991b31f1b6f0bfd510fa98bed27e7ce (tree clean for noise_reachability/: 0 changed .py files)
+command: python -S noise_reachability/analyze_noise_persistence.py --out week6/noise_persistence/persistence_report.txt
+python: Python 3.12.14 (standard library only); host: local laptop CPU; date: 2026-12-22
+data: week6/xvla_third_vla/noise_sensitivity_run1/{xvla,pi05,smolvla}/actions.jsonl, sha256 checked by the analysis
+run once, after the protocol was committed in 11899be; independent numpy recount matches P on all three (independent_recount.txt)
+ef6486312f7b375b70a06b8891fe630250e13133acf1770cce55ce6c65ce13c3  week6/noise_persistence/persistence_report.txt
+c5dfce074cda592ebca4792ee48705e6780f11c95eb7047bdc8ba34f428bfd3b  week6/noise_persistence/persistence_report.txt.json

@@ -3279,3 +3279,18 @@ null is reported beside it).
 
 **Code.** `analyze_noise_persistence.py` (reads the committed measurements through `analyze_noise_sensitivity`, the
 statistic, the permutation null, Holm, the report), with tests.
+
+**Result (2026-12-22, run once at 11899be, local CPU, 18 s; `week6/noise_persistence/`).** A persistent component is
+shown for all three policies (Holm over 3; each p = 1/10,001, the smallest possible, adjusted 0.0003). Persistent share
+P (null mean 0.033 for all): X-VLA 0.610, pi0.5 0.560, SmolVLA 0.730; mean cosine across observations 0.523, 0.545,
+0.716. Spread-weighted P: X-VLA 0.048, pi0.5 0.518, SmolVLA 0.622. The X-VLA result is in direction only: its spread
+is tiny (RMS over noises, median 0.057 mm, against pi0.5 1.66 mm and SmolVLA 1.93 mm; `independent_recount.txt`), so a
+persistent component of that size cannot move X-VLA's hand by a useful amount. SmolVLA's persistent shift of the
+commanded arm action (std over noises): x 0.0103, y 0.0117, z 0.0081, rx 0.0012, ry 0.0026, rz 0.0024, 0.17 (z) to 0.62 (y) times
+step 19's ACTION_STD (ratios of the rounded values); the differences named above (pooling over 10 tasks in particular) make this a size
+comparison only. *Checks:* an independent numpy recount gives the same P on all three; within each capture step alone
+(10 observations, null about 0.10) P is 0.47-0.84 (X-VLA), 0.42-0.84 (pi0.5), 0.64-0.92 (SmolVLA), all above the
+largest of 500 null permutations of the full set (exploratory, a bug check). *Reading:* with these three policies a
+fixed noise moves the hand in largely the same direction at every observation, as Lee et al. report for the actions of
+pi0, pi0.5 and GR00T; this is consistent with constant noise acting as a constant offset and does not show that it is
+why constant noise succeeds.

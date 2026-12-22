@@ -1,0 +1,5 @@
+Persistent part of a fixed noise's effect on the hand (README "Diagnostic: does a fixed noise move the hand the same way at every observation?"); hand after the 10 executed actions, 32 noises per observation
+X-VLA: 30 observations; persistent share P 0.610 (permutation null mean 0.033); p 0.0001 (10000 permutations), Holm over 3 0.0003: a persistent component is shown; spread-weighted P 0.048; mean cosine across observations 0.523
+pi0.5: 30 observations; persistent share P 0.560 (permutation null mean 0.033); p 0.0001 (10000 permutations), Holm over 3 0.0003: a persistent component is shown; spread-weighted P 0.518; mean cosine across observations 0.545
+SmolVLA: 30 observations; persistent share P 0.730 (permutation null mean 0.033); p 0.0001 (10000 permutations), Holm over 3 0.0003: a persistent component is shown; spread-weighted P 0.622; mean cosine across observations 0.716
+  commanded arm action, persistent shift (std over noises) x y z rx ry rz: 0.0103 0.0117 0.0081 0.0012 0.0026 0.0024; step 19's ACTION_STD: 0.0403 0.0190 0.0467 0.0030 0.0064 0.0057
