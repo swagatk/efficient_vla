@@ -1,0 +1,19 @@
+pi0, the rest of the screen, run1 (Colab NVIDIA L4, notebook colab_pi0_rest.ipynb @ ea82bd0, code 5a41e73), checked
+locally 2026-12-22.
+
+Zip: pi0_rest_results.zip, sha256 135aaf2b1fac97813fb749919ea25406fc78c707ded1c6ca653d427c784f3e96, 793 entries,
+unzipped into a new scratch folder; logs/ (187 files) not committed (gitignored).
+
+- Two sessions (repo_commit.txt: two lines, both 5a41e73); session 0 disconnected, session 1 resumed.
+- Provenance: 233 records, all commit 5a41e73, clean (analysis provenance check, P1 folders refused).
+- Harness: 9 of 9 equal to P0 in session0 and session1; none set aside (gate_harness.json).
+- check_step5a: "all passed" in both sessions; tokenizer revision 35e4f46485b4d07967e7e9935bc3786aad50687c both.
+- No Traceback, exception or error in any log or check file.
+- tools/validate_run.py (n_action_steps=10, max_steps=520) on every result folder, expected ids computed from the
+  committed P1 screen order (seed = 1000 + id): 113 screen1, 23 screen2, 40 P3 blocks, all OK; no other result
+  folders.
+- analyze_pi0_rest.py --root <unzipped> rerun locally (and on this committed copy): report, table and JSON identical
+  to the Colab ones.
+- independent_recount.py (CSV only, no repo code; own screen order, ids and selection order): 113 states, 23 at 0 of 8,
+  5 at 0 of 32, P3 repeat 0/200, sampled 10/200, per state as in the report (independent_recount.txt). Also checks
+  success = 1 exactly when steps < 520 on every row read.

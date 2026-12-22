@@ -1,0 +1,16 @@
+pi0, the rest of the screen (README "Second VLA: pi0, the rest of the screen"): repeat against sampled on states where pi0 fails 32 of 32
+provenance: 233 records, commit 5a41e73e0297c6e426d242d84afee3571eb3984a
+harness (P0's 9 episodes repeated, per session): {'session0': 9, 'session1': 9}; set aside: none
+screen: 113 states (positions 40-152); at 0 of 8: 23/113 (13.4-29.0%); eligible (0 of 32): 5/113 (1.5-10.0%)
+with run 1's 40: at 0 of 8 27/153 (12.0-24.6%); eligible 5/153 (1.1-7.5%)
+at 0 of 8: 4/8, 6/9, 7/6, 6/11, 4/11, 6/14, 8/12, 4/12, 7/11, 8/13, 4/15, 4/18, 8/18, 4/20, 6/20, 0/23, 6/23, 0/25, 8/25, 4/26, 6/27, 6/28, 0/28; eligible: 0/28, 6/11, 6/14, 6/20, 6/27; selected after the scene check: 0/28, 6/11, 6/14, 6/20, 6/27
+  0/28: repeat 0/40, sampled 3/40
+  6/11: repeat 0/40, sampled 5/40
+  6/14: repeat 0/40, sampled 0/40
+  6/20: repeat 0/40, sampled 1/40
+  6/27: repeat 0/40, sampled 1/40
+pooled: repeat 0/200, sampled 10/200; exact 95%: repeat 0.0-1.8%, sampled 2.4-9.0%
+P3 repeat above sampled: exact stratified one-sided p = 1 -> fails (at 0.05)
+leave one state out, p: 0/28 1, 6/11 1, 6/14 1, 6/20 1, 6/27 1
+coverage (states with a success): repeat 0, sampled 4; Mantel-Haenszel odds ratio 0.00
+READING: fails: not shown for pi0 (not 'absent')

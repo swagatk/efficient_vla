@@ -3120,3 +3120,18 @@ reached, P3 run). Plus about 20 min of setup, check_step5a and the harness per s
 and selection over them, provenance through analyze_pi0_main's checks with P1 folders refused, harness and rule as
 pi0's, the report), `build_colab_pi0_rest_notebook.py` writing `colab_pi0_rest.ipynb` (Google Drive
 `efficient_vla_runs/pi0_rest/run1`, resumable), with tests.
+
+**Result, run 1 (2026-12-22; Colab NVIDIA L4, code `5a41e73`, two sessions; files
+`week6/pi0_second_vla/rest_run1/`, checks in its `CHECK.txt`).** Harness: P0's 9 episodes equal in both sessions.
+Screen: of the 113 states, 23 failed all 8 `sampled` episodes (20.4%, exact 95% 13.4-29.0%) and 5 failed all 32
+(4.4%, 1.5-10.0%); the cap of 40 was not reached, so these counts are exact. With run 1's 40: 27 of 153 at 0 of 8
+(12.0-24.6%) and 5 of 153 at 0 of 32 (1.1-7.5%). All 5 eligible states (task 0 state 28; task 6 states 11, 14, 20,
+27) passed the scene check and were selected, so P3 ran on 5 states. P3, `repeat` / `sampled` of 40: 0/28 0/3, 6/11
+0/5, 6/14 0/0, 6/20 0/1, 6/27 0/1; pooled `repeat` 0 of 200 (exact 95% 0.0-1.8%), `sampled` 10 of 200 (2.4-9.0%);
+exact stratified one-sided p = 1, every leave-one-out p = 1; states with a success: `repeat` 0, `sampled` 4.
+**Reading: fails**, so constant noise is not shown to help pi0 on its hardest states. The reading is not "absent":
+power was estimated only for a `sampled` rate of 0.4-1% (`power.txt`); here `sampled` succeeded on 5% of P3 episodes
+on states that had failed all 32 in the screen, so even these states are not resistant to resampling. Descriptively
+(no test for this direction in the protocol), `repeat` was below `sampled` on 4 of the 5 states and never succeeded.
+With run 1, this closes the question for pi0 on all 153 of P1's failed states: few states fail all 32 sampled draws
+(5 of 153), and on those, holding one noise for the episode did not succeed once in 200 episodes.
