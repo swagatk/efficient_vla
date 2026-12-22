@@ -3135,3 +3135,147 @@ on states that had failed all 32 in the screen, so even these states are not res
 (no test for this direction in the protocol), `repeat` was below `sampled` on 4 of the 5 states and never succeeded.
 With run 1, this closes the question for pi0 on all 153 of P1's failed states: few states fail all 32 sampled draws
 (5 of 153), and on those, holding one noise for the episode did not succeed once in 200 episodes.
+
+## Diagnostic: SmolVLA's census on pi0's rule (DRAFT 2026-12-22; fixed at the commit its notebook is pinned to, before any episode)
+
+*Why.* The full paper's diagnostic places each VLA by the share of its failed initial states that survive 32 sampled
+draws, and tests constant noise on those that do (notes `reports/Full paper outline and cross-VLA novelty check.md`,
+user's decision 2026-12-22). pi0 (153 failed states, 5 at 0 of 32) and pi0.5 (15, none) were measured with pi0's rule;
+SmolVLA's resistant states were found with other rules (16-32 seeds on chosen tasks, steps 1, 6, 8), so it has no point
+measured the same way. This run gives SmolVLA that point and puts its resistant states through pi0's P3 unchanged, so the
+constant-noise test is the same on both policies.
+
+**Policy.** `lerobot/smolvla_libero` at `a24f1f380461b665158d52acd140152c79e8b36d` (the checkpoint of every SmolVLA
+result here), its camera rename map (`observation.images.image` -> `camera1`, `image2` -> `camera2`; the programs'
+default), `n_action_steps=10`, 520 steps, hard resets, Colab NVIDIA L4 only (pi0's and pi0.5's GPU; fixed-noise episodes
+differ between GPU types).
+
+**Hypothesis, stated now.** (i) *Census:* a larger share of SmolVLA's failed states is at 0 of 32 than pi0's 5 of 153
+(described with exact intervals; no test, as for pi0.5). (ii) *P3:* on SmolVLA's states at 0 of 32, `repeat` succeeds
+more often than `sampled` at equal episodes (pi0's test). Expected size: S2's design input, about 5.5% against under 1%.
+*Expectation (an estimate, not evidence):* P1 near step 0's 72.0% (216 of 300; Kaggle T4, states 0-9, seeds 0-2,
+`week6/noise_reachability_step0_kaggle/nas10_all_tasks`), so about 84 failed states; at least 4 eligible, since steps 1, 6
+and 8 found states that sampling never solved on tasks 0, 4, 6 and 8.
+
+**Unchanged from "Second VLA: pi0" and "pi0, the rest of the screen".** P1 (10 tasks x states 0-29 x one `sampled`
+episode through `eval_noise_selection.py --policies base`, seed 71000 + t: the same 300 (task, state, seed) as pi0 and
+pi0.5); the screen order (P1's failed states in rounds over the tasks, lowest state first) *without a cap*, as in the rest
+run; screen ids 80000 + 40i + j (j = 0-7, then 8-31 for states at 0 of 8, at most 40 of them, in screen order); eligible
+at 0 of 32; the scene check and its rule (SCENE_VARIES); selection of up to 8 in rounds over the tasks; P3 (40 `repeat`
+and 40 `sampled` per selected state, ids 90000 + 100e + j, blocks of 10); the test (exact stratified one-sided, 0.05; at
+least 4 selected states, else not read) and its reading ("passes" / "fails: not shown", never "absent").
+`check_step5a.py` on task 0 every session.
+
+**What is new.** *P1 gate:* 186 to 246 successes of 300 (62% to 82%, about 10 points around step 0's 72.0%, as pi0's gate
+was around its published rate); otherwise the stack is checked first (FAIL-006). With at most 114 failed states, every
+screen id is below 90000 (the i-th state's last id is 80000 + 40i + 31 <= 84551). *Harness, every session, first (stops
+the run):* there is no SmolVLA episode of record on an L4, so the harness checks repeatability within the run, as pi0.5's
+did: task 5 state 0, 3 `sampled` episodes through `eval_noise_selection.py --policies base` (seeds 1000-1002, P1's
+program) and 3 `repeat` episodes through `deep_noise_search.py` (ids 0-2, P3's program). The first session runs each
+twice (`a`, `b`; all four jobs at once with 4 processes, the L4 setting), which must agree in success and steps; every later session runs `a` only, equal
+to the first session's `a`. A session that dies inside its harness has it set aside. *Parallel processes:* as many as
+GPU memory and host RAM allow, at most 4 (SmolVLA is about a sixth of pi0's size; 6 GB of host RAM per process, the T4
+check's figure; GPU memory per process 3,000 MiB, an estimate, not measured; on an L4 the cap of 4 binds before it does,
+and a process out of GPU memory fails its job, which stops the run).
+
+**Reported.** P1 with its exact interval, per task, and beside pi0's and pi0.5's P1 on the same 300 pairs (paired counts,
+descriptive). The census: failed states, at 0 of 8 and at 0 of 32 among them (exact 95%), next to pi0's (all 153 failed
+states, from the two committed pi0 reports) and pi0.5's (15). If more than 40 states are at 0 of 8, the eligible count
+is given as a lower bound with the range up to all of them. If P3 runs, pi0's report (per state, pooled, p,
+leave-one-out, coverage).
+
+**Power.** As pi0's (`week6/pi0_second_vla/power.txt`, an estimate): with sampling at 0.4%, 8 states 0.99 at a
+`repeat` rate of 5.5%, 0.77 at 3%; 4 states 0.81 and 0.34.
+
+**Cost (an upper bound, an estimate).** P1 300 episodes; screen at most 114 x 8 = 912; second part at most 40 x 24 = 960;
+P3 at most 640: at most 2,812 episodes. At pi0's 0.0793 s per step per process (P0 of record; SmolVLA is smaller, so
+probably faster) with three at once (conservative; the notebook runs 4 on an L4) and every episode at 520 steps, at most about 10.7 h of episodes, plus loading (one
+process per screened state, three per second-part state, one per P3 block; SmolVLA load time not measured) and about
+20 min of setup per session. At step 0's rate (about 84 failed states, so 672 screen episodes) and with most episodes
+shorter, expected well under this. Several sessions, resumed from Google Drive.
+
+**Code.** `analyze_smolvla_census.py` (harness, P1 gate, the uncapped screen and the capped second part, provenance: one
+commit, clean trees, `NVIDIA L4` only, SmolVLA at its revision with its rename map; the census beside pi0 and pi0.5;
+selection, P3 and the rule through `analyze_pi0_main`), `build_colab_smolvla_census_notebook.py` writing
+`colab_smolvla_census.ipynb` (Google Drive `efficient_vla_runs/smolvla_census/run1`, resumable), with tests. Episodes
+run through `deep_noise_search.py`, `eval_noise_selection.py`, `check_scene.py` and `check_step5a.py` unchanged.
+
+## Diagnostic: how much does the noise move pi0's hand? (DRAFT 2026-12-22; fixed at the commit its notebook is pinned to, before any measurement)
+
+*Why.* The diagnostic's first measurement (notes `reports/Full paper outline and cross-VLA novelty check.md`) is the
+hand spread across noises; run 1 of "X-VLA: how much does the noise move the actions?" measured X-VLA, pi0.5 and SmolVLA,
+but not pi0, the one other VLA with a P3. This adds pi0 with the same program and observations.
+
+**Measurement.** Exactly run 1's (`measure_noise_sensitivity.py` at this commit): tasks 0-9, init state 0, seed 71000 +
+task, observations at steps 0, 50 and 150 of pi0's own rollout, 32 full noises (ids 0-31) at each, the simulator restored
+to the kept state for each noise, the measured hand position after the 10 executed actions; spread s per observation in
+mm. pi0: `lerobot/pi0_libero_finetuned_v044` at `45dcc8fc0e02601c8ccf0554fbd1d26a55070c1f`, `--rename_map '{}'`,
+relative control, tokenizer `google/paligemma-3b-pt-224` at `35e4f46485` (the notebook stops if lerobot's latest
+revision has moved), `n_action_steps 10`, Colab NVIDIA L4. One process.
+
+**Checks.** Run 1's (one clean commit, L4, the snapshot, control mode and rename map, settings, every observation's 32
+noises from one restored state, the restore repeated exactly), and one more: pi0's step-0 states have the same hash as
+run 1's on all 10 tasks (the same simulator states; steps 50 and 150 follow pi0's own rollout, so they differ). Run 1's
+committed files are read sha256-checked; they are not rerun.
+
+**Reading, stated now (on pi0's median and maximum s, against run 1's committed medians).** *Noise-sensitive:* pi0's
+median s >= 0.5 x pi0.5's median (0.974 mm, run 1). *Nearly insensitive:* pi0's maximum s < 1 mm and its median < 0.1 x
+the smaller of pi0.5's and SmolVLA's medians. *Otherwise:* in between. Descriptive for the paper's diagnostic: no run
+depends on it. *Expectation (an estimate, not evidence):* noise-sensitive, like pi0.5 (same family, same control mode).
+
+**Cost (an estimate).** Run 1 measured three policies in under 1 h; pi0 alone (one process, about 2.7 min to load) under
+1 h, plus about 20 min of setup.
+
+**Code.** `analyze_noise_sensitivity_pi0.py` (pi0's provenance through `analyze_noise_sensitivity.check_provenance`,
+run 1's observations and summary functions, the step-0 hash check against run 1, the reading, the report beside run 1's
+three policies), `build_colab_noise_sensitivity_pi0_notebook.py` writing `colab_noise_sensitivity_pi0.ipynb` (Google
+Drive `efficient_vla_runs/noise_sensitivity_pi0/run1`), with tests.
+
+## Diagnostic: does a fixed noise move the hand the same way at every observation? (protocol 2026-12-22, before any number is computed)
+
+*Why.* Step 19 found a constant arm offset about as good as constant noise; Lee et al. (arXiv 2611.33816, read
+2026-12-22, a preprint) report that a fixed noise shifts the actions of pi0, pi0.5 and GR00T in a direction that is
+similar across observations. If a fixed noise's effect on the hand has a part that is the same at every observation,
+holding the noise for an episode acts like holding an offset, which is the mechanism the full paper proposes (notes
+`reports/Full paper outline and cross-VLA novelty check.md`). Step 19's calibration measured the size of such a shift on
+SmolVLA but did not test that it exceeds what chance gives, nor on any other VLA.
+
+**Data (no new episode).** The committed noise-sensitivity measurements: run 1 (`week6/xvla_third_vla/
+noise_sensitivity_run1/`, X-VLA, pi0.5, SmolVLA; sha256-checked) and, when it is committed, pi0's (README "Diagnostic:
+how much does the noise move pi0's hand?"). Per policy, 30 observations (tasks 0-9 x steps 0, 50, 150), each with the
+same 32 full noises (ids 0-31), the measured hand position after each of the 10 executed actions from the restored
+state.
+
+**Statistic (per policy).** d(o, j) = the hand position of noise j after the 10th action at observation o minus the mean
+over the 32 noises at o (a 3-vector, in mm). e(o, j) = d(o, j) divided by the RMS over j of |d(o, j)|, so every
+observation has the same weight whatever its spread (an observation with no spread at all is left out and counted in the
+report). *Persistent share* P = sum over j of |mean over o of e(o, j)|^2 divided by the mean over o of sum over j of
+|e(o, j)|^2: 1 if every noise moves the hand the same way, relative to that observation's spread, at every observation;
+exactly 1/O on average under the null (O observations). *Null:* the noise labels permuted independently within each
+observation (10,000 permutations, seed 0); p = (1 + permutations with P >= observed) / 10,001, one-sided (a
+permuted P within a relative 1e-12 of the observed one counts as a tie, so summation order cannot break a tie).
+*Descriptive:* P's null mean; P on d itself (spread-weighted: an observation with a large spread dominates it, so it is
+not compared across policies); the mean cosine between d(o, j) and d(o', j) over pairs of observations and noises (as
+Lee et al.'s alignment, on the hand rather than on the action chunk); and, for SmolVLA, the persistent shift of the
+commanded arm action (per dimension, the std over noises, ddof 1, of the mean over observations and the 10 steps of the
+action minus the mean over noises; environment units) beside step 19's ACTION_STD (x 0.0403, y 0.0190, z 0.0467, rx
+0.0030, ry 0.0064, rz 0.0057). The two are not like for like: step 19 used `repeat` noises (here `full`), a separate set
+of fresh noises as reference (here the same 32), and one state's episode per shift with the RMS over 8 states (here one
+mean over 30 observations of 10 tasks, which shrinks the shift if its direction depends on the task).
+
+**Hypothesis and reading, stated now.** *Expected (Lee et al.):* P above the null for the flow-matching VLAs with
+relative control (SmolVLA, pi0.5, and pi0 when measured); for X-VLA no expectation (its spread is about 0.03 mm). *Test:*
+per policy, the permutation p. *Family:* run 1's three policies (X-VLA, pi0.5, SmolVLA), Holm over the three at 0.05;
+this is the reported test and it is run once, after this protocol is committed. pi0, when its measurement is committed,
+is tested alone at 0.05 (its actions.jsonl sha256 added to the code then). *Reading per policy:* "a persistent component
+is shown" (adjusted p < 0.05) or "not shown". A shown component is consistent with constant noise acting as a constant
+offset; it does not show that the component is what makes constant noise succeed (that would need the success of these
+noise ids on resistant states, which this analysis does not have).
+
+**What it cannot show.** One chunk from a restored state per observation, so effects that build up over an episode
+(changed states, gripper timing) are not seen; observations at steps 50 and 150 are on each policy's own rollout, so
+policies are compared on different states there (step 0 is shared). P depends on how many observations there are (the
+null is reported beside it).
+
+**Code.** `analyze_noise_persistence.py` (reads the committed measurements through `analyze_noise_sensitivity`, the
+statistic, the permutation null, Holm, the report), with tests.

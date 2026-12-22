@@ -109,9 +109,12 @@ def _jsonl(path: Path) -> list[dict]:
     return [json.loads(x) for x in open(path)] if path.exists() else []
 
 
-def check_provenance(root) -> dict:
+def check_provenance(root, policies=None) -> dict:
+    """One clean commit on an L4 across ``policies`` (default POLICIES), each at its snapshot, control mode and rename
+    map, with the protocol's settings."""
+    policies = POLICIES if policies is None else policies
     records = {}
-    for name, (snapshot, mode, rename) in POLICIES.items():
+    for name, (snapshot, mode, rename) in policies.items():
         f = Path(root, name, "provenance.jsonl")
         rs = _jsonl(f)
         _require(bool(rs), f, "no provenance records")
