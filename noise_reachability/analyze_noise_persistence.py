@@ -25,6 +25,8 @@ SEED = 0
 ALPHA = 0.05
 ARM = 6                                          # arm dimensions of an action (the 7th is the gripper)
 FAMILY = ("xvla", "pi05", "smolvla")            # run 1's policies: Holm over these; pi0 is tested alone (README)
+PI0_RUN = Path(__file__).resolve().parents[1] / "week6" / "pi0_second_vla" / "noise_sensitivity_run1"   # README: pi0, tested alone
+PI0_SHA256 = "19ebef9d7245c3eeebdbd5deeea50cae07f9beb5b0e7e5c4463ea752206e499b"   # its committed actions.jsonl
 STEP19_ACTION_STD = (0.0403, 0.0190, 0.0467, 0.0030, 0.0064, 0.0057)   # README step 19 (action_offset.ACTION_STD[:6])
 
 
@@ -141,7 +143,7 @@ def holm(ps: dict) -> dict:
     return out
 
 
-def load(pi0_root=None, run1_root=ns0.RUN1, sha=ns0.RUN1_SHA256) -> dict:
+def load(pi0_root=None, run1_root=ns0.RUN1, sha=ns0.RUN1_SHA256, pi0_sha=PI0_SHA256) -> dict:
     """{policy: observations} of run 1 (sha256-checked) and, if given, pi0's run (its own checks, analyze_noise_
     sensitivity_pi0.analyse, step-0 states against run 1 included)."""
     out = {}
@@ -149,6 +151,7 @@ def load(pi0_root=None, run1_root=ns0.RUN1, sha=ns0.RUN1_SHA256) -> dict:
         _check_sha(Path(run1_root, name, "actions.jsonl"), None if sha is None else sha[name])
         out[name] = read_policy(Path(run1_root, name), mode)
     if pi0_root is not None:
+        _check_sha(Path(pi0_root, "pi0", "actions.jsonl"), pi0_sha)
         ns0.analyse(pi0_root, run1_root, sha)
         out["pi0"] = read_policy(Path(pi0_root, "pi0"), ns0.PI0["pi0"][1])
     return out

@@ -127,10 +127,10 @@ def test_pi0_folder_goes_through_its_own_checks(tmp_path):
     r = json.loads((ns0.RUN1 / "pi05" / "provenance.jsonl").read_text().splitlines()[0])
     (d / "provenance.jsonl").write_text(json.dumps(r) + "\n")              # pi0.5's snapshot: refused as pi0's
     with pytest.raises(ValueError, match="policy"):
-        m.load(tmp_path / "run")
+        m.load(tmp_path / "run", pi0_sha=None)
     r["settings"]["policy_path"] = "/root/.cache/huggingface/hub/" + ns0.PI0["pi0"][0]
     (d / "provenance.jsonl").write_text(json.dumps(r) + "\n")
-    data = m.load(tmp_path / "run")
+    data = m.load(tmp_path / "run", pi0_sha=None)
     assert set(data) == {"xvla", "pi05", "smolvla", "pi0"} and data["pi0"] == data["pi05"]
 
 
@@ -239,3 +239,15 @@ def test_report_lines_name_each_policys_adjustment_and_a_missing_cosine():
     assert "tested alone" in lines[3] and lines[3].startswith("pi0:") and "Holm over 1" in lines[1]
     r["per_policy"]["pi0"]["mean_cosine"] = None
     assert m.format_report(r).splitlines()[3].endswith("mean cosine across observations n/a")
+
+
+def test_pi0s_committed_file_is_sha_checked(tmp_path):
+    assert m.load(m.PI0_RUN)["pi0"]                                     # the committed run passes its own checks
+    d = tmp_path / "run" / "pi0"
+    d.mkdir(parents=True)
+    shutil.copy(m.PI0_RUN / "pi0" / "actions.jsonl", d / "actions.jsonl")
+    shutil.copy(m.PI0_RUN / "pi0" / "provenance.jsonl", d / "provenance.jsonl")
+    with open(d / "actions.jsonl", "a") as f:
+        f.write("\n")
+    with pytest.raises(ValueError, match="not the committed file"):
+        m.load(tmp_path / "run")

@@ -1,3 +1,4 @@
 xvla: P 0.610, null mean 0.033 max 0.053; step 0 only 0.836; step 50 0.474; step 150 0.680 (1/O 0.10 within a step); RMS spread mm median 0.0565 min 0.0315
 pi05: P 0.560, null mean 0.033 max 0.051; step 0 only 0.843; step 50 0.421; step 150 0.617 (1/O 0.10 within a step); RMS spread mm median 1.6610 min 0.6211
 smolvla: P 0.730, null mean 0.034 max 0.052; step 0 only 0.920; step 50 0.636; step 150 0.743 (1/O 0.10 within a step); RMS spread mm median 1.9259 min 0.9063
+pi0: P 0.410, null mean 0.033 max 0.052; step 0 only 0.595; step 50 0.427; step 150 0.432 (1/O 0.10 within a step); RMS spread mm median 11.5558 min 5.3459

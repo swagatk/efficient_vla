@@ -1,0 +1,74 @@
+{
+ "per_policy": {
+  "xvla": {
+   "P": 0.6098778646966767,
+   "p": 9.999000099990002e-05,
+   "null_mean": 0.03336724956920742,
+   "n_perm": 10000,
+   "observations": 30,
+   "left_out_no_spread": 0,
+   "P_spread_weighted": 0.0483938761888986,
+   "mean_cosine": 0.5226338543358505,
+   "p_holm": 0.00029997000299970003,
+   "reading": "a persistent component is shown"
+  },
+  "pi05": {
+   "P": 0.5596641062308931,
+   "p": 9.999000099990002e-05,
+   "null_mean": 0.03335774145551712,
+   "n_perm": 10000,
+   "observations": 30,
+   "left_out_no_spread": 0,
+   "P_spread_weighted": 0.5180657276130959,
+   "mean_cosine": 0.5450336424378943,
+   "p_holm": 0.00029997000299970003,
+   "reading": "a persistent component is shown"
+  },
+  "smolvla": {
+   "P": 0.730455055357654,
+   "p": 9.999000099990002e-05,
+   "null_mean": 0.03334615191632058,
+   "n_perm": 10000,
+   "observations": 30,
+   "left_out_no_spread": 0,
+   "P_spread_weighted": 0.6217276500498691,
+   "mean_cosine": 0.7163649543482992,
+   "action_shift": [
+    0.010309258979651717,
+    0.011676740671589553,
+    0.008127364653795979,
+    0.001245525604724936,
+    0.0025932464890033374,
+    0.0023952554587614284
+   ],
+   "p_holm": 0.00029997000299970003,
+   "reading": "a persistent component is shown"
+  },
+  "pi0": {
+   "P": 0.4104079015303806,
+   "p": 9.999000099990002e-05,
+   "null_mean": 0.03336266041744048,
+   "n_perm": 10000,
+   "observations": 30,
+   "left_out_no_spread": 0,
+   "P_spread_weighted": 0.3627976067625602,
+   "mean_cosine": 0.3790339504777526,
+   "p_holm": 9.999000099990002e-05,
+   "reading": "a persistent component is shown"
+  }
+ },
+ "family": [
+  "xvla",
+  "pi05",
+  "smolvla"
+ ],
+ "step19_action_std": [
+  0.0403,
+  0.019,
+  0.0467,
+  0.003,
+  0.0064,
+  0.0057
+ ],
+ "alpha": 0.05
+}

@@ -3314,3 +3314,11 @@ largest of 500 null permutations of the full set (exploratory, a bug check). *Re
 fixed noise moves the hand in largely the same direction at every observation, as Lee et al. report for the actions of
 pi0, pi0.5 and GR00T; this is consistent with constant noise acting as a constant offset and does not show that it is
 why constant noise succeeds.
+
+**Result, pi0 (2026-12-22, tested alone at 0.05 as stated; `persistence_report_with_pi0.txt`).** pi0's measurement
+(above, sha256 now in the code): a persistent component is shown, P 0.410 (null mean 0.033), p 1/10,001; spread-weighted
+P 0.363; mean cosine across observations 0.379. The run-1 lines of that report are identical to the committed report.
+The independent numpy recount gives the same P; within each capture step P is 0.43-0.60 (null about 0.10). pi0's
+persistent share is the lowest of the four while its spread is the largest (RMS over noises, median 11.6 mm,
+`independent_recount.txt`): a larger part of a noise's effect on pi0 changes from one observation to the next
+(descriptive).

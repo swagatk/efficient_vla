@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 R = Path("week6/xvla_third_vla/noise_sensitivity_run1")
+RUNS = {"xvla": R, "pi05": R, "smolvla": R, "pi0": Path("week6/pi0_second_vla/noise_sensitivity_run1")}  # pi0 added 2026-12-22
 
 
 def P(e):
@@ -14,9 +15,9 @@ def P(e):
 
 
 rng = np.random.default_rng(1)
-for name in ("xvla", "pi05", "smolvla"):
+for name, root in RUNS.items():
     by = {}
-    for line in open(R / name / "actions.jsonl"):
+    for line in open(root / name / "actions.jsonl"):
         r = json.loads(line)
         by.setdefault((r["task_id"], r["step"]), {})[r["noise_id"]] = np.array(r["hand"][-1]) * 1000
     keys = sorted(by)
