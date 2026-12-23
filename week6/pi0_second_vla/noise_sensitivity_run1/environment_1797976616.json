@@ -1,0 +1,13 @@
+{
+ "gpus": [
+  [
+   "NVIDIA L4",
+   "23034 MiB",
+   "8.9",
+   "580.82.07"
+  ]
+ ],
+ "cuda_driver": 13.0,
+ "torch_build": "cu130 (as pinned)",
+ "ram_available_gb": 53.8
+}

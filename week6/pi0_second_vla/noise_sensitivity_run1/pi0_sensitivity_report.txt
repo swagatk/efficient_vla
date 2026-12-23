@@ -1,0 +1,7 @@
+pi0's noise sensitivity (README "Diagnostic: how much does the noise move pi0's hand?"): measured hand position after the 10 executed actions of a chunk, spread across 32 full noises; beside run 1
+provenance: 1 records, commit 11899be67991b31f1b6f0bfd510fa98bed27e7ce; step-0 states equal to run 1's on 10 of 10 tasks
+pi0: 30 observations; spread s median 6.78 mm (min 3.14, max 14.4); at step 0 median 9.19 mm; commanded (not read) median 34.3 mm; gripper disagrees at 6 of 30
+X-VLA (run 1): 30 observations; spread s median 0.0332 mm (min 0.0185, max 1.13); at step 0 median 0.0396 mm; commanded (not read) median 0.0341 mm; gripper disagrees at 0 of 30
+pi0.5 (run 1): 30 observations; spread s median 0.974 mm (min 0.364, max 1.88); at step 0 median 1.23 mm; commanded (not read) median 4.24 mm; gripper disagrees at 5 of 30
+SmolVLA (run 1): 30 observations; spread s median 1.13 mm (min 0.532, max 2.75); at step 0 median 1.67 mm; commanded (not read) median 5.56 mm; gripper disagrees at 2 of 30
+READING: pi0 noise-sensitive (median >= 0.5 x pi0.5's)

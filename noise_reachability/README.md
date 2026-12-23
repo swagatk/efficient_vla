@@ -3241,6 +3241,16 @@ run 1's observations and summary functions, the step-0 hash check against run 1,
 three policies), `build_colab_noise_sensitivity_pi0_notebook.py` writing `colab_noise_sensitivity_pi0.ipynb` (Google
 Drive `efficient_vla_runs/noise_sensitivity_pi0/run1`), with tests.
 
+**Result, run 1 (2026-12-22, Colab L4, one session, 11899be; `week6/pi0_second_vla/noise_sensitivity_run1/`).** Reading:
+**noise-sensitive**, as expected, and far more than expected: pi0's median spread s is 6.78 mm (min 3.14, max 14.4; at
+step 0 9.19 mm), against pi0.5's 0.974, SmolVLA's 1.13 and X-VLA's 0.0332 (run 1). On the 10 step-0 states, which are
+the same simulator states as run 1's (hashes equal on 10 of 10), pi0's s is 4.6 to 9.6 times pi0.5's on every task. The
+commanded spread (not read) is 34.3 mm median; the gripper disagrees across noises at 6 of 30 observations (pi0.5 5,
+SmolVLA 2). The hand travels about as far per chunk under pi0 as under pi0.5 (median 39.4 against 37.5 mm, noise 0), so
+the difference is not one of units or scale. *Checks* (`CHECK.txt`): log clean and "All keys loaded"; one clean
+provenance record at 11899be, L4, the pinned snapshot, tokenizer and settings; no secret in the environment files; the
+analysis rerun from the files gives an identical report and JSON; an independent numpy recount gives the same spreads.
+
 ## Diagnostic: does a fixed noise move the hand the same way at every observation? (protocol 2026-12-22, before any number is computed)
 
 *Why.* Step 19 found a constant arm offset about as good as constant noise; Lee et al. (arXiv 2611.33816, read

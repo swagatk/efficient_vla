@@ -1,0 +1,7 @@
+Colab L4 run of colab_noise_sensitivity_pi0.ipynb at 11899be67991b31f1b6f0bfd510fa98bed27e7ce, one session; downloaded zip sha256 4427da7ca59b8c4157ea03bbf48fd96e98ecb9a7887f6bf5b0db9a61230cee0f
+copied here: pi0/actions.jsonl, pi0/provenance.jsonl, report + JSON, repo_commit.txt, tokenizer, environment (logs/measure_pi0.log kept in the archive only)
+checks (2026-12-22): log no traceback/error, 'All keys loaded successfully!'; provenance 1 record, commit 11899be, git_dirty False (also noise_reachability), NVIDIA L4, relative control, rename {}, n_action_steps 10, lerobot 0.6.2 @ b6ec006; tokenizer revision = pin 35e4f464; environment files contain no token/secret strings; 960 action lines (30 observations x 32 noises); restore_repeats on all 30
+analysis rerun locally from these files (analyze_noise_sensitivity_pi0.py --root): report and JSON identical
+independent numpy recount (sample variance, ddof 1): pi0 median s 6.78 mm, min 3.14, max 14.35 = the report; step-0 obs hashes equal to run 1's on 10/10; per-task pi0/pi0.5 ratio at step 0 4.6-9.6; median hand travel over the chunk pi0 39.4 mm vs pi0.5 37.5 mm (same scale, not a units error)
+19ebef9d7245c3eeebdbd5deeea50cae07f9beb5b0e7e5c4463ea752206e499b  week6/pi0_second_vla/noise_sensitivity_run1/pi0/actions.jsonl
+92639d36b83a0626ba44ebf6d62e7f2d64c2d458a4d68908b2d3e68749b7637a  week6/pi0_second_vla/noise_sensitivity_run1/pi0_sensitivity_report.txt
