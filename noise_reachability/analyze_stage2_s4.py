@@ -162,6 +162,8 @@ def base_rate(week6=WEEK6) -> tuple[int, int]:
         folder = Path(f).parent
         if "harness" in folder.parts or "smoke" in folder.parts:
             continue
+        if "smolvla_census" in folder.parts:          # run after S4's estimate was fixed (2026-12-22): not part of it
+            continue
         runs = [st for st in _settings(folder) if label_of(st) == "sampled"]
         if not runs or any(st.get("n_action_steps") != N_ACTION_STEPS or st.get("lora_dir")
                            or st.get("perturb_scale") is not None
