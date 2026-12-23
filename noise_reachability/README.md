@@ -3322,3 +3322,86 @@ The independent numpy recount gives the same P; within each capture step P is 0.
 persistent share is the lowest of the four while its spread is the largest (RMS over noises, median 11.6 mm,
 `independent_recount.txt`): a larger part of a noise's effect on pi0 changes from one observation to the next
 (descriptive).
+
+## Diagnostic: does a noise's push on the hand predict its success? (DRAFT 2026-12-23; fixed at the commit its notebook is pinned to, before any measurement)
+
+*Why.* A fixed noise moves SmolVLA's hand in a persistent direction (above, P 0.730), and a constant arm offset does as
+well as constant noise (step 19). That suggests a noise succeeds *because of* its push. But pi0's noises push too (P
+0.410) and constant noise was not shown to help there, so the push alone is not enough. This asks the next question on
+SmolVLA: among constant noises, do those that succeed push the hand differently from those that fail?
+
+**Outcomes (no new episode).** Step 16's map: `repeat` noises 10000-10049, each once on states 0-29 of tasks 0, 4, 6
+and 7 (6,000 episodes, Kaggle T4). *These outcomes have been seen* (step 16's T1: a noise's success is shared within a
+task). The pushes of these noises have never been measured, so the link tested here is unknown when this is written.
+The power script below read only the number of successes per state, not which noises they were.
+
+**Push (new measurement, no full episode).** `measure_noise_sensitivity.py`'s method with `repeat` noises 10000-10049 in
+place of `full` ones: on each of the four tasks, states 3, 9, 15, 21 and 28 (none at 0 of 32 in the census; spread over
+0-29), the policy's own `sampled` rollout (seed 71000 + t), observations at steps 0, 50 and 150 as far as the episode
+lasts: at most 15 observations per task. From each restored observation every noise's 10 actions are executed and the
+measured hand position recorded. The *push* m(t, k) of noise k on task t is the mean over the task's observations of
+e(o, k) as defined in the persistence diagnostic (displacement from the mean over the 50 noises, divided by the
+observation's RMS): a 3-vector.
+
+**State sets, fixed now.** *Measured:* the five states above, left out of all outcomes. *Resistant:* the census's states
+at 0 of 32 on these tasks (`week6/smolvla_census/run1`): 0/0, 0/2, 0/5, 0/6, 0/7, 0/8, 0/11, 0/18, 0/27, 4/11, 4/18,
+4/26, 6/8, 6/12, 6/14, 6/20, 7/12 (17; 51 successes in 850 map episodes, 12 with at least one). *Other:* the task's
+remaining states.
+
+**Tests.** Holm over the two at 0.05; one-sided; 10,000 permutations, seed 0. The null permutes the noise ids of all
+outcomes with one permutation for all four tasks, so every state's count and a noise's quality shared by states and by
+tasks are kept and only the link to the push is broken. (*Amended 2026-12-23 while the tests were written, before any
+measurement:* the first draft permuted each task separately. A noise pushes much the same way on every task, so that
+would have treated four dependent tasks as independent and passed too often.) p = (1 + permutations at or above the
+observed) / 10,001.
+
+- *T1, the push predicts success.* Per task, q(k) = noise k's success rate on the other states; R^2 of the
+  least-squares fit of q on the three components of m (with intercept); the statistic is the mean over the four tasks.
+- *T2, also where sampling fails.* Per task, q(k) is predicted from the push with noise k left out of the fit (fitted on
+  the other states only); for each resistant state with a success and a failure, the AUROC of that prediction for the
+  state's own outcomes, minus 0.5; the statistic is the mean over those states. (Leaving a noise out biases its
+  prediction slightly against it, so without a link the mean AUROC is a little under 0.5; the permutations carry the
+  same bias, and their mean is reported beside it.)
+
+**Hypothesis, stated now.** T1 passes. For T2 the direction is expected to be the same (above 0.5), but a pass is not
+expected unless the push explains about half of the noises' shared quality (power below).
+
+**Gate.** The persistent share P of the 50 `repeat` noises, computed per task over its observations (the persistence
+diagnostic's statistic and null), must be shown on all four tasks (Holm over the four, 0.05). A task without a
+persistent push has no predictor, and nothing is then read. Also required: at least 10 observations on every task and
+every restore check exact.
+
+**Reading.**
+- *T1 and T2 pass:* a noise's push predicts its success, also on states that sampling fails.
+- *T1 only:* it predicts success in general; not shown for resistant states (T2 is weakly powered, so not "absent").
+- *T2 only:* reported as such; not interpreted without T1, since T2's prediction rests on T1's fit.
+- *Neither:* not shown that the push predicts success. The paper then says that the persistent push exists on all four
+  VLAs and that its role in success is not shown.
+
+In no case does this show that the push *causes* success: noises are compared, not manipulated. The causal evidence
+stays step 19's offset control.
+
+**Reported, not part of the rule.** Per-task R^2 and fitted direction; leave-one-noise-out R^2; T1 on all states outside
+the measured five; the split-half reliability of m over observations and of q over states (how much of q any
+predictor could explain); the size |m| against q (Spearman); leave-one-noise-out R^2 with the commanded action's shift (7
+dimensions) in place of the hand's; pushes in mm.
+
+**Power (`calibration/shift_success_power.py`, the tests' own code, 200 simulations x 300 permutations at 0.025;
+`week6/shift_success/power.txt`; estimates).** Two extremes: pushes and noise quality drawn separately per task, or the
+same on all four; the real case lies between. With a noise effect of sd 1.0 (logit) of which the push explains 0, 0.10,
+0.25 and 0.50, and a push measured with reliability 0.9: T1 0.01, 0.47, 0.99, 1.00 (separate) and 0.01, 0.30, 0.81, 0.99
+(shared); T2 0.04, 0.12, 0.56, 0.91 and 0.02, 0.15, 0.45, 0.80. With sd 0.5 and shares 0.10, 0.25, 0.50: T1 0.28, 0.88,
+1.00 and 0.23, 0.61, 0.98; T2 0.06, 0.15, 0.41 and 0.05, 0.14, 0.35. The simulation takes the same noise quality on
+resistant and other states; if they differ, T2 has less power.
+
+**What it cannot show.** Pushes come from single chunks at restored states, so what builds up over an episode is not
+seen. The hand's position only: a noise can also act through rotation or gripper timing (the commanded-action line above
+is a partial look). Four tasks, one policy. One map episode per noise and state.
+
+**Settings and cost.** SmolVLA `a24f1f3`, its rename map, n_action_steps 10, Kaggle T4 (the map's GPU type). At most 60
+observations x 50 noises = 3,000 chunks. Run 1 took about 13 minutes for 960 on an L4 with one process (log times), so
+about 40 minutes there; a T4 is slower by an amount not measured (estimate: under 2 h with one process per GPU).
+
+**Code.** `measure_noise_sensitivity.py --family repeat` (new option, default `full`; refuses a folder that holds the
+other family), one process per task and state; `analyze_shift_success.py` (provenance, gate, T1, T2, report; the power
+script runs its tests); `build_shift_success_notebook.py` writing `kaggle_shift_success.ipynb`; with tests.

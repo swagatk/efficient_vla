@@ -5,7 +5,7 @@ actions?").
 For each task, the policy's own ``sampled`` rollout from --init_state with seed --seed_base + task is run through
 ``vla_core.evaluation.run_episode`` (control mode checked in the simulator); at each of --capture_steps the
 observation and the simulator's state (MuJoCo state, gripper actuation, step counter) are kept, as far as the episode
-lasts. At every kept observation, for each ``full`` noise of --noise_ids: the simulator is restored to the kept state,
+lasts. At every kept observation, for each noise of --noise_ids (``full`` by default, or --family repeat): the simulator is restored to the kept state,
 the noise is installed with the fixed-noise wrapper, the chunk's --n_action_steps actions are taken in env units
 through every processor (``BasePolicy.act``: one inference, then lerobot's queue) and executed, and the hand's real
 position after each step is recorded (the controller's measured end-effector position). The same measurement for
@@ -42,7 +42,8 @@ def parse_args(argv=None):
     p.add_argument("--init_state", type=int, default=0)
     p.add_argument("--seed_base", type=int, default=71000, help="seed of task t is seed_base + t (P1's)")
     p.add_argument("--capture_steps", default="0,50,150", help="steps at which the observation is kept")
-    p.add_argument("--noise_ids", default="0-31", help="'full' noise ids (deep_noise_search.make_noise)")
+    p.add_argument("--noise_ids", default="0-31", help="noise ids of --family (deep_noise_search.make_noise)")
+    p.add_argument("--family", choices=("full", "repeat"), default="full", help="the fixed noises' family")
     p.add_argument("--output_dir", required=True)
     return p.parse_args(argv)
 
@@ -141,6 +142,17 @@ def done_keys(path: Path) -> set:
         return {(r["task_id"], r["step"], r["noise_id"]) for r in map(json.loads, f)}
 
 
+def check_one_family(path: Path, family: str) -> None:
+    """Refuse a folder measured with another noise family: ids of two families name different noises. Lines without a
+    family are ``full`` (the only one before the option existed)."""
+    if not path.exists():
+        return
+    with open(path) as f:
+        seen = {r.get("family", "full") for r in map(json.loads, f)}
+    if seen - {family}:
+        raise SystemExit(f"{path} holds {sorted(seen)} noises, not {family}: use another --output_dir")
+
+
 def measure(args) -> int:
     import torch
 
@@ -157,6 +169,7 @@ def measure(args) -> int:
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     path = out / "actions.jsonl"
+    check_one_family(path, args.family)
     done = done_keys(path)
     control_mode = policy_control_mode(args.policy_path)
     record = collect(str(REPO_ROOT), vars(args))
@@ -197,7 +210,7 @@ def measure(args) -> int:
                 for j in noise_ids:
                     if (t, step, j) in done:
                         continue
-                    install_fixed_noise(base.policy, make_noise("full", j, cfg.chunk_size, cfg.max_action_dim))
+                    install_fixed_noise(base.policy, make_noise(args.family, j, cfg.chunk_size, cfg.max_action_dim))
                     try:
                         actions = chunk_actions(base, kept[step], env.task_description, args.n_action_steps)
                     finally:
@@ -207,6 +220,8 @@ def measure(args) -> int:
                     line = {"task_id": t, "init_state": args.init_state, "step": step, "noise_id": j,
                             "control_mode": control_mode, "scaling": scaling, "obs_hash": key, "actions": actions,
                             "hand": hand}
+                    if args.family != "full":             # full's lines keep the committed runs' layout
+                        line["family"] = args.family
                     if j == noise_ids[0]:
                         sim_restore(env, sims[step])
                         line["restore_repeats"] = hand_positions(env, actions) == hand
