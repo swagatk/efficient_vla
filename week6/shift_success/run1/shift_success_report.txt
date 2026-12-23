@@ -1,0 +1,17 @@
+Does a noise's push on the hand predict its success? (README "Diagnostic: does a noise's push on the hand predict its success?"); SmolVLA, repeat noises 10000-10049, step 16's outcomes
+provenance: 20 records, commit 91f0b4af946d8be2e451b4af275d8d715dd6f9e0
+gate, task 0: 15 observations, persistent share P 0.576, p 0.0001, Holm 0.0004: passes
+gate, task 4: 15 observations, persistent share P 0.843, p 0.0001, Holm 0.0004: passes
+gate, task 6: 15 observations, persistent share P 0.825, p 0.0001, Holm 0.0004: passes
+gate, task 7: 15 observations, persistent share P 0.711, p 0.0001, Holm 0.0004: passes
+T1, mean R^2 over tasks 0.372 (null mean 0.061); p 0.0001, Holm 0.0002: passes (10000 permutations)
+T2, mean AUROC 0.522 (null mean 0.509) over 12 resistant states; p 0.417, Holm 0.417: fails
+  task 0: R^2 0.278 (leave one out 0.120; all unmeasured states 0.395; commanded action, leave one out 0.165); direction x y z -0.82 +0.13 -0.56; reliability push 0.965, success 0.819; size against success rho -0.649; push 4.12 mm
+    AUROC 0/0 0.874, 0/2 0.277, 0/5 0.102, 0/6 0.653, 0/7 n/a, 0/8 0.943, 0/11 n/a, 0/18 n/a, 0/27 n/a
+  task 4: R^2 0.358 (leave one out 0.213; all unmeasured states 0.371; commanded action, leave one out 0.201); direction x y z +0.06 -0.48 -0.88; reliability push 0.992, success 0.819; size against success rho -0.549; push 4.42 mm
+    AUROC 4/11 0.397, 4/18 0.265, 4/26 1.000
+  task 6: R^2 0.493 (leave one out 0.381; all unmeasured states 0.482; commanded action, leave one out 0.372); direction x y z +0.37 -0.89 -0.25; reliability push 0.992, success 0.652; size against success rho -0.540; push 4.11 mm
+    AUROC 6/8 0.260, 6/12 0.449, 6/14 n/a, 6/20 0.408
+  task 7: R^2 0.360 (leave one out 0.210; all unmeasured states 0.377; commanded action, leave one out 0.205); direction x y z +0.74 -0.56 -0.38; reliability push 0.991, success 0.807; size against success rho -0.573; push 5.20 mm
+    AUROC 7/12 0.638
+READING: a noise's push predicts its success in general; not shown for the resistant states (T2 is weakly powered: not 'absent')

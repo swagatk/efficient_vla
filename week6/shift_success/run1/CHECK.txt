@@ -1,0 +1,13 @@
+Push-vs-success diagnostic, run 1 (Kaggle 2 x T4, kernel swagatk/shift-success v1, code 91f0b4a), checked locally 2026-12-23.
+
+Zip: shift_success_results.zip, sha256 ad739448e0dfb7f70a41ce47d1121df0df2be5ce7b6cd5e2574db1a73d22d588; logs/ not copied
+here (in ~/archive/efficient_vla/shift-success-kaggle-v1 with the kernel log).
+
+- One session, 0.8 h; 20 of 20 jobs exit 0; check_step5a passed on 4 tasks; 2,055 tests passed on Kaggle.
+- 20 provenance records: 91f0b4a, clean, Tesla T4, pinned checkpoint and settings (the analysis's check).
+- 3,000 lines = 60 observations x 50 noises; no episode ended before step 150; every restore check exact.
+- No Traceback, Error or Killed in any job log.
+- analyze_shift_success.py rerun locally: report text identical; JSON equal up to floating-point rounding.
+- independent_recount.py (no repo code; outcomes from step 16's raw per-episode files, not its table; direct refits for
+  leave-one-out; pairwise AUROC; its own 1,000 permutations): the same T1, T2, per-task R^2 and per-state AUROC;
+  p 0.001 (its smallest possible) and 0.43.

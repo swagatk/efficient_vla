@@ -3405,3 +3405,19 @@ about 40 minutes there; a T4 is slower by an amount not measured (estimate: unde
 **Code.** `measure_noise_sensitivity.py --family repeat` (new option, default `full`; refuses a folder that holds the
 other family), one process per task and state; `analyze_shift_success.py` (provenance, gate, T1, T2, report; the power
 script runs its tests); `build_shift_success_notebook.py` writing `kaggle_shift_success.ipynb`; with tests.
+
+**Result, run 1 (2026-12-23, Kaggle 2 x T4, one session, 0.8 h, 91f0b4a; `week6/shift_success/run1/`).** Reading: **T1
+passes, T2 does not**: a noise's push predicts its success in general; not shown for the resistant states. *Gate:* passes
+on all four tasks (15 observations each; P 0.576, 0.843, 0.825, 0.711 on tasks 0, 4, 6, 7). *T1:* mean R^2 0.372 (null
+mean 0.061), p 1/10,001, Holm 0.0002; per task 0.278, 0.358, 0.493, 0.360 (leave one noise out 0.120, 0.213, 0.381,
+0.210). *T2:* mean AUROC 0.522 over 12 resistant states (null mean 0.509), p 0.417; per state from 0.10 (0/5) to 1.00
+(4/26), both with a single success. T2 rests on 51 successes, so this is not "absent"; but with a push that explains
+this much, the power estimate gave T2 a fair chance (0.45-0.91 for a share of 0.25-0.50 at noise sd 1.0, less at sd 0.5),
+if noises had the same quality on resistant states as elsewhere. So the result is also what one would see if resistant
+states need other pushes than ordinary ones; this run cannot tell the two apart. *Descriptive:* larger pushes succeed
+less on the other states, on every task (Spearman of size against success -0.54 to -0.65); the fitted direction differs
+by task; the push is measured reliably (0.965-0.992), success less so (0.652-0.819); the commanded action's shift
+predicts about as well as the hand's. *Checks* (`CHECK.txt`): the report reproduced, an independent recount from the raw
+files agrees. *Correction:* the protocol expected T2's null mean a little under 0.5; it is 0.509 (why was not
+examined); the test compares with the permutations, so nothing changes. The protocol's cost line said one process per
+GPU; the notebook ran two.
