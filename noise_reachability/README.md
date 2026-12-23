@@ -3200,6 +3200,16 @@ selection, P3 and the rule through `analyze_pi0_main`), `build_colab_smolvla_cen
 `colab_smolvla_census.ipynb` (Google Drive `efficient_vla_runs/smolvla_census/run1`, resumable), with tests. Episodes
 run through `deep_noise_search.py`, `eval_noise_selection.py`, `check_scene.py` and `check_step5a.py` unchanged.
 
+**Result, run 1 (2026-12-23, Colab L4, one session, 11899be; `week6/smolvla_census/run1/`).** Reading: **passes**.
+P1 198/300 (66.0%, exact 95% 60.3-71.3%; gate 186-246). *Census:* of 102 failed states, 36 are at 0 of 8 and **23 at 0
+of 32 (22.5%, 14.9-31.9%)**, no cap hit, against pi0's 5 of 153 (3.3%, 1.1-7.5%) and pi0.5's 0 of 15: hypothesis (i) as
+expected (described, not tested). 9 of the 23 are on task 0. *P3:* on 8 selected states `repeat` **36/320** (11.2%,
+8.0-15.2%) against `sampled` **3/320** (0.9%, 0.2-2.7%), exact stratified one-sided p 4.9e-9, at most 7.3e-6 with any one
+state left out; `repeat` solves 7 of 8 states (not 6/8), `sampled` 1 (8/2, 3/40, so 0 of 32 does not mean never). Under
+the same protocol pi0's P3 failed (rest run: 0/200 against 10/200). *Limits:* five of the 8 states had been searched with constant noise in
+earlier steps; on the three that had not (1/16, 5/20, 8/2; post hoc) `repeat` is 17/120 against 3/120, p 0.000725. *Checks*
+(`CHECK.txt`): all 216 result folders valid, the report reproduced identically, an independent recount agrees.
+
 ## Diagnostic: how much does the noise move pi0's hand? (DRAFT 2026-12-22; fixed at the commit its notebook is pinned to, before any measurement)
 
 *Why.* The diagnostic's first measurement (notes `reports/Full paper outline and cross-VLA novelty check.md`) is the

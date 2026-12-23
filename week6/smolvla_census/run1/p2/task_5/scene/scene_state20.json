@@ -1,0 +1,31 @@
+{
+ "task_id": 5,
+ "init_state": 20,
+ "noise_id": 3000,
+ "seeds": [
+  7000,
+  7001
+ ],
+ "same": false,
+ "moved": {
+  "desk_caddy_1_main": 0.017187113317480074
+ },
+ "actions": {
+  "max": 2.0743073225021362,
+  "first_step": 0,
+  "lengths": [
+   120,
+   120
+  ]
+ },
+ "outcomes": [
+  [
+   0,
+   120
+  ],
+  [
+   0,
+   120
+  ]
+ ]
+}

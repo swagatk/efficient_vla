@@ -1,0 +1,31 @@
+{
+ "task_id": 8,
+ "init_state": 2,
+ "noise_id": 3000,
+ "seeds": [
+  7000,
+  7001
+ ],
+ "same": false,
+ "moved": {
+  "flat_stove_1_main": 0.0172421306015573
+ },
+ "actions": {
+  "max": 2.0022855401039124,
+  "first_step": 0,
+  "lengths": [
+   120,
+   120
+  ]
+ },
+ "outcomes": [
+  [
+   0,
+   120
+  ],
+  [
+   0,
+   120
+  ]
+ ]
+}

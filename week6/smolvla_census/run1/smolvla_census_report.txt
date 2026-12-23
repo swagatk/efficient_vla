@@ -1,0 +1,23 @@
+SmolVLA's census on pi0's rule (README "Diagnostic: SmolVLA's census on pi0's rule")
+provenance: 316 records, commit 11899be67991b31f1b6f0bfd510fa98bed27e7ce
+harness: {'session0': 6} of 6 equal to the first session's a per session; set aside (a session ended inside its harness): none
+P1: 198 of 300 (66.0%, exact 95% 60.3-71.3%), gate 186-246: passes; per task 0: 8, 1: 26, 2: 26, 3: 26, 4: 11, 5: 27, 6: 15, 7: 22, 8: 13, 9: 24
+beside pi0's P1 on the same 300 pairs: both 114, SmolVLA only 84, pi0 only 33, neither 69
+beside pi05's P1 on the same 300 pairs: both 191, SmolVLA only 7, pi05 only 94, neither 8
+census: 102 failed states; at 0 of 8: 36/102 (26.1-45.4%); at 0 of 32: 23/102 (14.9-31.9%)
+  pi0: 153 failed states; at 0 of 8 27; at 0 of 32 5
+  pi05: 15 failed states; at 0 of 8 1; at 0 of 32 0
+at 0 of 8: 0/0, 5/20, 0/2, 1/16, 5/23, 8/2, 1/19, 4/2, 5/26, 6/8, 7/5, 0/5, 6/10, 8/4, 0/6, 0/7, 6/12, 7/12, 0/8, 4/8, 6/14, 0/11, 4/11, 6/19, 0/13, 6/20, 0/14, 8/18, 0/15, 4/18, 8/21, 0/18, 6/27, 8/23, 4/26, 0/27; eligible: 0/0, 1/16, 4/11, 5/20, 6/8, 7/12, 8/2, 0/2, 1/19, 4/18, 5/23, 6/12, 0/5, 4/26, 5/26, 6/14, 0/6, 6/20, 0/7, 0/8, 0/11, 0/18, 0/27; selected after the scene check: 0/0, 1/16, 4/11, 5/20, 6/8, 7/12, 8/2, 0/2
+  0/0: repeat 6/40, sampled 0/40
+  1/16: repeat 11/40, sampled 0/40
+  4/11: repeat 3/40, sampled 0/40
+  5/20: repeat 1/40, sampled 0/40
+  6/8: repeat 0/40, sampled 0/40
+  7/12: repeat 8/40, sampled 0/40
+  8/2: repeat 5/40, sampled 3/40
+  0/2: repeat 2/40, sampled 0/40
+pooled: repeat 36/320, sampled 3/320; exact 95%: repeat 8.0-15.2%, sampled 0.2-2.7%
+P3 repeat above sampled: exact stratified one-sided p = 4.93e-09 -> passes (at 0.05)
+leave one state out, p: 0/0 2.38e-07, 1/16 7.3e-06, 4/11 3.31e-08, 5/20 9.23e-09, 6/8 4.93e-09, 7/12 9.22e-07, 8/2 1.11e-10, 0/2 1.74e-08
+coverage (states with a success): repeat 7, sampled 1; Mantel-Haenszel odds ratio 13.57
+READING: passes: constant noise found by search solves states where SmolVLA fails 32 of 32 (pi0's protocol)

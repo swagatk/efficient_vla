@@ -1,0 +1,18 @@
+SmolVLA census on pi0's rule, run1 (Colab NVIDIA L4, colab_smolvla_census.ipynb, code 11899be), checked locally 2026-12-23.
+
+Zip: smolvla_census_results.zip, sha256 2b961baad8f9bdc5d02cf1fba4843aef30426761bfb35947377ff83a0ff19ced; logs/ not
+copied here (in the archive zip, ~/archive/efficient_vla/smolvla-census-colab-run1).
+
+- One session, commit 11899be; 316 provenance records, all that commit, clean, L4, pinned checkpoint (analysis check).
+- Harness: a and b equal on 6 of 6 episodes; none set aside. check_step5a: "all passed".
+- No Traceback, Error, OutOfMemory or Killed in any log or check file.
+- tools/validate_run.py (n_action_steps=10, max_steps=520): 216 result folders OK (4 harness, 10 P1, 102 screen1,
+  36 screen2, 64 P3).
+- analyze_smolvla_census.py rerun locally on the unzipped files: report, table and JSON identical to the Colab ones.
+- independent_recount.py (CSV only, no repo code; own order, ids, counts, stratified test): 2,620 episodes; every count,
+  interval and p as in the report; success = 1 exactly when steps < 520 on every row.
+- P1 66.0% is inside the gate and below step 0's 72.0% (Kaggle T4, states 0-9 only, 3 seeds): on states 0-9 it is
+  65/100 here against 216/300 there; states 10-29 133/200.
+- Scene checks: only 8/2 (stove) and 5/20 (desk caddy) move between resets, the fixtures the protocol allows.
+- Five of the 8 selected states had constant-noise episodes in earlier runs (0/0, 0/2, 4/11, 6/8, 7/12); 1/16, 5/20 and
+  8/2 had none. The post hoc line of independent_recount.txt is on those three.

@@ -1,0 +1,25 @@
+P1: 198/300 (60.3-71.3%), per task [8, 26, 26, 26, 11, 27, 15, 22, 13, 24]
+failed 102; at 0 of 8: 36/102 (26.1-45.4%); at 0 of 32: 23/102 (14.9-31.9%)
+at 0 of 32 per task: {0: '9 of 22 failed', 1: '2 of 4 failed', 2: '0 of 4 failed', 3: '0 of 4 failed', 4: '3 of 19 failed', 5: '3 of 3 failed', 6: '4 of 15 failed', 7: '1 of 8 failed', 8: '1 of 17 failed', 9: '0 of 6 failed'}
+selected: [(0, 0), (1, 16), (4, 11), (5, 20), (6, 8), (7, 12), (8, 2), (0, 2)]
+  0/0: repeat 6/40, sampled 0/40
+  1/16: repeat 11/40, sampled 0/40
+  4/11: repeat 3/40, sampled 0/40
+  5/20: repeat 1/40, sampled 0/40
+  6/8: repeat 0/40, sampled 0/40
+  7/12: repeat 8/40, sampled 0/40
+  8/2: repeat 5/40, sampled 3/40
+  0/2: repeat 2/40, sampled 0/40
+pooled repeat: 36/320 (8.0-15.2%)
+pooled sampled: 3/320 (0.2-2.7%)
+exact stratified one-sided p = 4.93e-09; leave one out max p = 7.3e-06
+scene p2/task_8/scene/scene_state2.json {  "task_id": 8,  "init_state": 2,  "noise_id": 3000,  "seeds": [   7000,   7001  ],  "same": false,  "moved": {   "flat_stove_1_main": 0.0172421306015573  },  "actions": {   "max": 2.0022855401039124,   "first_step": 0,   "lengths": [    120,    120   ]  },  "outcomes": [   [    0,    120   ],   [    0,    120   ]  ] }
+scene p2/task_5/scene/scene_state20.json {  "task_id": 5,  "init_state": 20,  "noise_id": 3000,  "seeds": [   7000,   7001  ],  "same": false,  "moved": {   "desk_caddy_1_main": 0.017187113317480074  },  "actions": {   "max": 2.0743073225021362,   "first_step": 0,   "lengths": [    120,    120   ]  },  "outcomes": [   [    0,    120   ],   [    0,    120   ]  ] }
+scene p2/task_7/scene/scene_state12.json {  "task_id": 7,  "init_state": 12,  "noise_id": 3000,  "seeds": [   7000,   7001  ],  "same": true,  "moved": {},  "actions": {   "max": 0.0,   "first_step": null,   "lengths": [    120,    120   ]  },  "outcomes": [   [    0,    120   ],   [    0,    120   ]  ] }
+scene p2/task_1/scene/scene_state16.json {  "task_id": 1,  "init_state": 16,  "noise_id": 3000,  "seeds": [   7000,   7001  ],  "same": true,  "moved": {},  "actions": {   "max": 0.0,   "first_step": null,   "lengths": [    120,    120   ]  },  "outcomes": [   [    0,    120   ],   [    0,    120   ]  ] }
+scene p2/task_6/scene/scene_state8.json {  "task_id": 6,  "init_state": 8,  "noise_id": 3000,  "seeds": [   7000,   7001  ],  "same": true,  "moved": {},  "actions": {   "max": 0.0,   "first_step": null,   "lengths": [    120,    120   ]  },  "outcomes": [   [    0,    120   ],   [    0,    120   ]  ] }
+scene p2/task_0/scene/scene_state0.json {  "task_id": 0,  "init_state": 0,  "noise_id": 3000,  "seeds": [   7000,   7001  ],  "same": true,  "moved": {},  "actions": {   "max": 0.0,   "first_step": null,   "lengths": [    120,    120   ]  },  "outcomes": [   [    0,    120   ],   [    0,    120   ]  ] }
+scene p2/task_0/scene/scene_state2.json {  "task_id": 0,  "init_state": 2,  "noise_id": 3000,  "seeds": [   7000,   7001  ],  "same": true,  "moved": {},  "actions": {   "max": 0.0,   "first_step": null,   "lengths": [    120,    120   ]  },  "outcomes": [   [    0,    120   ],   [    0,    120   ]  ] }
+scene p2/task_4/scene/scene_state11.json {  "task_id": 4,  "init_state": 11,  "noise_id": 3000,  "seeds": [   7000,   7001  ],  "same": true,  "moved": {},  "actions": {   "max": 0.0,   "first_step": null,   "lengths": [    120,    120   ]  },  "outcomes": [   [    0,    120   ],   [    0,    120   ]  ] }
+episodes read (harness not included): 2620
+post hoc, states not searched before [(1, 16), (5, 20), (8, 2)]: repeat 17/120, sampled 3/120, p = 0.000725
