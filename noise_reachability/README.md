@@ -3480,7 +3480,7 @@ primary test and only on tasks 0, 1, 4, 6 and 7, where nothing but the noise cha
 there succeeds in any of its draws, the sentence must be withdrawn or limited to one chunk, also when most states survive.
 If none does, it is not contradicted, which 32 draws per state do not prove. With no failed state there it is not tested.
 This takes a rescue as the noise's because the same seed repeats an episode there; the 800-step reruns check that for
-every state counted.
+every state counted. (*Too strong; corrected in the later note at the end of this section.*)
 
 States of one task are not independent, so the p-value is too small if the failures sit on few tasks; the counts per
 task are given beside it.
@@ -3522,3 +3522,19 @@ fixture movement. The hypothesis, the primary test, its limits, the seeds and th
 the reading and the descriptive tables); `build_colab_xvla_census_notebook.py` writing `colab_xvla_census.ipynb` (Google Drive
 `efficient_vla_runs/xvla_census/run1`, resumable); tests for each. `eval_noise_selection.py` and `deep_noise_search.py`
 run unchanged. One real X-VLA episode through each of them comes before the long run.
+
+**Later note, 2026-12-26 (after the second independent review; the notebook stays pinned to `a36b4fb`; written before any
+result of the run was seen).** Nothing that the run executes changes, nor the hypothesis or the primary test.
+1. *Correction.* The 800-step reruns do not check for every state that the same seed repeats an episode. They only expose a
+   non-repeat that turns into a success by step 520; if a rerun fails again, nothing is compared with P1. The other
+   evidence is the harness (3 episodes of task 5, success and steps, every session). So a rescue on tasks 0, 1, 4, 6 or 7
+   could still be a non-repeat and not the noise.
+2. *Replay before the Sec. 4 sentence is touched.* For every state rescued on those tasks, its rescuing draw with the lowest
+   id is run once more: the same program, settings, commit and id, on an L4, in a new process and in a folder outside the
+   run's (the analysis refuses extra folders). It repeats if success and the number of steps are both the same. The
+   sentence is withdrawn or limited to one chunk if at least one rescue repeats. If there are rescues and none repeats,
+   this run does not decide the sentence, and the missing repeatability is reported. The report's "SEC. 4 SENTENCE:
+   withdraw it" line is therefore provisional until the replays are done.
+3. *Fewer than 8 failed states.* No draw is run, so the Sec. 4 sentence is not tested either; the report has no line on it.
+4. *Slow states* that are rescued on those tasks count against the sentence, as "any failed state" says; they are named when
+   the result is written up.
