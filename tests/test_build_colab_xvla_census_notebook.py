@@ -47,7 +47,7 @@ if mode == "eval":
                 if os.environ.get("FAKE_CONTRADICT") and (t, s) == (0, 0):
                     y, n = 1, 400
             else:                                          # P1: the first states fail (task 9 never)
-                y = int(s >= n_fail or t == 9); n = 300 if y else 520
+                y = int(s >= n_fail or t == 9 or (t > 0 and "FAKE_ONLY_TASK_0" in os.environ)); n = 300 if y else 520
             rows.append([t, seed, s, y, n])
             print(f"[eval] base task {t} seed {seed} init {s}: success={y} steps={n} control=absolute time=1s")
     path = out / "per_episode_base.csv"
@@ -160,6 +160,17 @@ def test_no_failures_ends_with_a_reading_and_a_low_p1_stops(tmp_path, built, cap
     assert "READING: 0 failed states (< 8): X-VLA fails too rarely" in capsys.readouterr().out
     ns = session(cells, tmp_path / "low", tmp_path, ref, FAKE_FAILED_STATES="7")
     assert ns["FAILURE"].startswith("the p1 gate failed") and not (tmp_path / "low" / "slow").exists()
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("n", [1, 7])
+def test_too_few_failures_end_with_the_reading_in_every_session(tmp_path, built, capsys, n):
+    cells, ref = built
+    root = tmp_path / "run"
+    for _ in range(2):
+        ns = session(cells, root, tmp_path, ref, FAKE_FAILED_STATES=str(n), FAKE_ONLY_TASK_0="1")
+        assert ns["FAILURE"] is None and ns["CENSUS_DONE"] and not (root / "p2").exists() and not (root / "slow").exists()
+        assert f"CENSUS DONE: download xvla_census_results.zip; READING: {n} failed states (< 8)" in capsys.readouterr().out
 
 
 @pytest.mark.slow

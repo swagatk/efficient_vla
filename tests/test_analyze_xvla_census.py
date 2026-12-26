@@ -14,7 +14,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "noise_reachability
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import analyze_pi0_main as a  # noqa: E402
 import analyze_xvla_census as c  # noqa: E402
-import analyze_xvla_p1 as x  # noqa: E402
 import test_analyze_pi0_main as tpm  # noqa: E402
 import test_analyze_xvla_p1 as tx  # noqa: E402
 from test_analyze_pi0_main import eval_settings, write_csv, write_prov, write_search  # noqa: E402
@@ -74,10 +73,41 @@ def test_reading_matches_scipy_for_every_k(n):
 
 def test_reading_edges_of_the_readme():
     assert [c.rule(k, 27)["reading"].split(":")[0] for k in (8, 9, 18, 19)] == [
-        "most are rescued", "not shown either way", "not shown either way", "most survive"]
+        "most are rescued by a new draw", "not shown either way", "not shown either way", "most survive"]
     assert [c.rule(k, 8)["reading"].split(":")[0] for k in (1, 2, 6, 7)] == [
-        "most are rescued", "not shown either way", "not shown either way", "most survive"]
+        "most are rescued by a new draw", "not shown either way", "not shown either way", "most survive"]
     assert not c.rule(7, 7)["read"] and c.rule(8, 8)["read"]
+    assert "by a new draw" in c.rule(8, 27)["reading"] and "2, 3, 5, 8, 9 a new draw also moves a fixture" in c.rule(8, 27)["reading"]
+
+
+def counts(k, n):
+    return {"at_0_of_32": k, "failed": n}
+
+
+@pytest.mark.parametrize("whole, without, want", [
+    ((19, 27), (9, 17), "; CAVEAT: without the 10 slow states it is 9 of 17, not shown either way"),
+    ((19, 27), (19, 27), ""),                                            # no slow state
+    ((19, 27), (18, 26), ""),                                            # 18 of 26: p = 0.038, the reading stands
+    ((8, 27), (7, 26), ""),
+    ((10, 27), (3, 20), "; CAVEAT: without the 7 slow states it is 3 of 20, most are rescued"),
+    ((8, 8), (7, 7), "; CAVEAT: without the 1 slow states it is 7 of 7, too few to read")])
+def test_slow_caveat(whole, without, want):
+    assert c.slow_caveat(counts(*whole), counts(*without)) == want
+
+
+def test_sec4_is_judged_only_where_nothing_but_the_noise_changes(tmp_path):
+    # every state of a moving-fixture task rescued: "most are rescued" may hold, but it says nothing about the noise
+    fixed = {(t, s) for t in (0, 1, 4, 6, 7) for s in range(2)}
+    moving = {(t, s) for t in (2, 3, 5, 8, 9) for s in range(6)}
+    res = {**{k: (0, 32) for k in fixed}, **{k: (1, 8) for k in moving}}
+    q = c.section4(sorted(res), res)
+    assert (q["failed"], q["rescued"]) == (10, []) and q["text"].startswith("not contradicted: 0 of 10")
+    assert c.rule(10, 40)["kind"] == "most are rescued"
+    for t in (0, 1, 4, 6, 7):                                            # one rescue there is enough, in either part
+        for hit in ((1, 8), (1, 32)):
+            q = c.section4(sorted(res), {**res, (t, 1): hit})
+            assert q["rescued"] == [[t, 1]] and q["text"].startswith("withdraw it or limit it to one chunk: 1 of 10")
+    assert c.section4(sorted(moving), res)["text"].startswith("not tested")
 
 
 # ---- the whole analysis ---------------------------------------------------------------------------------------------
@@ -100,11 +130,21 @@ def test_known_run(tmp_path):
     sub = {k.split(" (")[0]: (v["at_0_of_32"], v["failed"]) for k, v in r["subsets"].items()}
     assert sub == {"without the slow states": (15, 18), "fixed scene": (9, 10), "moving fixture": (7, 10)}
     assert r["per_task"][0] == [1, 2] and r["per_task"][5] == [2, 2]
+    assert r["section4"]["rescued"] == [[0, 0]] and r["section4"]["failed"] == 10 and "CAVEAT" not in r["reading"]
     text = c.format_report(r)
+    assert "SEC. 4 SENTENCE: withdraw it or limit it to one chunk: 1 of 10" in text and "(0/0)" in text
     assert "at 0 of 32: 16/20 (56.3-94.3%)" in text
     assert "fixed scene (tasks 0, 1, 4, 6, 7): 10 failed states" in text
     assert "moving fixture (tasks 2, 3, 5, 8, 9): 10 failed states" in text
     assert "800-step rerun, slow: 0/0, 4/0" in text and "800-step rerun, not repeated: 9/1" in text
+
+
+def test_the_reading_carries_the_slow_caveat(tmp_path):
+    # 12 failures, 10 at 0 of 32 (p = 0.019); 3 of those are slow: 7 of 9 without them (p = 0.09)
+    make(tmp_path, 12, first={(2, 0): 1, (3, 0): 1}, slow={(0, 0): (1, 600), (1, 0): (1, 700), (4, 0): (1, 800)})
+    text = c.format_report(c.analyse(tmp_path))
+    assert "READING: most survive" in text and "CAVEAT: without the 3 slow states it is 7 of 9, not shown either way" in text
+    assert "SEC. 4 SENTENCE: not contradicted: 0 of 7" in text
 
 
 def test_the_other_vlas_are_the_committed_ones(tmp_path):
@@ -135,6 +175,20 @@ def test_p1_gate_edges(tmp_path, n, ok, screened):
         assert r["reading"].startswith("not read: P1 242 of 300 is below 243")
     if n == 7:
         assert r["reading"] == "7 failed states (< 8): X-VLA fails too rarely here for the question"
+
+
+@pytest.mark.parametrize("n", [0, 1, 7])
+def test_too_few_failures_pass_every_gate_with_nothing_to_run(tmp_path, n):
+    tx.make_run(tmp_path, tx.fail_first(n))
+    assert c.gate(tmp_path, "slow") == ({"slow": {}}, True) and c.gate(tmp_path, "second") == ({"second": []}, True)
+    assert c.analyse(tmp_path)["reading"].startswith(f"{n} failed states (< 8)")
+
+
+def test_a_low_p1_is_refused_by_the_later_gates(tmp_path):
+    tx.make_run(tmp_path, tx.fail_first(58))
+    for which in ("slow", "second"):
+        with pytest.raises(ValueError, match="242 of 300 is below 243"):
+            c.gate(tmp_path, which)
 
 
 def test_exactly_eight_failures_are_read(tmp_path):

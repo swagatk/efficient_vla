@@ -3447,7 +3447,7 @@ processes at once.
 **P1, base run.** That section's P1 unchanged: tasks 0-9 x init states 0-29 x one `sampled` episode, seed 71000 + t (the
 same 300 (task, state, seed) as the other VLAs). *Gate:* at least 243 of 300 (81.0%), else the stack is checked before
 anything else (FAIL-006). *Then:* the census runs only if at least 8 states fail; with fewer the reading is "X-VLA fails
-too rarely here for the question". Its harness runs first in every session, unchanged.
+too rarely here for the question", and the run ends there. Its harness runs first in every session, unchanged.
 
 **Census.** *First part:* every P1 failed state, no cap, in pi0's order (rounds over the tasks, lowest state first), 8
 `sampled` episodes through `deep_noise_search.py`, ids 80000 + 40i + j (j = 0-7). *Second part:* 24 more (j = 8-31) on
@@ -3459,25 +3459,39 @@ can fail under the gate, so the last id is 82271, below P3's ids.
 fails every draw here because it is slow, not because the noise is weak. The planned count of P1 failures at the step
 limit cannot show this, since a failed episode normally runs to the limit. So each P1 failed state is rerun once with
 its P1 seed and `--max_steps 800`, in its own folder, before the census. A state is *slow* if this rerun succeeds after step 520. The rerun
-should repeat P1's first 520 steps; on tasks 3, 8 and 9 it may not, because a fixture moves even under the same seed. A
+should repeat P1's first 520 steps; on tasks 3, 8 and 9 it may not, because there the fixture's pose depends on the
+episode's position in its process as well as on the seed, and a rerun is always the first episode of its process
+(`week6/xvla_third_vla/fixture_position.txt`: one state per task; first against fourth episode, same seed). A
 success at or before step 520 is reported as "not repeated" and is not slow. On tasks 0, 1, 2, 4, 5, 6 and 7 it stops the
 analysis until it is explained. Slow states stay in the census.
 
 **Reading, stated now (one primary test; k of the n failed states at 0 of 32; exact one-sided binomial against one half,
 0.05 on each side).**
 - *Most survive:* k significantly above one half (n = 27: k >= 19). The hypothesis holds.
-- *Most are rescued:* k significantly below one half (n = 27: k <= 8). The hypothesis fails, and the paper's sentence that
-  no choice of noise can help when the spread is near zero (Sec. 4) must be withdrawn or limited to one chunk.
+- *Most are rescued by a new draw:* k significantly below one half (n = 27: k <= 8). The hypothesis fails. This does not say
+  that the noise rescued them: on tasks 2, 3, 5, 8 and 9 a new draw also moves a fixture.
 - *Otherwise:* not shown either way; the share and its interval are given.
+
+*Slow states* count in k and n. If leaving them out would change the reading, the reading carries that as a caveat, with the
+counts without them.
+
+*The paper's Sec. 4 sentence, "no choice of noise can help" when the spread is near zero,* is judged apart from the
+primary test and only on tasks 0, 1, 4, 6 and 7, where nothing but the noise changes between draws. If **any** failed state
+there succeeds in any of its draws, the sentence must be withdrawn or limited to one chunk, also when most states survive.
+If none does, it is not contradicted, which 32 draws per state do not prove. With no failed state there it is not tested.
+This takes a rescue as the noise's because the same seed repeats an episode there; the 800-step reruns check that for
+every state counted.
 
 States of one task are not independent, so the p-value is too small if the failures sit on few tasks; the counts per
 task are given beside it.
 
-**Reported beside it (descriptive, none changes the reading).** (a) P1 with its exact interval, per task, and paired with
+**Reported beside it (descriptive).** (a) P1 with its exact interval, per task, and paired with
 the other three VLAs on the same 300 pairs. (b) States at 0 of 8 and at 0 of 32 (exact 95%) beside SmolVLA's 23 of 102,
 pi0's 5 of 153 and pi0.5's 0 of 15. (c) The census without the slow states. (d) The census on tasks 0, 1, 4, 6 and 7,
-where nothing but the noise changes between draws, and on tasks 2, 3, 5, 8 and 9, where LIBERO also moves a fixture (`week6/pi0_second_vla/fixture_check.txt`),
-so a rescue there need not be the noise's. (e) Successes per
+where nothing but the noise changes between draws, and on tasks 2, 3, 5, 8 and 9, where LIBERO also moves a fixture
+(`week6/xvla_third_vla/fixture_position.txt`, all ten tasks; earlier checks of some of them:
+`week6/pi0_second_vla/fixture_check.txt`, `week6/noise_reachability_step7_kaggle/fixture_check.txt`), so a rescue there need
+not be the noise's. (e) Successes per
 state, of 8 draws if one of the first 8 succeeded and of 32 otherwise.
 
 **Adapter check (changed before this run; the change is disclosed).** `check_step5a.py` stopped P1 run 1 because another
@@ -3497,6 +3511,11 @@ above 0.99 at 90%. With only 8 failed states: 0.26, 0.50 and 0.81.
 needs all 32 draws and every episode runs to its limit: with 27 failed states 864 census episodes and 27 reruns, about
 8 h with loading; with 57, about 17 h. So about 11 h in all is expected at most at the published rate, over two or more
 Colab sessions resumed from Google Drive.
+
+**Changed after the independent review of `11caf10` (2026-12-26), before any X-VLA census episode.** The run ends normally
+with 1-7 failed states (the notebook stopped as failed); "most are rescued" no longer credits the noise; the rule for the
+Sec. 4 sentence, which hung on that reading, is its own; the caveat for slow states; the explanation and sources of the
+fixture movement. The hypothesis, the primary test, its limits, the seeds and the episodes are unchanged.
 
 **Code.** `check_step5a.py` (the option and the added check);
 `analyze_xvla_census.py` (P1 through `analyze_xvla_p1`, screen order, both parts uncapped, the 800-step reruns, provenance,

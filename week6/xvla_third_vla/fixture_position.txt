@@ -1,0 +1,40 @@
+task 0, state 3, seed 71000, first episode of a process, against
+  the same again in another process: 0 of 29 bodies moved
+  the same as the fourth episode: 0 of 29 bodies moved
+  seed 81000, first episode: 0 of 29 bodies moved
+task 1, state 3, seed 71001, first episode of a process, against
+  the same again in another process: 0 of 29 bodies moved
+  the same as the fourth episode: 0 of 29 bodies moved
+  seed 81001, first episode: 0 of 29 bodies moved
+task 2, state 3, seed 71002, first episode of a process, against
+  the same again in another process: 0 of 30 bodies moved
+  the same as the fourth episode: 0 of 30 bodies moved
+  seed 81002, first episode: 5 of 30 bodies moved, most flat_stove_1_main 15.2 mm
+task 3, state 3, seed 71003, first episode of a process, against
+  the same again in another process: 0 of 31 bodies moved
+  the same as the fourth episode: 6 of 31 bodies moved, most white_cabinet_1_main 6.1 mm
+  seed 81003, first episode: 6 of 31 bodies moved, most white_cabinet_1_main 8.1 mm
+task 4, state 3, seed 71004, first episode of a process, against
+  the same again in another process: 0 of 26 bodies moved
+  the same as the fourth episode: 0 of 26 bodies moved
+  seed 81004, first episode: 0 of 26 bodies moved
+task 5, state 3, seed 71005, first episode of a process, against
+  the same again in another process: 0 of 26 bodies moved
+  the same as the fourth episode: 0 of 26 bodies moved
+  seed 81005, first episode: 1 of 26 bodies moved, most desk_caddy_1_main 14.3 mm
+task 6, state 3, seed 71006, first episode of a process, against
+  the same again in another process: 0 of 25 bodies moved
+  the same as the fourth episode: 0 of 25 bodies moved
+  seed 81006, first episode: 0 of 25 bodies moved
+task 7, state 3, seed 71007, first episode of a process, against
+  the same again in another process: 0 of 26 bodies moved
+  the same as the fourth episode: 0 of 26 bodies moved
+  seed 81007, first episode: 0 of 26 bodies moved
+task 8, state 3, seed 71008, first episode of a process, against
+  the same again in another process: 0 of 30 bodies moved
+  the same as the fourth episode: 5 of 30 bodies moved, most flat_stove_1_main 7.8 mm
+  seed 81008, first episode: 5 of 30 bodies moved, most flat_stove_1_main 19.1 mm
+task 9, state 3, seed 71009, first episode of a process, against
+  the same again in another process: 0 of 27 bodies moved
+  the same as the fourth episode: 2 of 27 bodies moved, most microwave_1_microdoorroot 3.3 mm
+  seed 81009, first episode: 2 of 27 bodies moved, most microwave_1_microdoorroot 11.0 mm

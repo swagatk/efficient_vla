@@ -16,7 +16,8 @@ constant-noise test). Standard library only.
                                        state at 0 of 8
 
 Reading (one primary test): k of the n failed states at 0 of 32 against one half, exact one-sided binomial, 0.05 on each
-side. Everything else is descriptive.
+side. A rescue is one by a new draw; only on tasks 0, 1, 4, 6 and 7 is the noise all that a draw changes, so the paper's
+Sec. 4 sentence is judged on those tasks alone. Everything else is descriptive.
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ import analyze_pi05_p1 as p5  # noqa: E402
 import analyze_pi0_main as a  # noqa: E402
 import analyze_smolvla_census as m  # noqa: E402
 import analyze_xvla_p1 as x  # noqa: E402
-from analyze_pi0_main import _base_eval, _require  # noqa: E402
+from analyze_pi0_main import _base_eval  # noqa: E402
 from analyze_step7 import clopper_pearson  # noqa: E402
 from analyze_step12 import _rows  # noqa: E402
 from analyze_step15 import ids_spec  # noqa: E402
@@ -40,7 +41,7 @@ from analyze_step15 import ids_spec  # noqa: E402
 ALPHA = 0.05
 SLOW_STEPS = 800                                 # lerobot's docs run X-VLA this long
 FIXTURE_TASKS = tuple(sorted(a.SCENE_VARIES))    # LIBERO moves a fixture between draws: 2, 3, 5, 8, 9
-SAME_SEED_MOVES = (3, 8, 9)                      # it moves even under the same seed (week6/pi0_second_vla/fixture_check.txt)
+SAME_SEED_MOVES = (3, 8, 9)                      # also by the episode's position in its process (week6/xvla_third_vla/fixture_position.txt)
 SLOW, FAILED, NOT_REPEATED = "slow", "failed", "not repeated"
 # SmolVLA's committed census run (sha256-checked): its P1 on the same 300 pairs and its census.
 SMOL_ROOT = a.REPO_ROOT / "week6" / "smolvla_census" / "run1"
@@ -96,7 +97,7 @@ def slow_dir(root, task: int, state: int) -> Path:
 
 def slow_status(root, task: int, state: int) -> str:
     """SLOW (succeeds after step 520), FAILED, or NOT_REPEATED (succeeds by step 520, where P1 failed under the same seed:
-    only possible where a fixture moves under the same seed; an error on the other tasks)."""
+    only possible where the fixture also depends on the episode's position in its process; an error on the other tasks)."""
     path = slow_dir(root, task, state) / "per_episode_base.csv"
     if not path.exists():
         raise ValueError(f"slow {task}/{state} has not run; finish the run")
@@ -165,17 +166,45 @@ def half_tail(k: int, n: int) -> float:
 def rule(k: int, n: int) -> dict:
     """The protocol's reading: ``k`` of ``n`` failed states at 0 of 32."""
     if n < x.MIN_FAILED:
-        return {"read": False, "reading": f"{n} failed states (< {x.MIN_FAILED}): X-VLA fails too rarely here for the question"}
+        return {"read": False, "kind": "too few", "reading": f"{n} failed states (< {x.MIN_FAILED}): X-VLA fails too rarely here for the question"}
     up, down = half_tail(k, n), half_tail(n - k, n)
     out = {"read": True, "p_most_survive": up, "p_most_rescued": down}
     if up <= ALPHA:
-        out["reading"] = "most survive: the hypothesis holds (X-VLA's failed states stay failed under 32 new draws)"
+        out["kind"] = "most survive"
+        out["reading"] = "most survive: the hypothesis holds (most of X-VLA's failed states fail all 32 new draws)"
     elif down <= ALPHA:
-        out["reading"] = ("most are rescued: the hypothesis fails; a one-chunk spread near zero does not mean the noise "
-                          "cannot help over an episode")
+        out["kind"] = "most are rescued"
+        out["reading"] = ("most are rescued by a new draw: the hypothesis fails (on tasks "
+                          + ", ".join(map(str, FIXTURE_TASKS)) + " a new draw also moves a fixture)")
     else:
-        out["reading"] = "not shown either way"
+        out["kind"] = out["reading"] = "not shown either way"
     return out
+
+
+def slow_caveat(all_states: dict, without_slow: dict) -> str:
+    """Added to the reading if leaving out the slow states would change it, else empty."""
+    r, w = (rule(q["at_0_of_32"], q["failed"]) for q in (all_states, without_slow))
+    if r["kind"] == w["kind"]:
+        return ""
+    return (f"; CAVEAT: without the {all_states['failed'] - without_slow['failed']} slow states it is "
+            f"{without_slow['at_0_of_32']} of {without_slow['failed']}, {w['kind']}"
+            + ("" if w["read"] else " to read"))
+
+
+def section4(states, res: dict) -> dict:
+    """The paper's Sec. 4 sentence (no choice of noise can help when the spread is near zero) against the failed states
+    of the tasks where nothing but the noise changes between draws: one rescue contradicts it."""
+    fixed = [k for k in states if k[0] not in FIXTURE_TASKS]
+    rescued = [k for k in fixed if res[k][0] > 0]
+    if rescued:
+        text = (f"withdraw it or limit it to one chunk: {len(rescued)} of {len(fixed)} failed states rescued where only the "
+                "noise changes (" + ", ".join(f"{t}/{s}" for t, s in rescued) + ")")
+    elif fixed:
+        text = (f"not contradicted: 0 of {len(fixed)} failed states rescued where only the noise changes (32 draws each do "
+                "not prove it)")
+    else:
+        text = "not tested: no failed state where only the noise changes"
+    return {"failed": len(fixed), "rescued": [list(k) for k in rescued], "text": text}
 
 
 # ---- beside the other VLAs ----------------------------------------------------------------------------------------
@@ -230,7 +259,8 @@ def analyse(root) -> dict:
     out["states"] = [{"task": t, "state": s, "successes": res[(t, s)][0], "draws": res[(t, s)][1],
                       "rerun_800": status[(t, s)]} for t, s in order]
     out["rule"] = rule(c["at_0_of_32"], c["failed"])
-    out["reading"] = out["rule"]["reading"]
+    out["reading"] = out["rule"]["reading"] + slow_caveat(c, out["subsets"]["without the slow states"])
+    out["section4"] = section4(order, res)
     return out
 
 
@@ -272,6 +302,8 @@ def format_report(r: dict) -> str:
     if r.get("rule", {}).get("read"):
         lines.append(f"against one half, exact one-sided p: most survive {r['rule']['p_most_survive']:.3g}, most rescued "
                      f"{r['rule']['p_most_rescued']:.3g} (at {ALPHA} each; states of one task are not independent)")
+    if "section4" in r:
+        lines.append(f"SEC. 4 SENTENCE: {r['section4']['text']}")
     lines.append(f"READING: {r['reading']}")
     return "\n".join(lines)
 
@@ -282,14 +314,15 @@ def gate(root, which: str) -> tuple[dict, bool]:
     if which == "harness":
         h = p5.harness(root)
         return h, h["passes"]
+    g = x.p1_summary(p5.p1_rows(root))
+    order = m.screen_order(root) if g["passes"] and g["p2_may_run"] else []    # too few failures: nothing more to run
     if which == "p1":
-        g = x.p1_summary(p5.p1_rows(root))
-        order = m.screen_order(root) if g["passes"] and g["p2_may_run"] else []
         return {"p1": g, "screen": [list(k) for k in order],
                 "slow_seed": {f"{t}/{s}": a.p1_seed(t) for t, s in order},
                 "screen1": {f"{t}/{s}": ids_spec(a.screen_ids(order, t, s, 1)) for t, s in order},
                 "screen2": {f"{t}/{s}": ids_spec(a.screen_ids(order, t, s, 2)) for t, s in order}}, g["passes"]
-    order = m.screen_order(root)
+    if not g["passes"]:
+        raise ValueError(f"P1 {g['successes']} of {g['episodes']} is below {x.P1_MIN}")
     if which == "slow":
         return {"slow": {f"{t}/{s}": slow_status(root, t, s) for t, s in order}}, True
     return {"second": [list(k) for k in m.zero_of_8(root, order)]}, True

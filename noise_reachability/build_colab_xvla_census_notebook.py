@@ -132,8 +132,8 @@ if HARNESS_DONE and not FAILURE:
 md(f"""
 ## 11. Every P1 failure again with its P1 seed and {c.SLOW_STEPS} steps: is it slow?
 
-A state that succeeds only after step 520 is reported as slow. A success by step 520 stops the run on the tasks where nothing
-but the noise can change (P1 failed there with the same seed).
+A state that succeeds only after step 520 is reported as slow. A success by step 520 stops the run on the tasks where the
+same seed gives the same scene (P1 failed there with that seed).
 """)
 code('''
 SLOW_DONE = False
