@@ -1,0 +1,11 @@
+Reading: most survive if k of n failed states at 0 of 32 has one-sided exact p <= 0.05 against one half
+  n = 8: 'most survive' needs k >= 7, 'most rescued' k <= 1; P('most survive') at true share 60%: 0.11, 70%: 0.26, 80%: 0.50, 90%: 0.81
+  n = 15: 'most survive' needs k >= 12, 'most rescued' k <= 3; P('most survive') at true share 60%: 0.09, 70%: 0.30, 80%: 0.65, 90%: 0.94
+  n = 27: 'most survive' needs k >= 19, 'most rescued' k <= 8; P('most survive') at true share 60%: 0.18, 70%: 0.58, 80%: 0.93, 90%: 1.00
+  n = 40: 'most survive' needs k >= 26, 'most rescued' k <= 14; P('most survive') at true share 60%: 0.32, 70%: 0.81, 80%: 0.99, 90%: 1.00
+  n = 57: 'most survive' needs k >= 36, 'most rescued' k <= 21; P('most survive') at true share 60%: 0.37, 70%: 0.90, 80%: 1.00, 90%: 1.00
+Cost upper estimate after P1 (every state at 0 of 8, every episode at its limit):
+  27 failed states: 864 census episodes + 27 reruns, 5.2 h episodes + 3.0 h loading = 8.2 h
+  57 failed states: 1824 census episodes + 57 reruns, 10.9 h episodes + 6.4 h loading = 17.4 h
+Last screen id at 57 failed states: 82271
+Run 1, X-VLA: 30 observations; distinct commanded chunks of 32 noises: min 32, max 32

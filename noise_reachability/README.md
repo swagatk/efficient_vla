@@ -3421,3 +3421,85 @@ predicts about as well as the hand's. *Checks* (`CHECK.txt`): the report reprodu
 files agrees. *Correction:* the protocol expected T2's null mean a little under 0.5; it is 0.509 (why was not
 examined); the test compares with the permutations, so nothing changes. The protocol's cost line said one process per
 GPU; the notebook ran two.
+
+## Diagnostic: X-VLA's base run and census (DRAFT 2026-12-26; fixed at the commit its notebook is pinned to, before any episode)
+
+*Why.* X-VLA was closed on 2026-12-20 (the user's decision, "X-VLA: how much does the noise move the actions?"): one
+chunk's noise moves its hand a median 0.033 mm, so a noise search would mostly sample simulated contact. The full paper
+therefore has no success rate and no census for one of its four VLAs. This reopens X-VLA for those two measurements
+only, on the other three VLAs' rule. **No constant-noise test (P3) is run, whatever the census gives**: the reason for
+closing it still holds.
+
+*What the census can show.* If the noise hardly matters over a whole episode, a failed state should stay failed under new
+draws, so X-VLA would have a high share at 0 of 32 and look like the best candidate for constant noise on the census
+alone, while its spread says that no noise can help. That would show why the diagnostic needs both measurements. The
+opposite result counts against the first one: a one-chunk spread near zero would not mean that the noise is harmless over
+an episode (small differences can grow through contact).
+
+**Hypothesis, stated now.** Most of X-VLA's failed states are at 0 of 32. It was written after the spread of 30
+observations was known and before any X-VLA episode outcome in this setup.
+
+**Policy.** As in "Third VLA: X-VLA, P1": `lerobot/xvla-libero` at `8e6aeef01f634f5d3b5be4340328f19cc2c25a65`,
+`--rename_map '{}'`, absolute control (checked in the simulator after every reset), `n_action_steps=10`, 520 steps, hard
+resets, tokenizer `facebook/bart-large` at `cb48c1365b`, domain id 3, lerobot `b6ec006`, Colab NVIDIA L4 only, two
+processes at once.
+
+**P1, base run.** That section's P1 unchanged: tasks 0-9 x init states 0-29 x one `sampled` episode, seed 71000 + t (the
+same 300 (task, state, seed) as the other VLAs). *Gate:* at least 243 of 300 (81.0%), else the stack is checked before
+anything else (FAIL-006). *Then:* the census runs only if at least 8 states fail; with fewer the reading is "X-VLA fails
+too rarely here for the question". Its harness runs first in every session, unchanged.
+
+**Census.** *First part:* every P1 failed state, no cap, in pi0's order (rounds over the tasks, lowest state first), 8
+`sampled` episodes through `deep_noise_search.py`, ids 80000 + 40i + j (j = 0-7). *Second part:* 24 more (j = 8-31) on
+**every** state at 0 of 8. SmolVLA's and pi0's cap of 40 is dropped because most states are expected to need this part;
+neither of their runs reached it, so the counts stay comparable. The P1 episode is not one of the 32. At most 57 states
+can fail under the gate, so the last id is 82271, below P3's ids.
+
+**Slow or failed? (new, X-VLA only).** lerobot's docs run X-VLA for 800 steps. A state it solves only after step 520
+fails every draw here because it is slow, not because the noise is weak. The planned count of P1 failures at the step
+limit cannot show this, since a failed episode normally runs to the limit. So each P1 failed state is rerun once with
+its P1 seed and `--max_steps 800`, in its own folder, before the census. A state is *slow* if this rerun succeeds after step 520. The rerun
+should repeat P1's first 520 steps; on tasks 3, 8 and 9 it may not, because a fixture moves even under the same seed. A
+success at or before step 520 is reported as "not repeated" and is not slow. On tasks 0, 1, 2, 4, 5, 6 and 7 it stops the
+analysis until it is explained. Slow states stay in the census.
+
+**Reading, stated now (one primary test; k of the n failed states at 0 of 32; exact one-sided binomial against one half,
+0.05 on each side).**
+- *Most survive:* k significantly above one half (n = 27: k >= 19). The hypothesis holds.
+- *Most are rescued:* k significantly below one half (n = 27: k <= 8). The hypothesis fails, and the paper's sentence that
+  no choice of noise can help when the spread is near zero (Sec. 4) must be withdrawn or limited to one chunk.
+- *Otherwise:* not shown either way; the share and its interval are given.
+
+States of one task are not independent, so the p-value is too small if the failures sit on few tasks; the counts per
+task are given beside it.
+
+**Reported beside it (descriptive, none changes the reading).** (a) P1 with its exact interval, per task, and paired with
+the other three VLAs on the same 300 pairs. (b) States at 0 of 8 and at 0 of 32 (exact 95%) beside SmolVLA's 23 of 102,
+pi0's 5 of 153 and pi0.5's 0 of 15. (c) The census without the slow states. (d) The census on tasks 0, 1, 4, 6 and 7,
+where nothing but the noise changes between draws, and on tasks 2, 3, 5, 8 and 9, where LIBERO also moves a fixture (`week6/pi0_second_vla/fixture_check.txt`),
+so a rescue there need not be the noise's. (e) Successes per
+state, of 8 draws if one of the first 8 succeeded and of 32 otherwise.
+
+**Adapter check (changed before this run; the change is disclosed).** `check_step5a.py` stopped P1 run 1 because another
+`full` noise changed the chunk by 0.000586, under its 0.001. That limit is there to catch a noise that never reaches the
+model. It is not needed for that on X-VLA: a fixed noise repeats bit for bit, so any difference comes from the noise, and
+in the sensitivity run all 32 noises gave different commands at each of the 30 observations. The limit becomes an option,
+`--min_noise_change`, default 0.001 (unchanged for the other VLAs), set to **0.0001** for X-VLA, the limit the script already
+uses for jitter. *This value was chosen after seeing 0.000586*, so passing it is no evidence about sensitivity. All other
+checks stay. P1 and the census run `sampled` episodes, which install no fixed noise, so one check is added for them: two
+torch seeds must give different `sampled` chunks.
+
+**Power (an estimate, `week6/xvla_third_vla/census_design.txt`; states taken as independent).** At the published 91.0%,
+about 27 states fail; "most survive" is then reached with probability 0.58 if the true share is 70%, 0.93 at 80% and
+above 0.99 at 90%. With only 8 failed states: 0.26, 0.50 and 0.81.
+
+**Cost (an estimate from pi0's times; X-VLA is smaller and has not been timed).** P1 under 3 h. Then, if every state
+needs all 32 draws and every episode runs to its limit: with 27 failed states 864 census episodes and 27 reruns, about
+8 h with loading; with 57, about 17 h. So about 11 h in all is expected at most at the published rate, over two or more
+Colab sessions resumed from Google Drive.
+
+**Code.** `check_step5a.py` (the option and the added check);
+`analyze_xvla_census.py` (P1 through `analyze_xvla_p1`, screen order, both parts uncapped, the 800-step reruns, provenance,
+the reading and the descriptive tables); `build_colab_xvla_census_notebook.py` writing `colab_xvla_census.ipynb` (Google Drive
+`efficient_vla_runs/xvla_census/run1`, resumable); tests for each. `eval_noise_selection.py` and `deep_noise_search.py`
+run unchanged. One real X-VLA episode through each of them comes before the long run.

@@ -6,6 +6,10 @@
 3. The same noise reaches every inference: two inferences on one observation give the same chunk.
 4. With a fixed noise the environment seed changes nothing (the chunk is the same after a reset with another seed),
    and jitter does change the chunk: why hits are confirmed by jitter and not by reruns.
+5. With no fixed noise (`sampled` episodes) two torch seeds give different chunks.
+
+``--min_noise_change`` is the least change another noise must make (item 2). Its default is every VLA's but X-VLA's, whose
+chunk moves less (README.md, "Diagnostic: X-VLA's base run and census").
 
 Exit code 1 if a check fails. Run from the repo root with the repo root on PYTHONPATH (FAIL-003).
 """
@@ -33,7 +37,11 @@ def main(argv=None) -> int:
     p.add_argument("--scene_varies", action="store_true",
                    help="task 8: the stove's pose is not fixed by the init state, so the check on the environment seed "
                         "is reported and not required (README.md, step 7)")
+    p.add_argument("--min_noise_change", type=float, default=1e-3,
+                   help="another fixed noise must change the chunk by more than this (max |diff|)")
     args = p.parse_args(argv)
+    if not args.min_noise_change > 0:
+        p.error("--min_noise_change must be above 0: at 0 the check would pass on rounding alone")
     if "robosuite_mujoco_patch" not in sys.modules:
         raise SystemExit("robosuite_mujoco_patch is not loaded: run with the repo root on PYTHONPATH (FAIL-003)")
 
@@ -72,6 +80,7 @@ def main(argv=None) -> int:
         cfg = policy.config
         shape = (1, cfg.chunk_size, cfg.max_action_dim)
         base_chunk = chunk(11)
+        check("sampled: two torch seeds give different chunks", not torch.equal(chunk(12), base_chunk))
         seed_everything(11)
         drawn = model.sample_noise(shape, torch.device(device))
         same = with_noise(drawn, 99)
@@ -83,7 +92,8 @@ def main(argv=None) -> int:
             check(f"{family}: repeats across torch seeds", torch.equal(a, b))
             c = with_noise(make_noise(family, 1, cfg.chunk_size, cfg.max_action_dim), 1)
             diff = float((a - c).abs().max())
-            check(f"{family}: another noise changes the chunk", diff > 1e-3, f"max |diff| {diff:.3g}")
+            check(f"{family}: another noise changes the chunk", diff > args.min_noise_change,
+                  f"max |diff| {diff:.3g} (more than {args.min_noise_change:g} needed)")
         z = make_noise("full", 0, cfg.chunk_size, cfg.max_action_dim)
         install_fixed_noise(policy, z)
         try:

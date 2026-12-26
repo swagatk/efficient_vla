@@ -43,19 +43,22 @@ MAX_STEPS = 520
 
 # ---- provenance ---------------------------------------------------------------------------------------------------
 
-def check_provenance(root) -> dict:
+def check_provenance(root, check=None, max_steps=None) -> dict:
     """pi0.5 P1's checks (one commit, clean trees, L4 only, n_action_steps 10, 520 steps, rename_map {}, one package
     set, one policy path, P1's folders and settings), with X-VLA at its revision and absolute control in every
-    record."""
+    record. ``check(root, file, record)`` replaces P1's folder check and ``max_steps(root, file)`` gives a folder's step
+    limit (analyze_xvla_census passes both; default 520 everywhere)."""
+    check = p5.check_settings if check is None else check
     records = []
     for f in sorted(Path(root).rglob("provenance.jsonl")):
         for line in open(f):
             r = json.loads(line)
-            p5.check_settings(root, f, r)
+            check(root, f, r)
+            limit = MAX_STEPS if max_steps is None else max_steps(root, f)
             stg = r["settings"]
             flags = [r[k] for k in a.DIRTY_KEYS if k in r]
             _require(r.get("git_dirty") is False and flags and all(v is False for v in flags), f, "a dirty tree")
-            _require(stg["n_action_steps"] == 10 and stg["max_steps"] == 520, f, "n_action_steps or max_steps")
+            _require(stg["n_action_steps"] == 10 and stg["max_steps"] == limit, f, "n_action_steps or max_steps")
             _require(stg.get("rename_map") == {}, f, f"rename_map {stg.get('rename_map')}")
             _require(bool(r.get("gpus")) and all(g == GPU for g in r["gpus"]), f, f"GPUs {r.get('gpus')}")
             _require(str(stg["policy_path"]).rstrip("/").endswith(POLICY_SNAPSHOT), f, f"policy {stg['policy_path']}")
