@@ -3538,3 +3538,56 @@ result of the run was seen).** Nothing that the run executes changes, nor the hy
 3. *Fewer than 8 failed states.* No draw is run, so the Sec. 4 sentence is not tested either; the report has no line on it.
 4. *Slow states* that are rescued on those tasks count against the sentence, as "any failed state" says; they are named when
    the result is written up.
+
+## Diagnostic: does X-VLA repeat an episode on the L4? (DRAFT 2026-12-27; fixed at the commit its notebook is pinned to, before any episode)
+
+*Why.* Run 1 of the X-VLA census stopped at its 800-step reruns, as the protocol says: task 2 state 5 failed in P1 and
+succeeded at step 315 in its rerun with the same seed, on a task where the same seed gives the same scene. No census draw
+was run. On a local RTX 4090 the same state succeeds at step 307 with bit-identical chunks, actions and simulator states
+when it runs alone, again alone, and sixth in its process as in P1, also with two processes at once. So neither its position
+nor what earlier episodes leave behind explains it there. The cause on the L4 is not known; GPU arithmetic that
+does not repeat exactly is a guess.
+
+*What it decides.* Not the census's primary test, whose draws are new episodes. It decides how to treat the slow check
+(which takes a rerun to repeat P1) and the Sec. 4 rule (which takes a rescue on tasks 0, 1, 4, 6 and 7 as the noise's).
+
+**Hypothesis, stated now.** Some repeats on the L4 differ, and the first difference is in the model's chunk, with the
+simulator state, images, inputs and random state before it equal.
+
+**Episodes.** P1's own: `sampled`, seed 71000 + t, 520 steps, run 1's policy, settings and environment, L4 only, each job one
+new process. `replay_trace.py` runs them like `eval_noise_selection.py` and records sha256 values of the scene, simulator
+states, images, model inputs, random state, chunks and actions. Reading them slows an episode a little and changes no
+number in it.
+
+| Jobs | Episodes | Runs per state |
+|---|---|---|
+| `alone_1-6`: task 2 state 5, first in its process; 1-2 with nothing beside them, 3-6 two at once | 6 | 12 for 2/5, with the next row |
+| `p1order_1-6`: task 2 states 0-5 in P1's order; 1-2 with nothing beside them, 3-4 at once, 5-6 each beside task 3 as in P1 | 36 | 6 (2/5: 12) |
+| `task3_1-2`: task 3 states 0-5, the same positions | 12 | 2 |
+| `task<t>_1-2`, t = 0, 1, 4, 6, 7: states 0-5, both at once | 60 | 2 |
+| `probe_1-2`: 2/5, every inference and both camera images computed 5 more times in the same process | 2 | not compared |
+
+114 compared episodes of 42 states, so 72 repeats. *Non-repeat:* a run whose trace is not bit for bit that of the largest
+group of identical runs of its state. For each one the report names the first thing that differs (scene, reset, simulation,
+rendering, preprocessing, random state, model, action) and its size. If no repeat differs, the true rate is below 5.0%
+(exact two-sided 95%, repeats taken as independent).
+
+**Reading, stated now.**
+- *Not repeatable:* at least one non-repeat, or a difference in the probes. The first differences say where it starts.
+- *Repeatable within this run only:* no non-repeat, but a state's success or steps differ from run 1's (for 2/5: from both of
+  its outcomes there). Then sessions or machines differ, not runs of one session.
+- *Repeatable here:* neither. Run 1's event did not come back and stays unexplained; a rate below about 5% is not excluded.
+
+**What follows.** Whatever the reading, no census draw is run before a dated amendment to the census protocol, which the
+user decides on. Proposed now, before any result: P1's outcome of 2/5 stays as it is; a rerun that succeeds by step 520 is
+reported as "not repeated" on every task and no longer stops the run. If X-VLA is not repeatable, a rescue on tasks
+0, 1, 4, 6 and 7 counts against the Sec. 4 sentence only if the rescuing draw succeeds in 3 of 3 replays and the P1 seed
+fails in 3 of 3; otherwise the replay rule of 2026-12-26 stays.
+
+**Cost.** About 1 to 1.5 h on a Colab L4 with the set-up (an estimate from run 1's episode times), one session.
+
+**Code.** `replay_trace.py`, `analyze_xvla_repeat.py` (the jobs, provenance and settings checks, comparison, reading),
+`build_colab_xvla_repeat_notebook.py` writing `colab_xvla_repeat.ipynb` (Google Drive `efficient_vla_runs/xvla_repeat/run1`;
+the census's folder is not touched), run 1's outcomes in `week6/xvla_third_vla/repeat_reference.csv` (from
+`xvla_census_results.zip`, sha256 `bd7ceeba9291be8ee11e8ba2176fa3e2699de5d080aaa9f6f08b0ab0756bdac1`, by
+`repeat_reference.py`), and tests for each.
