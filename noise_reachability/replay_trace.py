@@ -17,6 +17,7 @@ back, but this is not P1's episode any more, so a probe's trace is not compared 
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -159,7 +160,8 @@ def numeric_settings() -> dict:
     import torch
 
     cpu = [q.split(":", 1)[1].strip() for q in open("/proc/cpuinfo") if q.startswith("model name")]
-    return {"torch": torch.__version__, "cuda": torch.version.cuda, "cudnn": torch.backends.cudnn.version(),
+    smi = subprocess.run(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"], capture_output=True, text=True)
+    return {"driver": smi.stdout.split(), "torch": torch.__version__, "cuda": torch.version.cuda, "cudnn": torch.backends.cudnn.version(),
             "cudnn_benchmark": torch.backends.cudnn.benchmark, "cudnn_deterministic": torch.backends.cudnn.deterministic,
             "deterministic_algorithms": torch.are_deterministic_algorithms_enabled(),
             "allow_tf32": torch.backends.cuda.matmul.allow_tf32, "cpu": cpu[0] if cpu else None, "cpu_threads": len(cpu)}

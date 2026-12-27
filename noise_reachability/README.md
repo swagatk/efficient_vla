@@ -3544,7 +3544,8 @@ result of the run was seen).** Nothing that the run executes changes, nor the hy
 *Why.* Run 1 of the X-VLA census stopped at its 800-step reruns, as the protocol says: task 2 state 5 failed in P1 and
 succeeded at step 315 in its rerun with the same seed, on a task where the same seed gives the same scene. No census draw
 was run. On a local RTX 4090 the same state succeeds at step 307 with bit-identical chunks, actions and simulator states
-when it runs alone, again alone, and sixth in its process as in P1, also with two processes at once. So neither its position
+when it runs alone, again alone, and sixth in its process as in P1, also with two processes at once (these files are kept
+outside the repo, with the archived run 1). So neither its position
 nor what earlier episodes leave behind explains it there. The cause on the L4 is not known; GPU arithmetic that
 does not repeat exactly is a guess.
 
@@ -3562,21 +3563,28 @@ number in it.
 | Jobs | Episodes | Runs per state |
 |---|---|---|
 | `alone_1-6`: task 2 state 5, first in its process; 1-2 with nothing beside them, 3-6 two at once | 6 | 12 for 2/5, with the next row |
-| `p1order_1-6`: task 2 states 0-5 in P1's order; 1-2 with nothing beside them, 3-4 at once, 5-6 each beside task 3 as in P1 | 36 | 6 (2/5: 12) |
+| `p1order_1-6`: task 2 states 0-5 in P1's order; 1-2 with nothing beside them, 3-4 at once, 5-6 each beside task 3, P1's neighbour (there it started 95 s later, here 5 s) | 36 | 6 (2/5: 12) |
 | `task3_1-2`: task 3 states 0-5, the same positions | 12 | 2 |
 | `task<t>_1-2`, t = 0, 1, 4, 6, 7: states 0-5, both at once | 60 | 2 |
 | `probe_1-2`: 2/5, every inference and both camera images computed 5 more times in the same process | 2 | not compared |
 
 114 compared episodes of 42 states, so 72 repeats. *Non-repeat:* a run whose trace is not bit for bit that of the largest
 group of identical runs of its state. For each one the report names the first thing that differs (scene, reset, simulation,
-rendering, preprocessing, random state, model, action) and its size. If no repeat differs, the true rate is below 5.0%
-(exact two-sided 95%, repeats taken as independent).
+rendering, preprocessing, random state, model, action) and its size. If no repeat differs, the true rate over
+these states is below 5.0% (exact two-sided 95%, repeats taken as independent), but for 2/5 alone, 11 repeats, only below
+28.5%. The report gives both. *Labels:* "simulation" includes what is not recorded (solver warm start, controller), and
+"preprocessing" the robot-state observation.
+
+**One machine.** All jobs run on one Colab machine (host, CPU, GPU driver and library versions); the analysis refuses two,
+because a difference between machines would pass for one between runs. If a resumed session gets another machine, the
+notebook sets the earlier jobs aside and runs all of them again.
 
 **Reading, stated now.**
 - *Not repeatable:* at least one non-repeat, or a difference in the probes. The first differences say where it starts.
 - *Repeatable within this run only:* no non-repeat, but a state's success or steps differ from run 1's (for 2/5: from both of
-  its outcomes there). Then sessions or machines differ, not runs of one session.
-- *Repeatable here:* neither. Run 1's event did not come back and stays unexplained; a rate below about 5% is not excluded.
+  its outcomes there). Then sessions or machines differ, not runs on one machine.
+- *Repeatable here:* neither. Run 1's event did not come back and stays unexplained; a rate below about 5%
+  over these states, or 28% for 2/5, is not excluded.
 
 **What follows.** Whatever the reading, no census draw is run before a dated amendment to the census protocol, which the
 user decides on. Proposed now, before any result: P1's outcome of 2/5 stays as it is; a rerun that succeeds by step 520 is
@@ -3591,3 +3599,6 @@ fails in 3 of 3; otherwise the replay rule of 2026-12-26 stays.
 the census's folder is not touched), run 1's outcomes in `week6/xvla_third_vla/repeat_reference.csv` (from
 `xvla_census_results.zip`, sha256 `bd7ceeba9291be8ee11e8ba2176fa3e2699de5d080aaa9f6f08b0ab0756bdac1`, by
 `repeat_reference.py`), and tests for each.
+
+**Changed after the independent review (2026-12-27), before any episode.** The one-machine rule, the separate rate for 2/5,
+and wording. The episodes, hypothesis and readings are unchanged.

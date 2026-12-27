@@ -171,3 +171,40 @@ def test_prepare_refuses_a_used_folder_and_too_many_episodes(tmp_path):
         rt.prepare(rt.parse_args([*args, "--init_states", "0-5", "--output_dir", str(out)]))
     with pytest.raises(SystemExit, match="episodes per process"):
         rt.prepare(rt.parse_args([*args, "--init_states", "0-10", "--output_dir", str(tmp_path / "c")]))
+
+
+def test_main_runs_p1s_episode(tmp_path, monkeypatch):
+    """What main passes on: P1's settings, the seed, a policy reset before every episode, the states in order."""
+    import vla_core.envs
+    import vla_core.evaluation
+    import vla_core.policy
+    import vla_core.provenance
+    calls = []
+    env = types.SimpleNamespace(task_description="task", close=lambda: calls.append("close"))
+    base = types.SimpleNamespace(reset=lambda: calls.append("reset"), act=lambda o, t: ((o, t), None),
+                                 policy=types.SimpleNamespace(model=types.SimpleNamespace(sample_actions=None)))
+    monkeypatch.setattr(rt, "require_mujoco_patch", lambda: None)
+    monkeypatch.setattr(rt.Recorder, "write", lambda self, out, images, head: calls.append((str(images), head)))
+    monkeypatch.setattr(vla_core.provenance, "collect", lambda root, settings: {"settings": settings})
+    monkeypatch.setattr(vla_core.policy, "policy_control_mode", lambda p: "absolute")
+    monkeypatch.setattr(vla_core.envs, "libero_env_config", lambda task, **k: calls.append((task, k)) or "cfg")
+    monkeypatch.setattr(vla_core.envs, "make_libero_env", lambda cfg: env)
+    monkeypatch.setattr(vla_core.policy, "load_base_policy", lambda path, cfg, device, **k: calls.append((path, cfg, k)) or base)
+
+    def run_episode(e, state, seed, choose, max_steps, on_step, on_reset, control_mode):
+        calls.append(("episode", e is env, state, seed, choose("obs"), max_steps, control_mode))
+        return {"success": state == 1, "steps": 7}
+    monkeypatch.setattr(vla_core.evaluation, "run_episode", run_episode)
+    out = tmp_path / "o"
+    assert rt.main(["--task_id", "2", "--init_states", "0-1", "--seed", "71002", "--output_dir", str(out), "--images_dir", "i",
+                    "--policy_path", "p"]) == 0
+    assert calls[:2] == [(2, {"episode_length": 520, "hard_reset": True, "control_mode": "absolute"}),
+                         ("p", "cfg", {"n_action_steps": 10, "rename_map": {}})]
+    head = {"task_id": 2, "seed": 71002}
+    assert calls[2:] == ["reset", ("episode", True, 0, 71002, ("obs", "task"), 520, "absolute"),
+                         ("i", {**head, "init_state": 0, "position": 1, "success": 0, "steps": 7}),
+                         "reset", ("episode", True, 1, 71002, ("obs", "task"), 520, "absolute"),
+                         ("i", {**head, "init_state": 1, "position": 2, "success": 1, "steps": 7}), "close"]
+    record = json.loads((out / "provenance.jsonl").read_text())
+    assert record["control_mode"] == "absolute" and {"driver", "cpu", "torch", "cudnn_benchmark"} <= set(record["numeric"])
+    assert json.loads((out / "done.json").read_text()) == {"init_states": [0, 1]}

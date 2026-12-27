@@ -26,7 +26,7 @@ assert args.images_dir.endswith("/xvla_repeat_images/" + name)
 states, out = rt.prepare(args)
 with open(os.environ["FAKE_ORDER"], "a") as f:
     f.write(name + "\\n")
-rec = h.provenance({{"task": 0, "states": "", "probe": 0}}, git_commit=os.environ["FAKE_COMMIT"])
+rec = h.provenance({{"task": 0, "states": "", "probe": 0}}, git_commit=os.environ["FAKE_COMMIT"], host=os.environ.get("FAKE_HOST", os.uname().nodename))
 rec["settings"] = vars(args)
 (out / "provenance.jsonl").write_text(json.dumps(rec) + "\\n")
 if name == os.environ.get("FAKE_CRASH"):
@@ -94,11 +94,26 @@ def test_a_crash_then_a_resumed_session(tmp_path, built, capsys):
     assert ns["FAILURE"] is None and ns["ALL_DONE"]
     names = [n for stage in r.STAGES[6:] for n in stage]                  # the whole pair again, nothing before it
     assert sorted(order) == sorted(names) and set(order[:2]) == {"p1order_3", "p1order_4"}
-    assert {p.name for p in (root / "runs").glob("_aborted_*")} == {"_aborted_p1order_3_session1", "_aborted_p1order_4_session1"}
+    aborted = sorted(p.name for p in (root / "runs").glob("_aborted_*"))
+    assert len(aborted) == 2 and aborted[0].startswith("_aborted_p1order_3_session1_") and aborted[1] == "_aborted_p1order_4_session1"
     report = (root / "xvla_repeat_report.txt").read_text()
     assert "non-repeats: 0 of 72" in report and "READING: repeatable here" in report and ref in report
     ns, order = session(cells, root, tmp_path, ref)                       # nothing left
     assert ns["ALL_DONE"] and ns["FAILURE"] is None and order == []
+
+
+@pytest.mark.slow
+def test_another_machine_starts_again_and_a_failed_stage_cell_can_be_run_again(tmp_path, built):
+    cells, ref = built
+    root = tmp_path / "run"
+    session(cells, root, tmp_path, ref, FAKE_CRASH="alone_3", FAKE_HOST="other")
+    ns, order = session(cells, root, tmp_path, ref, FAKE_CRASH="alone_2")
+    assert order == ["alone_1", "alone_2"]                               # from the start, not from stage 5
+    assert (root / "other_machine_session1" / "p1order_2" / "done.json").exists()
+    ns["RUN_ENV"]["FAKE_CRASH"] = "p1order_1"
+    ns["FAILURE"] = None
+    exec(cell(cells, "ALL_DONE = False\n"), ns)                          # the same session, that cell alone
+    assert ns["FAILURE"].startswith("stage 3 failed") and (root / "runs" / "alone_2" / "done.json").exists()
 
 
 @pytest.mark.slow

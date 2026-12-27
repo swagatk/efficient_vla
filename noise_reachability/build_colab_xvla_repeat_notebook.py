@@ -66,6 +66,10 @@ SETTINGS = SETTINGS.replace("STOP_AT_H = 22.0", "STOP_AT_H = 5.0")
 RESUME = census_cell("RESUMING")
 RESUME = RESUME[:RESUME.index("def read_csv")].rstrip() + '''
 
+hosts = {json.loads(q)["host"] for f in Path(OUT_ROOT, "runs").glob("*/provenance.jsonl") for q in f.read_text().splitlines()}
+if hosts - {os.uname().nodename}:                        # another machine is not a repeat: start again, keep the old jobs
+    print("another machine than the earlier jobs': they are set aside and every job runs again", flush=True)
+    Path(OUT_ROOT, "runs").rename(Path(OUT_ROOT, f"other_machine_session{SESSION}"))
 for d in sorted(Path(OUT_ROOT, "runs").glob("*")):       # a job is one process from its first episode: never continued
     if not d.name.startswith("_aborted_") and not (d / "done.json").exists():
         print("set aside an unfinished job:", d.name, flush=True)
@@ -95,7 +99,7 @@ several times each, and records where two runs of one episode first differ. No c
 **Before running:** Runtime > Change runtime type > **L4 GPU** (nothing else is accepted), High-RAM if offered; the
 `HF_TOKEN` secret with notebook access. **Run all.** About 1 to 1.5 h (an estimate). Results go to Google Drive
 (`MyDrive/efficient_vla_runs/xvla_repeat/run1`); the census's folder is not touched. If the session ends, open the
-notebook again and **Run all**: finished jobs are kept.
+notebook again and **Run all**: finished jobs are kept if Colab gives the same machine, else all jobs run again.
 
 Download from step 10: `xvla_repeat_results.zip` (also in the Drive folder).
 """)
@@ -118,12 +122,11 @@ code('''
 ALL_DONE = False
 for i, stage in enumerate(STAGES, 1):
     todo = [n for n in stage if not Path(OUT_ROOT, "runs", n, "done.json").exists()]
-    if len(todo) < len(stage):                            # both jobs of a pair or none: they must run at the same time
-        for n in stage if todo else []:
-            d = Path(OUT_ROOT, "runs", n)
-            if d.exists():
-                d.rename(d.parent / f"_aborted_{n}_session{SESSION}")
-        todo = list(stage) if todo else []
+    for n in stage if todo else []:                       # both jobs of a pair or none: they must run at the same time
+        d = Path(OUT_ROOT, "runs", n)
+        if d.exists():
+            d.rename(d.parent / f"_aborted_{n}_session{SESSION}_{int(time.time() * 1000)}")
+    todo = list(stage) if todo else []
     if hours_left() <= 0:
         break
     print(f"stage {i} of {len(STAGES)}: {todo or 'done'}; {hours_left():.1f} h left", flush=True)
@@ -147,7 +150,7 @@ else:
 ''')
 md("## 10. Download")
 code('''
-sh(f"cd '{OUT_ROOT}' && rm -f xvla_repeat_results.zip && zip -q -r /content/xvla_repeat_results.zip . && cp /content/xvla_repeat_results.zip .")
+sh(f"cd '{OUT_ROOT}' && rm -f xvla_repeat_results.zip /content/xvla_repeat_results.zip && zip -q -r /content/xvla_repeat_results.zip . && cp /content/xvla_repeat_results.zip .")
 sh("du -h /content/xvla_repeat_results.zip")
 print(f"session time used: {(time.time() - T_SESSION) / 3600:.1f} h")
 from google.colab import files

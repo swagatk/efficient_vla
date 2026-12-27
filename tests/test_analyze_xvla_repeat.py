@@ -24,7 +24,7 @@ def trace(task, state, position, success, steps):
 
 
 def provenance(job, **changes):
-    return {"git_commit": "f" * 40, "git_dirty": False, "gpus": [r.x.GPU], "control_mode": "absolute", "settings": {
+    return {"git_commit": "f" * 40, "git_dirty": False, "gpus": [r.x.GPU], "host": "vm", "numeric": {"cpu": "c"}, "control_mode": "absolute", "settings": {
         "task_id": job["task"], "init_states": job["states"], "seed": 71000 + job["task"], "probe": job["probe"],
         "n_action_steps": 10, "max_steps": 520, "rename_map": {}, "policy_path": f"/x/{r.x.POLICY_REVISION}"}, **changes}
 
@@ -59,6 +59,7 @@ def test_the_plan():
 def test_all_identical_is_repeatable_here(tmp_path):
     text = r.report(write_run(tmp_path))
     assert "episodes: 114 of 42 states; non-repeats: 0 of 72 repeats = 0.0% (95% 0.0% to 5.0%" in text
+    assert "  its non-repeats: 0 of 11 (95% 0.0% to 28.5%)" in text
     assert "first difference: none" in text and "outcomes that differ from run 1's: 0 of 42" in text
     assert ("probe, 64 inferences of 2/5 repeated in one process: chunk differs in 0 of 320 (largest 0); "
             "images differ in 0 of 320 (largest 0 of 255)") in text       # 2 probes x 32 inferences x 5
@@ -102,6 +103,7 @@ def test_non_repeats_are_counted_against_the_largest_group_and_located(tmp_path)
             "success/steps 0/520 against 1/315") in text
     assert ("task 2 state 5 (run 1: failed at 520, rerun succeeded at 315): alone_1 0/520, alone_2 1/315, alone_3 1/315"
             in text)
+    assert "  its non-repeats: 1 of 11 (95% 0.2% to 41.3%)" in text
     assert "4/1 task4_2 against task4_1: first difference in rendering at step 20 [image2]; image2: 2 pixels, largest difference 241 of 255" in text
     assert "outcomes that differ from run 1's: 1 of 42" in text and "READING: not repeatable" in text
     assert "size not available" in r.report(root)
@@ -192,6 +194,8 @@ def test_refusals(tmp_path):
     bad("GPUs", json.dumps(provenance(job, gpus=["Tesla T4"])))
     bad("control", json.dumps(provenance(job, control_mode="relative")))
     bad("commits", json.dumps(provenance(job, git_commit="0" * 40)))
+    bad("2 machines", json.dumps(provenance(job, host="vm2")))
+    bad("2 machines", json.dumps(provenance(job, numeric={"cpu": "d"})))
     bad("2 provenance records", good + good)
     for key, value in (("seed", 71003), ("max_steps", 800), ("n_action_steps", 30), ("probe", 5), ("init_states", "0-5"),
                        ("task_id", 3), ("rename_map", {"a": "b"}), ("policy_path", "/x/other")):

@@ -58,8 +58,8 @@ def states_of(job: dict) -> list[int]:
 # ---- reading the run ----------------------------------------------------------------------------------------------
 
 def check_provenance(root) -> str:
-    """One commit, clean tree, L4, X-VLA's settings and each job's own; every job finished. The commit."""
-    commits = set()
+    """One commit, clean tree, one machine with an L4, X-VLA's settings and each job's own; every job finished. The commit."""
+    commits, machines = set(), {}
     found = {p.name for p in Path(root, "runs").iterdir() if not p.name.startswith("_aborted_")}
     if found != set(JOBS):
         raise ValueError(f"runs: missing {sorted(set(JOBS) - found)}, unexpected {sorted(found - set(JOBS))}")
@@ -79,8 +79,11 @@ def check_provenance(root) -> str:
         if r["git_dirty"] or r["gpus"] != [x.GPU] or r["control_mode"] != "absolute":
             raise ValueError(f"{name}: dirty {r['git_dirty']}, GPUs {r['gpus']}, control {r['control_mode']}")
         commits.add(r["git_commit"])
+        machines.setdefault(json.dumps([r["host"], r["numeric"]], sort_keys=True), []).append(name)
     if len(commits) != 1:
         raise ValueError(f"commits {commits}")
+    if len(machines) != 1:                       # a difference between machines would pass for one between runs
+        raise ValueError(f"the jobs ran on {len(machines)} machines: {machines}")
     return commits.pop()
 
 
@@ -225,8 +228,11 @@ def report(root, images=None, ref_path=REFERENCE) -> str:
               f"(95% {lo:.1%} to {hi:.1%}, repeats taken as independent)"]
     lines += ["first difference: " + (", ".join(f"{k} {v}" for k, v in sorted(causes.items())) or "none")] + detail
     focus = traces[FOCUS]
+    f_odd, f_n = len(focus) - len(groups(focus)[0]), len(focus) - 1
+    f_lo, f_hi = clopper_pearson(f_odd, f_n)
     lines += ["", f"task {FOCUS[0]} state {FOCUS[1]} (run 1: failed at 520, rerun succeeded at 315): " + ", ".join(
-        f"{k} {v['success']}/{v['steps']}" for k, v in sorted(focus.items()))]
+        f"{k} {v['success']}/{v['steps']}" for k, v in sorted(focus.items())),
+              f"  its non-repeats: {f_odd} of {f_n} (95% {f_lo:.1%} to {f_hi:.1%})"]
     lines += [f"outcomes that differ from run 1's: {len(mismatched)} of {len(traces)} states"] + [f"  {q}" for q in mismatched]
     p = probes(root)
     lines += ["", f"probe, {p['inferences']} inferences of {FOCUS[0]}/{FOCUS[1]} repeated in one process: chunk differs in "
