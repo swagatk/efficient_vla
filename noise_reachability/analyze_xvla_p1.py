@@ -43,13 +43,14 @@ MAX_STEPS = 520
 
 # ---- provenance ---------------------------------------------------------------------------------------------------
 
-def check_provenance(root, check=None, max_steps=None) -> dict:
+def check_provenance(root, check=None, max_steps=None, commit_rule=None) -> dict:
     """pi0.5 P1's checks (one commit, clean trees, L4 only, n_action_steps 10, 520 steps, rename_map {}, one package
     set, one policy path, P1's folders and settings), with X-VLA at its revision and absolute control in every
     record. ``check(root, file, record)`` replaces P1's folder check and ``max_steps(root, file)`` gives a folder's step
-    limit (analyze_xvla_census passes both; default 520 everywhere)."""
+    limit (analyze_xvla_census passes both; default 520 everywhere). ``commit_rule([(folder parts, commit), ...])`` replaces
+    the one-commit rule: it returns the text for ``commit`` or raises."""
     check = p5.check_settings if check is None else check
-    records = []
+    records, where = [], []
     for f in sorted(Path(root).rglob("provenance.jsonl")):
         for line in open(f):
             r = json.loads(line)
@@ -67,16 +68,18 @@ def check_provenance(root, check=None, max_steps=None) -> dict:
             _require(isinstance(lr, dict) and str(lr.get("commit") or "").startswith(LEROBOT_COMMIT), f,
                      f"lerobot {lr}")
             records.append(r)
+            where.append((f.parent.relative_to(Path(root)).parts, r.get("git_commit")))
     if not records:
         raise ValueError("provenance: no records")
     commits = {r.get("git_commit") for r in records}
-    if len(commits) != 1 or None in commits:
+    if None in commits or (len(commits) != 1 and commit_rule is None):
         raise ValueError(f"provenance: commits {commits}")
+    commit = commits.pop() if commit_rule is None else commit_rule(where)
     if len({json.dumps(r.get("packages"), sort_keys=True) for r in records}) != 1:
         raise ValueError("provenance: packages changed between records")
     if len({r["settings"]["policy_path"] for r in records}) != 1:
         raise ValueError("provenance: more than one policy path")
-    return {"records": len(records), "commit": commits.pop()}
+    return {"records": len(records), "commit": commit}
 
 
 # ---- P1 -----------------------------------------------------------------------------------------------------------

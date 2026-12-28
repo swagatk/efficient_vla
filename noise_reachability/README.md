@@ -3558,8 +3558,16 @@ hypothesis, the primary test, its limits, the census draws and their ids are unc
 5. *Primary test.* A rescue there may come from the rendering as well as from the noise or a moved fixture, so "most are
    rescued by a new draw" still does not credit the noise.
 
-The census code (`analyze_xvla_census.py` at `a36b4fb`) still has the old slow check. It is changed, tested and pinned in a new
-notebook before any draw.
+6. *Harness (added 2026-12-28, after the points above and before any draw).* Its 3 episodes must equal the first session's in
+   success and steps, and a rendering difference can change the steps. A later session that does not match runs the 3
+   episodes once more, and the run goes on if this second try matches. A second mismatch stops the run. Both tries are
+   kept and reported; a session that ends between them leaves its second try to the next one.
+
+*Code for the amendment (2026-12-28, before any draw).* The new notebook continues run 1 in its Drive folder and refuses to start
+without it. P1 and the reruns stay at `a36b4fb` and must equal the committed copies in `week6/xvla_census/run1_base/`; the draws
+and replays run at the new notebook's commit. The notebook stops if a Python file outside the analyses, notebook builders and
+tests differs from `a36b4fb`. The replays go to `efficient_vla_runs/xvla_census/run1_replays`. They must have the draws' commit and
+package versions. With run 1's 11 failed states on tasks 0, 1, 4, 6 and 7 there are at most 66 of them.
 
 ## Diagnostic: does X-VLA repeat an episode on the L4? (DRAFT 2026-12-27; fixed at the commit its notebook is pinned to, before any episode)
 

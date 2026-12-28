@@ -23,6 +23,9 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable, "noise_reachability/build_colab_xvla_census_notebook.py", REF, f"{tmp}/c.ipynb"],
                    check=True, capture_output=True)
     census = json.load(open(f"{tmp}/c.ipynb"))
+    subprocess.run([sys.executable, "noise_reachability/build_colab_xvla_p1_notebook.py", REF, f"{tmp}/p1.ipynb"],
+                   check=True, capture_output=True)
+    p1 = json.load(open(f"{tmp}/p1.ipynb"))
 CENSUS = ["".join(c["source"]) for c in census["cells"] if c["cell_type"] == "code"]
 cells = []
 
@@ -52,6 +55,7 @@ def cut(text, start, end, new=""):
 SETTINGS = census_cell("T_SESSION = time.time()")
 SETTINGS = cut(SETTINGS, "# README.md \"Diagnostic: X-VLA's base run", "CHECKPOINT_REPO, CHECKPOINT_REVISION",
                '# README.md "Diagnostic: does X-VLA repeat an episode on the L4?"; nothing here is meant to be edited.\n')
+SETTINGS = cut(SETTINGS, "RUN1_COMMIT = ", "N_ACTION_STEPS = 10")   # the census continues run 1, this test does not
 SETTINGS = cut(SETTINGS, "MIN_NOISE_CHANGE = ", "GPU_TYPE = ")
 SETTINGS = cut(SETTINGS, "HARNESS_TASK, ", "STOP_AT_H = ", f'''STAGES = {r.STAGES!r}
 DRIVE_DIR = "/content/drive/MyDrive/efficient_vla_runs/xvla_repeat"   # not the census's folder, which stays as it is
@@ -63,7 +67,7 @@ SETTINGS = cut(SETTINGS, 'print(f"X-VLA census at', "def sh(cmd", f'''print(f"X-
 
 ''')
 SETTINGS = SETTINGS.replace("STOP_AT_H = 22.0", "STOP_AT_H = 5.0")
-RESUME = census_cell("RESUMING")
+RESUME, = ["".join(c["source"]) for c in p1["cells"] if c["cell_type"] == "code" and "RESUMING" in "".join(c["source"])]
 RESUME = RESUME[:RESUME.index("def read_csv")].rstrip() + '''
 
 hosts = {json.loads(q)["host"] for f in Path(OUT_ROOT, "runs").glob("*/provenance.jsonl") for q in f.read_text().splitlines()}

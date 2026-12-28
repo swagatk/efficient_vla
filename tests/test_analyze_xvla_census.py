@@ -1,6 +1,6 @@
 """noise_reachability/analyze_xvla_census.py: README "Diagnostic: X-VLA's base run and census". The reading at its edges
-(against scipy), the uncapped second part, the 800-step reruns, the subsets, the committed results of the other VLAs, and
-refusals; and check_step5a.py's --min_noise_change on a fake policy."""
+(against scipy), the uncapped second part, the 800-step reruns, the replays, run 1's files and commit, the subsets, the
+committed results of the other VLAs, and refusals; and check_step5a.py's --min_noise_change on a fake policy."""
 import csv
 import json
 import shutil
@@ -57,6 +57,15 @@ def make(root, n_failed=20, first=None, second=None, slow=None):
     return order
 
 
+def write_replays(replays, t, s, noise_id, draw=(1, 1, 1), p1seed=(0, 0, 0)):
+    for i, y in enumerate(draw, 1):
+        write_search(c.replay_dir(replays, t, s, "draw", i), t, s, "sampled", {noise_id: y})
+    for i, y in enumerate(p1seed, 1):
+        d = c.replay_dir(replays, t, s, "p1seed", i)
+        write_csv(d / "per_episode_base.csv", [(t, a.p1_seed(t), s, y, 300 if y else 520)])
+        write_prov(d, eval_settings(t, str(s), str(a.p1_seed(t))))
+
+
 # ---- the reading --------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("n", [8, 15, 27, 40, 57])
@@ -100,14 +109,22 @@ def test_sec4_is_judged_only_where_nothing_but_the_noise_changes(tmp_path):
     fixed = {(t, s) for t in (0, 1, 4, 6, 7) for s in range(2)}
     moving = {(t, s) for t in (2, 3, 5, 8, 9) for s in range(6)}
     res = {**{k: (0, 32) for k in fixed}, **{k: (1, 8) for k in moving}}
-    q = c.section4(sorted(res), res)
+    q = c.section4(sorted(res), res, {})
     assert (q["failed"], q["rescued"]) == (10, []) and q["text"].startswith("not contradicted: 0 of 10")
     assert c.rule(10, 40)["kind"] == "most are rescued"
-    for t in (0, 1, 4, 6, 7):                                            # one rescue there is enough, in either part
+    for t in (0, 1, 4, 6, 7):                                            # one confirmed rescue there is enough, in either part
         for hit in ((1, 8), (1, 32)):
-            q = c.section4(sorted(res), {**res, (t, 1): hit})
-            assert q["rescued"] == [[t, 1]] and q["text"].startswith("withdraw it or limit it to one chunk: 1 of 10")
-    assert c.section4(sorted(moving), res)["text"].startswith("not tested")
+            new = {**res, (t, 1): hit}
+            q = c.section4(sorted(res), new, {(t, 1): {"confirmed": True}})
+            assert q["rescued"] == q["confirmed"] == [[t, 1]]
+            assert q["text"].startswith("withdraw it or limit it to one chunk: 1 of 1 rescues confirmed")
+            q = c.section4(sorted(res), new, {(t, 1): {"confirmed": False}})
+            assert q["confirmed"] == [] and q["text"].startswith("not decided by this run: 1 of 10")
+            assert c.section4(sorted(res), new, None)["text"].startswith("NOT DECIDED YET: 1 of 10")
+    two = {**res, (0, 0): (1, 8), (1, 0): (1, 8)}                        # one of two confirmed is enough
+    q = c.section4(sorted(res), two, {(0, 0): {"confirmed": False}, (1, 0): {"confirmed": True}})
+    assert q["confirmed"] == [[1, 0]] and "1 of 2 rescues confirmed by their replays (1/0)" in q["text"]
+    assert c.section4(sorted(moving), res, {})["text"].startswith("not tested")
 
 
 # ---- the whole analysis ---------------------------------------------------------------------------------------------
@@ -117,7 +134,9 @@ def test_known_run(tmp_path):
     order = make(tmp_path, first={(0, 0): 2, (3, 1): 8}, second={(2, 0): 1, (8, 0): 24},
                  slow={(4, 0): (1, 521), (9, 1): (1, 520), (0, 0): (1, 800)})
     assert order[:11] == [(t, 0) for t in range(10)] + [(0, 1)] and len(order) == 20
-    r = c.analyse(tmp_path)
+    replays = tmp_path.parent / f"{tmp_path.name}_replays"               # only 0/0 is a rescue on a fixed-scene task
+    write_replays(replays, 0, 0, 80000)
+    r = c.analyse(tmp_path, replays)
     assert r["census"]["failed"] == 20 and r["census"]["at_0_of_8"] == 18 and r["census"]["at_0_of_32"] == 16
     assert r["census"]["interval_0_of_32"] == list(c.clopper_pearson(16, 20))
     assert r["reading"].startswith("most survive")                       # 16 of 20: p = 0.0059
@@ -132,7 +151,9 @@ def test_known_run(tmp_path):
     assert r["per_task"][0] == [1, 2] and r["per_task"][5] == [2, 2]
     assert r["section4"]["rescued"] == [[0, 0]] and r["section4"]["failed"] == 10 and "CAVEAT" not in r["reading"]
     text = c.format_report(r)
-    assert "SEC. 4 SENTENCE: withdraw it or limit it to one chunk: 1 of 10" in text and "(0/0)" in text
+    assert "SEC. 4 SENTENCE: withdraw it or limit it to one chunk: 1 of 1 rescues confirmed" in text and "(0/0)" in text
+    assert "replays of 0/0: draw 80000 succeeds in 3 of 3, the P1 seed in 0 of 3: confirmed" in text
+    assert "SEC. 4 SENTENCE: NOT DECIDED YET: 1 of 10" in c.format_report(c.analyse(tmp_path))
     assert "at 0 of 32: 16/20 (56.3-94.3%)" in text
     assert "fixed scene (tasks 0, 1, 4, 6, 7): 10 failed states" in text
     assert "moving fixture (tasks 2, 3, 5, 8, 9): 10 failed states" in text
@@ -181,6 +202,7 @@ def test_p1_gate_edges(tmp_path, n, ok, screened):
 def test_too_few_failures_pass_every_gate_with_nothing_to_run(tmp_path, n):
     tx.make_run(tmp_path, tx.fail_first(n))
     assert c.gate(tmp_path, "slow") == ({"slow": {}}, True) and c.gate(tmp_path, "second") == ({"second": []}, True)
+    assert c.gate(tmp_path, "replay") == ({"replays": 3, "replay": {}}, True)
     assert c.analyse(tmp_path)["reading"].startswith(f"{n} failed states (< 8)")
 
 
@@ -195,7 +217,7 @@ def test_exactly_eight_failures_are_read(tmp_path):
     make(tmp_path, 8, first={(0, 0): 1})
     r = c.analyse(tmp_path)
     assert r["census"]["at_0_of_32"] == 7 and r["reading"].startswith("most survive")
-    for which in ("harness", "p1", "slow", "second"):                    # every gate of a sound run lets it go on
+    for which in ("harness", "p1", "slow", "second", "replay"):          # every gate of a sound run lets it go on
         assert c.main(["--root", str(tmp_path), "--gate", which]) == 0
 
 
@@ -213,11 +235,62 @@ def test_a_harness_that_differs_is_not_read(tmp_path):
     assert c.main(["--root", str(tmp_path), "--gate", "harness"]) == 1
 
 
+def second_session(root, first_try, retry=None):
+    """Session 0 agrees with itself; session 1 differs in ``first_try``; ``retry``: its second try's rows, or None."""
+    tx.harness_job(root, 0, "a")
+    tx.harness_job(root, 0, "b")
+    tx.harness_job(root, 1, "a", rows={**tx.HARNESS_OK, **first_try})
+    if retry is not None:
+        tx.harness_job(root, 1, "retry", rows=retry)
+
+
+ODD = {1002: (1, 196)}
+
+
+@pytest.mark.parametrize("first_try, retry, passes, needed, same", [
+    ({}, None, True, [], 3), (ODD, None, False, ["session1"], 2), (ODD, tx.HARNESS_OK, True, [], 3),
+    (ODD, {**tx.HARNESS_OK, **ODD}, False, [], 2),                       # the same mismatch twice stops the run
+    (ODD, {**tx.HARNESS_OK, 1000: (0, 520)}, False, [], 2)])
+def test_the_harness_gets_one_second_try(tmp_path, first_try, retry, passes, needed, same):
+    second_session(tmp_path, first_try, retry)
+    h, ok = c.gate(tmp_path, "harness")
+    assert (ok, h["passes"], h["retry_needed"], h["same"]) == (passes, passes, needed, {"session0": 3, "session1": same})
+    assert h["first_try"] == ({"session1": 2} if retry else {})
+
+
+def test_an_unfinished_second_try_is_asked_again_and_an_unasked_one_refused(tmp_path):
+    second_session(tmp_path, ODD, tx.HARNESS_OK)
+    f = tmp_path / "harness/session1/retry/per_episode_base.csv"
+    f.write_text("\n".join(f.read_text().splitlines()[:2]) + "\n")
+    assert c.harness(tmp_path)["retry_needed"] == ["session1"]
+    second_session(tmp_path / "x", {}, tx.HARNESS_OK)
+    with pytest.raises(ValueError, match="does not ask for"):
+        c.harness(tmp_path / "x")
+    second_session(tmp_path / "y", {})
+    shutil.rmtree(tmp_path / "y/harness/session0/b")
+    tx.harness_job(tmp_path / "y", 0, "b", rows={**tx.HARNESS_OK, **ODD})
+    h = c.harness(tmp_path / "y")                                        # the first session has no second try
+    assert not h["passes"] and h["retry_needed"] == []
+
+
+def test_a_second_try_is_reported_and_its_settings_checked(tmp_path):
+    make(tmp_path, 10)
+    tx.harness_job(tmp_path, 1, "a", rows={**tx.HARNESS_OK, **ODD})
+    assert c.analyse(tmp_path)["reading"].startswith("not read: the harness repeated")
+    tx.harness_job(tmp_path, 1, "retry")
+    r = c.analyse(tmp_path)
+    assert r["reading"].startswith("most survive") and "second tries (equal in the first): {'session1': 2}" in c.format_report(r)
+    _edit(tmp_path / "harness/session1/retry/provenance.jsonl", seeds="1000-1003")
+    with pytest.raises(ValueError, match="eval_noise_selection settings"):
+        c.analyse(tmp_path)
+
+
 # ---- the reruns -----------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("task, y, steps, want", [
     (0, 0, 800, "failed"), (0, 1, 521, "slow"), (0, 1, 800, "slow"), (3, 1, 520, "not repeated"),
-    (8, 1, 300, "not repeated"), (9, 1, 521, "slow"), (0, 1, 520, None), (2, 1, 520, None), (5, 1, 200, None),
+    (8, 1, 300, "not repeated"), (9, 1, 521, "slow"), (0, 1, 520, "not repeated"), (2, 1, 315, "not repeated"),
+    (5, 1, 200, "not repeated"),
     (0, 0, 801, None), (0, 2, 600, None), (0, 0, 0, None), (3, 1, 1, "not repeated")])
 def test_slow_status(tmp_path, task, y, steps, want):
     write_slow(tmp_path, task, 4, y, steps)
@@ -241,6 +314,193 @@ def test_a_missing_or_foreign_rerun_is_refused(tmp_path):
     f.unlink()
     with pytest.raises(ValueError, match="slow 4/0 has not run"):
         c.analyse(tmp_path)
+
+
+def test_a_rerun_that_does_not_repeat_p1_is_reported_and_does_not_stop(tmp_path):
+    make(tmp_path, 10, slow={(2, 0): (1, 315)})
+    r = c.analyse(tmp_path)
+    assert r["census"]["failed"] == r["census"]["at_0_of_32"] == 10      # P1 counts as run: the state stays failed
+    assert r["subsets"]["without the slow states"]["failed"] == 10       # and it is not slow
+    assert "800-step rerun, not repeated: 2/0" in c.format_report(r)
+    assert c.main(["--root", str(tmp_path), "--gate", "slow"]) == 0
+
+
+# ---- the replays ----------------------------------------------------------------------------------------------------
+
+@pytest.fixture
+def rescued(tmp_path):
+    """10 failures; 0/0 rescued by draws 4 and later of the second part, 6/0 by its first draw alone, 2/0 where a fixture moves."""
+    order = make(tmp_path / "run", 10, first={(6, 0): 1, (2, 0): 1})
+    ids = a.screen_ids(order, 0, 0, 2)
+    f = a.screen_dir(tmp_path / "run", 0, 0, 2)
+    shutil.rmtree(f)
+    write_search(f, 0, 0, "sampled", {k: int(k in (ids[4], ids[9])) for k in ids})
+    write_replays(tmp_path / "again", 0, 0, 80012)
+    write_replays(tmp_path / "again", 6, 0, 80240)
+    return tmp_path / "run", tmp_path / "again"
+
+
+def test_replay_gate_names_the_lowest_rescuing_draw_of_the_fixed_tasks(rescued):
+    res, ok = c.gate(rescued[0], "replay")
+    assert ok and res == {"replays": 3, "replay": {"0/0": {"id": 80012, "seed": 71000}, "6/0": {"id": 80240, "seed": 71006}}}
+
+
+@pytest.mark.parametrize("draw, p1seed, confirmed", [
+    ((1, 1, 1), (0, 0, 0), True), ((1, 1, 0), (0, 0, 0), False), ((1, 1, 1), (0, 1, 0), False), ((0, 0, 0), (0, 0, 0), False),
+    ((1, 1, 1), (1, 1, 1), False)])
+def test_a_rescue_is_confirmed_only_by_three_of_three_on_both_sides(rescued, draw, p1seed, confirmed):
+    root, again = rescued
+    shutil.rmtree(again)
+    write_replays(again, 0, 0, 80012, (0, 0, 0))
+    write_replays(again, 6, 0, 80240, draw, p1seed)
+    r = c.analyse(root, again)
+    q = r["replays"][1]
+    assert (q["task"], q["draw"], q["p1seed"], q["confirmed"]) == (6, sum(draw), sum(p1seed), confirmed)
+    assert r["section4"]["confirmed"] == ([[6, 0]] if confirmed else []) and not r["replays"][0]["confirmed"]
+    text = c.format_report(r)
+    assert ("SEC. 4 SENTENCE: withdraw it" in text) is confirmed
+    assert ("SEC. 4 SENTENCE: not decided by this run: 2 of 5" in text) is not confirmed
+
+
+def test_the_replays_do_not_touch_the_primary_reading(rescued):
+    root, again = rescued
+    with_, without = c.analyse(root, again), c.analyse(root)
+    for k in ("reading", "rule", "census", "per_task", "states"):
+        assert with_[k] == without[k]
+
+
+def _edit(path, **settings):
+    top = {k: settings.pop(k) for k in ("git_commit", "packages", "gpus") if k in settings}
+    records = [json.loads(q) for q in path.read_text().splitlines()]
+    path.write_text("".join(json.dumps({**r, "settings": {**r["settings"], **settings}, **top}) + "\n" for r in records))
+
+
+@pytest.mark.parametrize("folder, change, match", [
+    ("draw", {"noise_ids": "80013"}, "replay settings"), ("draw", {"family": "repeat"}, "replay settings"),
+    ("draw", {"init_state": 1}, "replay settings"), ("draw", {"rho": 0.5}, "not a plain search"),
+    ("draw", {"max_steps": 800}, "max_steps"), ("p1seed", {"max_steps": 800}, "max_steps"),
+    ("p1seed", {"seeds": "71001"}, "eval_noise_selection settings"), ("p1seed", {"gpus": ["Tesla T4"]}, "GPUs"),
+    ("p1seed", {"git_commit": "e" * 40}, "commit")])
+def test_replays_with_other_settings_are_refused(rescued, folder, change, match):
+    root, again = rescued
+    _edit(c.replay_dir(again, 0, 0, folder, 2) / "provenance.jsonl", **change)
+    with pytest.raises(ValueError, match=match):
+        c.analyse(root, again)
+
+
+def test_replays_at_another_commit_or_packages_than_the_draws_are_refused(rescued):
+    root, again = rescued
+    files = list(again.rglob("provenance.jsonl"))
+    before = {f: f.read_text() for f in files}
+    lerobot = json.loads(before[files[0]])["packages"]["lerobot"]
+    for change in ({"git_commit": "e" * 40}, {"packages": {"lerobot": lerobot, "mujoco": {"version": "9"}}}):
+        for f in files:
+            f.write_text(before[f])
+            _edit(f, **change)
+        with pytest.raises(ValueError, match="than the draws"):
+            c.analyse(root, again)
+
+
+def test_missing_foreign_or_extra_replays_are_refused(rescued):
+    root, again = rescued
+    f = c.replay_dir(again, 6, 0, "p1seed", 3) / "per_episode_base.csv"
+    good = f.read_text()
+    for bad, match in ((good.replace("71006", "71007"), "not the one episode"), (good.replace("\n6,", "\n7,"), "not the one episode"),
+                       (good.replace(",520", ",521"), "steps 521"), (good.replace(",0,520", ",2,520"), "success 2")):
+        assert bad != good
+        f.write_text(bad)
+        with pytest.raises(ValueError, match=match):
+            c.analyse(root, again)
+    f.unlink()
+    with pytest.raises(ValueError, match="p1seed/rep3 has not run"):
+        c.analyse(root, again)
+    f.write_text(good)
+    prov = f.with_name("provenance.jsonl")
+    text = prov.read_text()
+    prov.unlink()
+    with pytest.raises(ValueError, match="no provenance"):
+        c.analyse(root, again)
+    prov.write_text(text)
+    c.analyse(root, again)
+    write_replays(again, 2, 0, 80080)                                    # a rescue where a fixture moves is not replayed
+    with pytest.raises(ValueError, match="does not ask for"):
+        c.analyse(root, again)
+
+
+def test_no_rescue_needs_no_replay(tmp_path):
+    make(tmp_path / "run", 10, first={(2, 0): 1})
+    (tmp_path / "again").mkdir()
+    r = c.analyse(tmp_path / "run", tmp_path / "again")
+    assert r["replays"] == [] and r["section4"]["text"].startswith("not contradicted: 0 of 5")
+    write_replays(tmp_path / "again", 0, 0, 80000)
+    with pytest.raises(ValueError, match="does not ask for"):
+        c.analyse(tmp_path / "run", tmp_path / "again")
+
+
+# ---- continuing run 1 -----------------------------------------------------------------------------------------------
+
+@pytest.fixture
+def continued(tmp_path):
+    """Run 1's real P1 and reruns, with made-up harness sessions and draws (none succeeds) at a later commit."""
+    root = tmp_path / "run"
+    shutil.copytree(c.RUN1_BASE, root)
+    first = json.loads((root / "p1/task_0/provenance.jsonl").read_text().splitlines()[0])
+    packages, policy = first["packages"], first["settings"]["policy_path"]
+    for k, (job, commit) in enumerate((("a", c.RUN1_COMMIT), ("b", c.RUN1_COMMIT), ("a", "d" * 40))):
+        tx.harness_job(root, k // 2, job)
+        _edit(root / f"harness/session{k // 2}/{job}/provenance.jsonl", git_commit=commit, packages=packages)
+    order = c.m.screen_order(root)
+    for t, s in order:
+        for part in (1, 2):
+            write_part(root, order, t, s, part, 0)
+            _edit(a.screen_dir(root, t, s, part) / "provenance.jsonl", git_commit="d" * 40, packages=packages)
+    for f in root.rglob("provenance.jsonl"):
+        if f.relative_to(root).parts[0] in ("harness", "p2"):
+            _edit(f, policy_path=policy)
+    return root
+
+
+def test_the_real_run_1_is_continued_at_a_later_commit(continued):
+    r = c.analyse(continued)
+    assert r["provenance"]["commit"] == f"{'d' * 40} (P1 and reruns: {c.RUN1_COMMIT})"
+    assert r["p1"]["successes"] == 270 and r["census"]["failed"] == r["census"]["at_0_of_32"] == 30
+    by = {st: [(d["task"], d["state"]) for d in r["states"] if d["rerun_800"] == st] for st in ("slow", "not repeated", "failed")}
+    assert by["slow"] == [(0, 6), (0, 28)] and len(by["failed"]) == 20   # run 1's reruns, as recorded on 2026-12-27
+    assert sorted(by["not repeated"]) == [(2, 5), (3, 2), (3, 12), (3, 13), (3, 23), (8, 3), (8, 7), (9, 19)]
+
+
+def test_run_1_alone_passes_its_gates(tmp_path):
+    root = tmp_path / "run"
+    shutil.copytree(c.RUN1_BASE, root)
+    assert len(c.gate(root, "p1")[0]["screen"]) == 30 and c.gate(root, "slow")[0]["slow"]["2/5"] == "not repeated"
+
+
+@pytest.mark.parametrize("folder, commit", [("p1/task_4", "d" * 40), ("slow/task_2/state5", "d" * 40),
+                                            ("p2/task_0/screen1/state6", None), ("harness/session1/a", "e" * 40)])
+def test_a_wrong_mix_of_commits_is_refused(continued, folder, commit):
+    _edit(continued / folder / "provenance.jsonl", git_commit=commit or c.RUN1_COMMIT)
+    with pytest.raises(ValueError, match="provenance: "):
+        c.check_provenance(continued)
+
+
+def test_two_commits_without_run_1s_are_refused(tmp_path):
+    make(tmp_path, 10)
+    _edit(tmp_path / "p2/task_0/screen1/state0/provenance.jsonl", git_commit="e" * 40)
+    with pytest.raises(ValueError, match="only run 1's and one later commit"):
+        c.check_provenance(tmp_path)
+
+
+def test_other_files_than_run_1s_are_refused(continued):
+    f = continued / "slow/task_2/state5/per_episode_base.csv"
+    good = f.read_bytes()
+    f.write_bytes(good.replace(b"315", b"316"))
+    with pytest.raises(ValueError, match="not run 1's P1 and reruns: slow/task_2/state5/per_episode_base.csv"):
+        c.check_provenance(continued)
+    f.write_bytes(good.replace(b"\r\n", b"\n"))                          # git may change the line ends
+    c.check_provenance(continued)
+    shutil.rmtree(f.parent)
+    with pytest.raises(ValueError, match="not run 1's P1 and reruns"):
+        c.check_provenance(continued)
 
 
 # ---- refusals -------------------------------------------------------------------------------------------------------
