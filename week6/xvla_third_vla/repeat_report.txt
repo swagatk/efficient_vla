@@ -1,0 +1,22 @@
+X-VLA repeatability on the NVIDIA L4, commit cda8d9f84978549f8c7148c262971dc4ebdd92ae
+
+episodes: 114 of 42 states; non-repeats: 8 of 72 repeats = 11.1% (95% 4.9% to 20.7%, repeats taken as independent)
+first difference: rendering 8
+  2/3 p1order_2 against p1order_1: first difference in rendering at step 140 [image2]; image: 0 pixels, largest difference 0 of 255; image2: 3 pixels, largest difference 1 of 255; success/steps 1/331 against 1/336
+  2/3 p1order_4 against p1order_1: first difference in rendering at step 140 [image2]; image: 0 pixels, largest difference 0 of 255; image2: 3 pixels, largest difference 1 of 255; success/steps 1/331 against 1/336
+  2/4 p1order_1 against p1order_2: first difference in rendering at step 270 [image2]; image: 0 pixels, largest difference 0 of 255; image2: 1 pixels, largest difference 1 of 255; success/steps 1/310 against 1/310
+  2/5 alone_1 against alone_2: first difference in rendering at step 220 [image2]; image: 0 pixels, largest difference 0 of 255; image2: 1 pixels, largest difference 1 of 255; success/steps 1/315 against 0/520
+  2/5 alone_5 against alone_2: first difference in rendering at step 220 [image2]; image: 0 pixels, largest difference 0 of 255; image2: 1 pixels, largest difference 1 of 255; success/steps 1/315 against 0/520
+  2/5 alone_6 against alone_2: first difference in rendering at step 220 [image2]; image: 0 pixels, largest difference 0 of 255; image2: 1 pixels, largest difference 1 of 255; success/steps 1/315 against 0/520
+  2/5 p1order_2 against alone_2: first difference in rendering at step 220 [image2]; image: 0 pixels, largest difference 0 of 255; image2: 1 pixels, largest difference 1 of 255; success/steps 1/315 against 0/520
+  2/5 p1order_5 against alone_2: first difference in rendering at step 220 [image2]; image: 0 pixels, largest difference 0 of 255; image2: 1 pixels, largest difference 1 of 255; success/steps 1/315 against 0/520
+
+task 2 state 5 (run 1: failed at 520, rerun succeeded at 315): alone_1 1/315, alone_2 0/520, alone_3 0/520, alone_4 0/520, alone_5 1/315, alone_6 1/315, p1order_1 0/520, p1order_2 1/315, p1order_3 0/520, p1order_4 0/520, p1order_5 1/315, p1order_6 0/520
+  its non-repeats: 5 of 11 (95% 16.7% to 76.6%)
+outcomes that differ from run 1's: 2 of 42 states
+  2/3 [(1, 331), (1, 336)] (run 1: [(1, 336)])
+  2/5 [(0, 520), (1, 315)] (run 1: [(0, 520), (1, 315)])
+
+probe, 104 inferences of 2/5 repeated in one process: chunk differs in 0 of 520 (largest 0); images differ in 5 of 520 (largest 1 of 255)
+
+READING: not repeatable: X-VLA does not always repeat an episode on the L4

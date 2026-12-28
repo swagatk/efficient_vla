@@ -3539,6 +3539,28 @@ result of the run was seen).** Nothing that the run executes changes, nor the hy
 4. *Slow states* that are rescued on those tasks count against the sentence, as "any failed state" says; they are named when
    the result is written up.
 
+**Amendment, 2026-12-28 (decided by the user; before any census draw).** Written with P1's 300 outcomes, the 800-step
+reruns of run 1 and the repeatability test below known, and no census draw run. The test shows that the same seed does not
+always repeat an episode on the L4: the wrist image can differ by single pixels, and an outcome can change with it. The
+hypothesis, the primary test, its limits, the census draws and their ids are unchanged. Run 1's P1 and reruns are kept.
+1. *P1 counts as run.* Task 2 state 5 stays a failed state, although its seed gives both outcomes.
+2. *Slow check.* A rerun that succeeds by step 520 is reported as "not repeated", is not slow, and no longer stops the
+   analysis on any task.
+3. *Sec. 4 sentence; replaces point 2 of the later note above.* For each state rescued on tasks 0, 1, 4, 6 or 7, its rescuing
+   draw with the lowest id and its P1 seed are each run three more times: 520 steps, the census's settings, an L4, every
+   replay in a new process, in a folder outside the run's. Only success is compared, not the steps. The rescue is
+   *confirmed* if the draw succeeds in 3 of 3 and the P1 seed fails in 3 of 3. With at least one confirmed rescue the
+   sentence is withdrawn or limited to one chunk. With rescues but none confirmed, this run does not decide it. With no
+   rescue it is not contradicted, as before.
+4. *What this does not exclude.* If a state succeeded with one probability p whatever the noise, a rescue would be
+   confirmed by chance with probability p^3 (1-p)^3, at most 1/64 per rescued state, and more over several states. The
+   number of rescues tried is reported with the result.
+5. *Primary test.* A rescue there may come from the rendering as well as from the noise or a moved fixture, so "most are
+   rescued by a new draw" still does not credit the noise.
+
+The census code (`analyze_xvla_census.py` at `a36b4fb`) still has the old slow check. It is changed, tested and pinned in a new
+notebook before any draw.
+
 ## Diagnostic: does X-VLA repeat an episode on the L4? (DRAFT 2026-12-27; fixed at the commit its notebook is pinned to, before any episode)
 
 *Why.* Run 1 of the X-VLA census stopped at its 800-step reruns, as the protocol says: task 2 state 5 failed in P1 and
@@ -3602,3 +3624,28 @@ the census's folder is not touched), run 1's outcomes in `week6/xvla_third_vla/r
 
 **Changed after the independent review (2026-12-27), before any episode.** The one-machine rule, the separate rate for 2/5,
 and wording. The episodes, hypothesis and readings are unchanged.
+
+**Result (2026-12-28; notebook at `cda8d9f`, one session on one L4 machine).** *Reading: not repeatable.* All 26 jobs finished.
+The report is `week6/xvla_third_vla/repeat_report.txt`; the traces are in `xvla_repeat_results.zip` (sha256
+`abdc4e0c6c4d7865d5cedc5272e7ab7e748befae6a2ac849a96e3952d06eb42e`, kept outside the repo). The analysis gave the same report
+again on another machine, except for the image differences' sizes (the images stayed on Colab), and a separate count from
+the raw arrays gave the same groups.
+
+- 8 of 72 repeats differ (11.1%, 95% 4.9% to 20.7%). All 8 are on task 2, in states 3, 4 and 5 (8 of its 36 repeats); on
+  tasks 0, 1, 3, 4, 6 and 7 none of 36 does. The differences sit in three states, so the interval, which takes repeats as
+  independent, is too narrow, and 11% is no general rate. On tasks 0, 1, 4, 6 and 7 alone 0 of 30 leaves a rate up to 11.6%.
+- The first difference is always in the rendering: 1 to 3 pixels of the wrist image (`image2`) by 1 of 255, with the scene,
+  simulator states and all else recorded before it equal. The action changes by about 1e-6 at first, and contact can
+  make that grow.
+- Task 2 state 5: 7 runs fail and 5 succeed, all 5 at step 315, as in run 1's P1 and rerun. It happens alone and with a
+  second process. In states 3 and 4 every run succeeds (state 3 at step 331 or 336, state 4 at 310).
+- Probe: the same input gives the same chunk in 520 of 520 repeats; the same simulator state gives another image in 5 of
+  520, by at most 1 of 255.
+- 40 of 42 states have only run 1's outcome; the others are 2/3 (steps only) and 2/5.
+
+*Hypothesis: half right.* Some repeats differ, but the first difference is in the image, not in the model's chunk.
+
+*Limits.* Tasks 5, 8 and 9 and states above 5 were not run. Why the renderer varies is not known. The other VLAs' runs used
+the same simulator and may have the same variation; this was not tested. The local RTX 4090 showed none in the few runs of 2/5.
+
+*What follows.* The amendment of 2026-12-28 at the end of the census section.
