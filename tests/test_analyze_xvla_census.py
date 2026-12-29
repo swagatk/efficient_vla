@@ -510,6 +510,14 @@ def test_other_files_than_run_1s_are_refused(continued):
         c.check_provenance(continued)
 
 
+def test_the_committed_result_reproduces():
+    base = c.RUN1_BASE.parent
+    r = c.analyse(base / "run1", base / "run1_replays")
+    assert c.format_report(r) + "\n" == (base / "run1/xvla_census_report.txt").read_text()
+    assert (r["census"]["at_0_of_32"], r["census"]["failed"], r["rule"]["kind"]) == (4, 30, "most are rescued")
+    assert len(r["section4"]["confirmed"]) == 8 and r["section4"]["failed"] == 11
+
+
 # ---- refusals -------------------------------------------------------------------------------------------------------
 
 ROW = "0,81000,0,0,520\n"                                                # draw 80000 of 0/0

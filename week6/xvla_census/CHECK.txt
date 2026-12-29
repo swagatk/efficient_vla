@@ -1,0 +1,9 @@
+xvla_census_results.zip, sha256 f63412618c24b44dd55dd642dc53105b446921e744923583a7d61a772b48938e (run1 and run1_replays; copied here without
+the logs and the tokenizer note).
+- analyze_xvla_census.py at 2cee3a8 on this machine gives the notebook's report, JSON and table byte for byte.
+- independent_recount.py (no code from the repo) gives the same counts: independent_recount.txt.
+- P1 and the 800-step reruns equal run 1's (run1_base) file by file.
+- Provenance: 153 records, all NVIDIA L4, clean trees, absolute control, one package set; a36b4fb for P1, the reruns and the first
+  harness, 113eed6 for the second harness, the draws and the replays.
+- 125 logs: no traceback, no key or size mismatch, no out-of-memory error.
+- tools/validate_run.py, folder by folder (each with its own task, seeds, states, n_action_steps 10 and step limit): 125 of 125 OK.

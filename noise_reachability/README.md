@@ -3573,6 +3573,27 @@ package versions. With run 1's 11 failed states on tasks 0, 1, 4, 6 and 7 there 
 empty or cut off, has a row with another task or an impossible step count, or has no provenance beside it, and names the file.
 If a session ends inside a second harness try, the next one deletes that part and runs its 3 episodes again in one process.
 
+**Result (2026-12-29; notebook pinned to `113eed6`, one new Colab L4 session after run 1; `week6/xvla_census/`).** *Reading: most are
+rescued by a new draw. The hypothesis fails.*
+- *P1:* 270 of 300 (90.0%, 95% 86.0-93.2%; gate 243). All 30 failures ran to step 520.
+- *Census, the primary test:* 4 of the 30 failed states are at 0 of 32 (13.3%, 95% 3.8-30.7%; p = 3.0e-5 against one half):
+  1/18, 6/14, 6/20 and 9/13. No state at 0 of 8 was rescued by the 24 further draws. Beside it: SmolVLA 23 of 102, pi0 5 of
+  153, pi0.5 0 of 15. The first 8 draws succeed in 144 of 240 episodes.
+- *Per task (0 of 32 / failed):* 0: 0/3, 1: 1/3, 2: 0/2, 3: 0/6, 4: none failed, 5: 0/7, 6: 2/4, 7: 0/1, 8: 0/2, 9: 1/2.
+- *Slow states:* 0/6 and 0/28. Without them it is 4 of 28, and the reading is the same. Eight reruns succeeded by step 520 and are
+  "not repeated": 2/5, 3/2, 3/12, 3/13, 3/23, 8/3, 8/7 and 9/19. All are on tasks where a fixture moves.
+- *Sec. 4 sentence: withdrawn or limited to one chunk.* On tasks 0, 1, 4, 6 and 7, where only the noise changes between draws,
+  8 of the 11 failed states are rescued, and all 8 of the 8 rescues tried are confirmed: the draw succeeds in 3 of 3 replays and
+  the P1 seed fails in 3 of 3 (0/6, 0/14, 0/28, 1/1, 1/26, 6/0, 6/28, 7/5). Two of them, 0/6 and 0/28, are slow states. All
+  24 replays of the draws also took the original number of steps.
+- *Where a fixture moves* (tasks 2, 3, 5, 8, 9), 18 of 19 failed states are rescued; that does not credit the noise.
+- *Harness:* the new session equals the first in all 3 episodes; no second try.
+
+*What it means.* X-VLA's noise moves the hand a median 0.033 mm in one chunk, and still the choice of noise decides whether some
+episodes succeed. So a one-chunk spread near zero does not rule a policy out, and the census is needed whatever the spread is.
+How the difference grows over an episode was not measured; growth through contact is a guess. The census does not
+show that one fixed noise would raise X-VLA's success rate: no constant-noise test was run, as planned.
+
 ## Diagnostic: does X-VLA repeat an episode on the L4? (DRAFT 2026-12-27; fixed at the commit its notebook is pinned to, before any episode)
 
 *Why.* Run 1 of the X-VLA census stopped at its 800-step reruns, as the protocol says: task 2 state 5 failed in P1 and

@@ -1,0 +1,681 @@
+{
+ "provenance": {
+  "records": 105,
+  "commit": "113eed6d02241a398a35fa16c441a17d538e0628 (P1 and reruns: a36b4fb1934e66d56464c836fa5081db53af31aa)"
+ },
+ "harness": {
+  "same": {
+   "session0": 3,
+   "session1": 3
+  },
+  "episodes": 3,
+  "passes": true,
+  "aborted": [],
+  "reference": {
+   "1000": [
+    0,
+    520
+   ],
+   "1001": [
+    1,
+    206
+   ],
+   "1002": [
+    1,
+    206
+   ]
+  },
+  "retry_needed": [],
+  "first_try": {}
+ },
+ "p1": {
+  "successes": 270,
+  "episodes": 300,
+  "passes": true,
+  "interval": [
+   0.8603266926448977,
+   0.9315083155089265
+  ],
+  "per_task": {
+   "0": 27,
+   "1": 27,
+   "2": 28,
+   "3": 24,
+   "4": 30,
+   "5": 23,
+   "6": 26,
+   "7": 29,
+   "8": 28,
+   "9": 28
+  },
+  "failed": [
+   [
+    0,
+    6
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    0,
+    28
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    2,
+    24
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    12
+   ],
+   [
+    3,
+    13
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    3,
+    19
+   ],
+   [
+    3,
+    23
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    9
+   ],
+   [
+    5,
+    13
+   ],
+   [
+    5,
+    14
+   ],
+   [
+    5,
+    22
+   ],
+   [
+    5,
+    24
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    6,
+    14
+   ],
+   [
+    6,
+    20
+   ],
+   [
+    6,
+    28
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    8,
+    3
+   ],
+   [
+    8,
+    7
+   ],
+   [
+    9,
+    13
+   ],
+   [
+    9,
+    19
+   ]
+  ],
+  "p2_may_run": true
+ },
+ "beside": {
+  "smolvla": {
+   "counts": {
+    "both": 178,
+    "xvla_only": 92,
+    "other_only": 20,
+    "neither": 10
+   },
+   "other_successes": 198,
+   "xvla_failed": 30,
+   "xvla_failed_also_failed_by_other": 10
+  },
+  "pi0": {
+   "counts": {
+    "both": 130,
+    "xvla_only": 140,
+    "other_only": 17,
+    "neither": 13
+   },
+   "other_successes": 147,
+   "xvla_failed": 30,
+   "xvla_failed_also_failed_by_other": 13
+  },
+  "pi05": {
+   "counts": {
+    "both": 258,
+    "xvla_only": 12,
+    "other_only": 27,
+    "neither": 3
+   },
+   "other_successes": 285,
+   "xvla_failed": 30,
+   "xvla_failed_also_failed_by_other": 3
+  }
+ },
+ "census": {
+  "failed": 30,
+  "at_0_of_8": 4,
+  "at_0_of_32": 4,
+  "interval_0_of_8": [
+   0.03755349633836329,
+   0.3072183502761267
+  ],
+  "interval_0_of_32": [
+   0.03755349633836329,
+   0.3072183502761267
+  ]
+ },
+ "others_census": {
+  "smolvla": {
+   "failed": 102,
+   "at_0_of_8": 36,
+   "at_0_of_32": 23
+  },
+  "pi0": {
+   "failed": 153,
+   "at_0_of_8": 27,
+   "at_0_of_32": 5
+  },
+  "pi05": {
+   "failed": 15,
+   "at_0_of_8": 1,
+   "at_0_of_32": 0
+  }
+ },
+ "subsets": {
+  "without the slow states": {
+   "failed": 28,
+   "at_0_of_8": 4,
+   "at_0_of_32": 4,
+   "interval_0_of_8": [
+    0.040335630797091335,
+    0.3266526693157951
+   ],
+   "interval_0_of_32": [
+    0.040335630797091335,
+    0.3266526693157951
+   ]
+  },
+  "fixed scene (tasks 0, 1, 4, 6, 7)": {
+   "failed": 11,
+   "at_0_of_8": 3,
+   "at_0_of_32": 3,
+   "interval_0_of_8": [
+    0.060217734172906635,
+    0.6097425595724211
+   ],
+   "interval_0_of_32": [
+    0.060217734172906635,
+    0.6097425595724211
+   ]
+  },
+  "moving fixture (tasks 2, 3, 5, 8, 9)": {
+   "failed": 19,
+   "at_0_of_8": 1,
+   "at_0_of_32": 1,
+   "interval_0_of_8": [
+    0.001331628804179424,
+    0.26028065419521385
+   ],
+   "interval_0_of_32": [
+    0.001331628804179424,
+    0.26028065419521385
+   ]
+  }
+ },
+ "per_task": {
+  "0": [
+   0,
+   3
+  ],
+  "1": [
+   1,
+   3
+  ],
+  "2": [
+   0,
+   2
+  ],
+  "3": [
+   0,
+   6
+  ],
+  "4": [
+   0,
+   0
+  ],
+  "5": [
+   0,
+   7
+  ],
+  "6": [
+   2,
+   4
+  ],
+  "7": [
+   0,
+   1
+  ],
+  "8": [
+   0,
+   2
+  ],
+  "9": [
+   1,
+   2
+  ]
+ },
+ "states": [
+  {
+   "task": 0,
+   "state": 6,
+   "successes": 8,
+   "draws": 8,
+   "rerun_800": "slow"
+  },
+  {
+   "task": 1,
+   "state": 1,
+   "successes": 3,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 2,
+   "state": 5,
+   "successes": 7,
+   "draws": 8,
+   "rerun_800": "not repeated"
+  },
+  {
+   "task": 3,
+   "state": 2,
+   "successes": 6,
+   "draws": 8,
+   "rerun_800": "not repeated"
+  },
+  {
+   "task": 5,
+   "state": 3,
+   "successes": 7,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 6,
+   "state": 0,
+   "successes": 7,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 7,
+   "state": 5,
+   "successes": 5,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 8,
+   "state": 3,
+   "successes": 8,
+   "draws": 8,
+   "rerun_800": "not repeated"
+  },
+  {
+   "task": 9,
+   "state": 13,
+   "successes": 0,
+   "draws": 32,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 0,
+   "state": 14,
+   "successes": 1,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 1,
+   "state": 18,
+   "successes": 0,
+   "draws": 32,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 2,
+   "state": 24,
+   "successes": 8,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 3,
+   "state": 12,
+   "successes": 7,
+   "draws": 8,
+   "rerun_800": "not repeated"
+  },
+  {
+   "task": 5,
+   "state": 5,
+   "successes": 4,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 6,
+   "state": 14,
+   "successes": 0,
+   "draws": 32,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 8,
+   "state": 7,
+   "successes": 7,
+   "draws": 8,
+   "rerun_800": "not repeated"
+  },
+  {
+   "task": 9,
+   "state": 19,
+   "successes": 6,
+   "draws": 8,
+   "rerun_800": "not repeated"
+  },
+  {
+   "task": 0,
+   "state": 28,
+   "successes": 8,
+   "draws": 8,
+   "rerun_800": "slow"
+  },
+  {
+   "task": 1,
+   "state": 26,
+   "successes": 5,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 3,
+   "state": 13,
+   "successes": 4,
+   "draws": 8,
+   "rerun_800": "not repeated"
+  },
+  {
+   "task": 5,
+   "state": 9,
+   "successes": 7,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 6,
+   "state": 20,
+   "successes": 0,
+   "draws": 32,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 3,
+   "state": 17,
+   "successes": 4,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 5,
+   "state": 13,
+   "successes": 5,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 6,
+   "state": 28,
+   "successes": 4,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 3,
+   "state": 19,
+   "successes": 5,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 5,
+   "state": 14,
+   "successes": 3,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 3,
+   "state": 23,
+   "successes": 5,
+   "draws": 8,
+   "rerun_800": "not repeated"
+  },
+  {
+   "task": 5,
+   "state": 22,
+   "successes": 6,
+   "draws": 8,
+   "rerun_800": "failed"
+  },
+  {
+   "task": 5,
+   "state": 24,
+   "successes": 4,
+   "draws": 8,
+   "rerun_800": "failed"
+  }
+ ],
+ "rule": {
+  "read": true,
+  "p_most_survive": 0.9999957848340273,
+  "p_most_rescued": 2.9738061130046844e-05,
+  "kind": "most are rescued",
+  "reading": "most are rescued by a new draw: the hypothesis fails (on tasks 2, 3, 5, 8, 9 a new draw also moves a fixture)"
+ },
+ "reading": "most are rescued by a new draw: the hypothesis fails (on tasks 2, 3, 5, 8, 9 a new draw also moves a fixture)",
+ "replays": [
+  {
+   "task": 0,
+   "state": 6,
+   "id": 80000,
+   "draw": 3,
+   "p1seed": 0,
+   "confirmed": true
+  },
+  {
+   "task": 1,
+   "state": 1,
+   "id": 80043,
+   "draw": 3,
+   "p1seed": 0,
+   "confirmed": true
+  },
+  {
+   "task": 6,
+   "state": 0,
+   "id": 80200,
+   "draw": 3,
+   "p1seed": 0,
+   "confirmed": true
+  },
+  {
+   "task": 7,
+   "state": 5,
+   "id": 80240,
+   "draw": 3,
+   "p1seed": 0,
+   "confirmed": true
+  },
+  {
+   "task": 0,
+   "state": 14,
+   "id": 80362,
+   "draw": 3,
+   "p1seed": 0,
+   "confirmed": true
+  },
+  {
+   "task": 0,
+   "state": 28,
+   "id": 80680,
+   "draw": 3,
+   "p1seed": 0,
+   "confirmed": true
+  },
+  {
+   "task": 1,
+   "state": 26,
+   "id": 80721,
+   "draw": 3,
+   "p1seed": 0,
+   "confirmed": true
+  },
+  {
+   "task": 6,
+   "state": 28,
+   "id": 80960,
+   "draw": 3,
+   "p1seed": 0,
+   "confirmed": true
+  }
+ ],
+ "section4": {
+  "failed": 11,
+  "rescued": [
+   [
+    0,
+    6
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    0,
+    28
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    6,
+    28
+   ]
+  ],
+  "confirmed": [
+   [
+    0,
+    6
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    0,
+    28
+   ],
+   [
+    1,
+    26
+   ],
+   [
+    6,
+    28
+   ]
+  ],
+  "text": "withdraw it or limit it to one chunk: 8 of 8 rescues confirmed by their replays (0/6, 1/1, 6/0, 7/5, 0/14, 0/28, 1/26, 6/28), of 11 failed states where only the noise changes"
+ }
+}
