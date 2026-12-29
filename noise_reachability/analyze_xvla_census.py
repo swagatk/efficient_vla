@@ -52,6 +52,7 @@ from analyze_step15 import ids_spec  # noqa: E402
 ALPHA = 0.05
 SLOW_STEPS = 800                                 # lerobot's docs run X-VLA this long
 FIXTURE_TASKS = tuple(sorted(a.SCENE_VARIES))    # LIBERO moves a fixture between draws: 2, 3, 5, 8, 9
+FIELDS = ("task_id", "seed", "init_state", "success", "steps")     # of every results file
 REPLAYS = 3                                      # of the rescuing draw and of the P1 seed, each in a new process
 DRAW, P1SEED = "draw", "p1seed"
 RETRY = "retry"                                  # the harness's second try (amendment, point 6)
@@ -126,10 +127,52 @@ def check_run1_files(root) -> None:
                          + ", ".join(sorted(k for k in {*have, *want} if have.get(k) != want.get(k)))[:500])
 
 
+def check_files(root, max_steps) -> None:
+    """Every results file under ``root`` is whole: provenance beside it, the header, five values per row, its folder's task,
+    success 0 or 1, steps in 1..``max_steps(root, file)``, a line end after the last row. A row cut off by a dead session
+    can join the next one and turn a failure into a success, so this runs before every gate, thus before a resumed job
+    appends. Set-aside harness sessions are only checked for readable provenance. Names the file in every refusal."""
+    def refuse(f, what):
+        raise ValueError(f"{f}: {what}. If a session ended while writing it, delete its folder {f.parent} on Drive and Run all "
+                         "(its episodes run again: say so in the write-up); never do this in p1/ or slow/, restore run 1's files")
+
+    for f in sorted(Path(root).rglob("provenance.jsonl")):
+        lines = f.read_text().splitlines()
+        try:
+            whole = bool(lines) and all(isinstance(json.loads(q), dict) for q in lines)
+        except json.JSONDecodeError:
+            whole = False
+        if not whole:
+            refuse(f, "an empty or cut-off provenance file")
+    for f in sorted(Path(root).rglob("per_episode_*.csv")):
+        rel = _rel(root, f)
+        if rel[0] == "harness" and rel[1].startswith("_aborted"):
+            continue
+        if not (f.parent / "provenance.jsonl").exists():
+            refuse(f, "no provenance beside it")
+        text = f.read_text()
+        header, *rows = text.splitlines() or [""]
+        if header != ",".join(FIELDS) or not text.endswith("\n"):
+            refuse(f, "empty or cut off")
+        task = p5.HARNESS_TASK if rel[0] == "harness" else next(int(q.removeprefix("task_")) for q in rel if q.startswith("task_"))
+        for row in rows:
+            v = row.split(",")
+            if len(v) != len(FIELDS) or not all(q.isdigit() for q in v):
+                refuse(f, f"the row {row!r}")
+            if int(v[0]) != task:
+                refuse(f, f"another task's rows ({v[0]})")
+            if int(v[3]) not in (0, 1) or not 1 <= int(v[4]) <= max_steps(root, f):
+                refuse(f, f"success {v[3]}, steps {v[4]}")
+
+
+def _limit(root, f: Path) -> int:
+    return SLOW_STEPS if _rel(root, f)[0] == "slow" else x.MAX_STEPS
+
+
 def check_provenance(root) -> dict:
-    """X-VLA P1's checks on every record, with 800 steps in slow/ and 520 everywhere else, and ``commit_rule``."""
-    out = x.check_provenance(root, check=check_settings, commit_rule=commit_rule,
-                             max_steps=lambda r, f: SLOW_STEPS if _rel(r, f)[0] == "slow" else x.MAX_STEPS)
+    """``check_files``; X-VLA P1's checks on every record, with 800 steps in slow/ and 520 everywhere else; ``commit_rule``."""
+    check_files(root, _limit)
+    out = x.check_provenance(root, check=check_settings, commit_rule=commit_rule, max_steps=_limit)
     if RUN1_COMMIT in out["commit"]:
         check_run1_files(root)
     return out
@@ -344,6 +387,7 @@ def read_replays(root, replays, wanted: dict) -> dict[tuple[int, int], dict]:
         if not (d / "provenance.jsonl").exists():
             raise ValueError(f"{d}: no provenance")
         out[(t, s)][kind] += y
+    check_files(replays, lambda _, f: x.MAX_STEPS)
     x.check_provenance(replays, check=check)
 
     def stamp(f):

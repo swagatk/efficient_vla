@@ -56,7 +56,6 @@ if mode == "eval":
             else:                                          # P1: the first states fail (task 9 never)
                 y = int(s >= n_fail or t == 9 or (t > 0 and "FAKE_ONLY_TASK_0" in os.environ)); n = 300 if y else 520
             rows.append([t, seed, s, y, n])
-            print(f"[eval] base task {t} seed {seed} init {s}: success={y} steps={n} control=absolute time=1s")
     path = out / "per_episode_base.csv"
 else:
     s = int(a.init_state)
@@ -71,17 +70,26 @@ else:
             y = 0
         rows.append([t, 1000 + k, s, y, 250 if y else 520])
     path = out / f"per_episode_sampled_state{s}.csv"
-new = not path.exists()
-with open(path, "a", newline="") as f:
-    w = csv.writer(f)
-    if new:
-        w.writerow(["task_id", "seed", "init_state", "success", "steps"])
-    w.writerows(rows)
+# like the real programs: finished episodes are skipped, provenance comes first, at most 10 episodes a process (exit 3: more)
+have = {(int(r["seed"]), int(r["init_state"])) for r in csv.DictReader(open(path))} if path.exists() else set()
+todo = [r for r in rows if (r[1], r[2]) not in have]
+if not todo:
+    sys.exit(0)
 rec = {"git_commit": os.environ["FAKE_COMMIT"], "git_dirty": False, "git_dirty_noise_reachability": False,
        "gpus": ["NVIDIA L4"], "packages": json.loads(os.environ["FAKE_PACKAGES"]),
        "settings": settings, "control_mode": "absolute"}
 with open(out / "provenance.jsonl", "a") as f:
     f.write(json.dumps(rec) + "\n")
+new = not path.exists()
+control = "relative" if a.output_dir.endswith(os.environ.get("FAKE_RELATIVE", "never")) else "absolute"
+with open(path, "a", newline="") as f:
+    w = csv.writer(f)
+    if new:
+        w.writerow(["task_id", "seed", "init_state", "success", "steps"])
+    for r in todo[:10]:
+        w.writerow(r)
+        print(f"[eval] base task {t} seed {r[1]} init {r[2]}: success={r[3]} steps={r[4]} control={control} time=1s")
+sys.exit(3 if len(todo) > 10 else 0)
 '''
 
 
@@ -99,7 +107,7 @@ def cell(cells, marker):
 
 
 def session(cells, root, tmp_path, ref, stop_at_h=5.0, step5a_ok=True, changed="", earlier=None, **env):
-    """One session; ``earlier``: the commits of the sessions before the first one (default one at ``ref``)."""
+    """One session; ``earlier``: the commits of the sessions before the first one (default one of run 1's)."""
     real_time = __import__("time")
     ns = {}
     exec(cell(cells, "T_SESSION = time.time()"), ns)
@@ -113,7 +121,7 @@ def session(cells, root, tmp_path, ref, stop_at_h=5.0, step5a_ok=True, changed="
                "RUN_ENV": dict(os.environ, FAKE_COMMIT=ref, FAKE_PACKAGES=json.dumps(PACKAGES), PYTHONPATH=str(REPO), **env)})
     os.makedirs(f"{root}/logs", exist_ok=True)
     if not Path(root, "repo_commit.txt").exists() and earlier != []:
-        Path(root, "repo_commit.txt").write_text("".join(f"{q}\n" for q in earlier or [ref]))
+        Path(root, "repo_commit.txt").write_text("".join(f"{q}\n" for q in earlier or [c.RUN1_COMMIT]))
     real_sh, asked = ns["sh"], []
 
     def sh(cmd, *a_, **k):                       # what changed since run 1 is the test's, not this checkout's
@@ -123,7 +131,7 @@ def session(cells, root, tmp_path, ref, stop_at_h=5.0, step5a_ok=True, changed="
         return real_sh(cmd, *a_, **k)
     ns["sh"] = sh
     exec(cell(cells, "RESUMING"), ns)
-    assert len(asked) == 1 and f"--name-only {c.RUN1_COMMIT} HEAD -- '*.py'" in asked[0]
+    assert len(asked) == 1 and f"--name-only {c.RUN1_COMMIT} HEAD -- '*.py' '*requirements*'" in asked[0]
     exec(cell(cells, "def run_jobs(jobs"), ns)
     for name, mode, script in (("SEARCH", "search", "deep_noise_search"), ("EVAL", "eval", "eval_noise_selection")):
         real = f"cd {REPO} && {py} -u noise_reachability/{script}.py"
@@ -233,8 +241,73 @@ def test_a_second_try_left_by_a_dead_session_is_run_by_the_next(tmp_path, built,
     assert ns["CENSUS_DONE"] and (root / "harness/session2/retry/per_episode_base.csv").exists()
 
 
+@pytest.mark.slow
+def test_a_second_try_cut_off_by_a_dead_session_starts_again(tmp_path, built, capsys):
+    cells, ref = built
+    root = tmp_path / "run"
+    few = {"FAKE_FAILED_STATES": "1", "FAKE_ONLY_TASK_0": "1"}
+    session(cells, root, tmp_path, ref, **few)
+    session(cells, root, tmp_path, ref, **few, FAKE_ODD_HARNESS="session2/a")
+    f = root / "harness/session2/retry/per_episode_base.csv"
+    whole = f.read_text()
+    for kept in (0, 20, len(whole) - 20, len(whole) - 2):                # nothing, no row, part of a row, all but the line end
+        f.write_text(whole[:kept])
+        (root / "logs/harness2_retry.log").unlink()                      # Drive may lose the log and keep the rows
+        ns = session(cells, root, tmp_path, ref, **few)
+        assert ns["FAILURE"] is None and ns["CENSUS_DONE"] and "removed an unfinished second" in capsys.readouterr().out
+        assert f.read_text() == whole and len((f.parent / "provenance.jsonl").read_text().splitlines()) == 1
+
+
+@pytest.mark.slow
+def test_a_first_try_with_a_cut_off_last_row_is_set_aside(tmp_path, built):
+    cells, ref = built
+    root = tmp_path / "run"
+    few = {"FAKE_FAILED_STATES": "1", "FAKE_ONLY_TASK_0": "1"}
+    session(cells, root, tmp_path, ref, **few)
+    session(cells, root, tmp_path, ref, **few)
+    f = root / "harness/session2/a/per_episode_base.csv"
+    f.write_text(f.read_text()[:-2])
+    assert session(cells, root, tmp_path, ref, **few)["CENSUS_DONE"] and (root / "harness/_aborted_session2").exists()
+
+
+@pytest.mark.slow
+def test_the_second_trys_log_is_checked(tmp_path, built):
+    cells, ref = built
+    root = tmp_path / "run"
+    few = {"FAKE_FAILED_STATES": "1", "FAKE_ONLY_TASK_0": "1"}
+    session(cells, root, tmp_path, ref, **few)
+    ns = session(cells, root, tmp_path, ref, **few, FAKE_ODD_HARNESS="session2/a", FAKE_RELATIVE="session2/retry")
+    assert ns["FAILURE"].startswith("harness2_retry did not run on absolute control") and not ns["HARNESS_DONE"]
+
+
+@pytest.mark.slow
+def test_cut_off_screens_are_finished_and_damaged_ones_stop_the_session(tmp_path, built, capsys):
+    cells, ref = built
+    root = tmp_path / "run"
+    ns = session(cells, root, tmp_path, ref)
+    report = (root / "xvla_census_report.txt").read_text()
+    files = [root / f"p2/task_{t}/screen{part}/state{s}/per_episode_sampled_state{s}.csv"
+             for part, t, s, in ((1, 0, 0), (1, 6, 1), (2, 6, 1), (2, 8, 0))]
+    whole = {f: f.read_text() for f in files}
+    for f, rows in zip(files, (1, 7, 1, 23)):
+        f.write_text("".join(whole[f].splitlines(keepends=True)[:rows + 1]))
+    ns = session(cells, root, tmp_path, ref)
+    out = capsys.readouterr().out
+    assert ns["CENSUS_DONE"] and "census, first part: 2 of 18" in out and "census, second part: 2 of 17" in out
+    assert {f: f.read_text() for f in files} == whole
+    assert (root / "xvla_census_report.txt").read_text().splitlines()[3:] == report.splitlines()[3:]
+    files[0].write_text(whole[files[0]][:-6])                            # a row cut off: nothing may be appended to it
+    before = files[0].read_text()
+    ns = session(cells, root, tmp_path, ref)
+    assert ns["FAILURE"].startswith("the harness gate failed") and str(files[0]) in capsys.readouterr().out
+    assert files[0].read_text() == before
+
+
 @pytest.mark.parametrize("earlier, changed, match", [
-    ([], "", "must not start a new one"), (["e" * 40], "", "was run at"), (["REF", c.RUN1_COMMIT], "", "was run at"),
+    ([], "", "must not start a new one"), (["e" * 40], "", "does not start"), (["REF", c.RUN1_COMMIT], "", "does not start"),
+    (["REF"], "", "does not start with run 1"), ([c.RUN1_COMMIT, "e" * 40], "", "was run at"),
+    ([c.RUN1_COMMIT], "hybrid_diffusion/requirements-colab.txt", "requirements-colab.txt"),
+    ([c.RUN1_COMMIT], "noise_reachability/full_paper_tables.py week6/x/y.py", "full_paper_tables.py', 'week6/x/y.py"),
     ([c.RUN1_COMMIT], "tests/test_x.py vla_core/envs.py", "vla_core/envs.py"),
     ([c.RUN1_COMMIT], "noise_reachability/eval_noise_selection.py", "eval_noise_selection.py")])
 def test_the_resume_cell_refuses(tmp_path, built, earlier, changed, match):

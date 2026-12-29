@@ -498,12 +498,84 @@ def test_other_files_than_run_1s_are_refused(continued):
         c.check_provenance(continued)
     f.write_bytes(good.replace(b"\r\n", b"\n"))                          # git may change the line ends
     c.check_provenance(continued)
+    prov = continued / "p1/task_3/provenance.jsonl"                      # the provenance is compared too
+    text = prov.read_text()
+    _edit(prov, note="x")
+    with pytest.raises(ValueError, match="not run 1's P1 and reruns: p1/task_3/provenance.jsonl"):
+        c.check_provenance(continued)
+    prov.write_text(text)
+    c.check_provenance(continued)
     shutil.rmtree(f.parent)
     with pytest.raises(ValueError, match="not run 1's P1 and reruns"):
         c.check_provenance(continued)
 
 
 # ---- refusals -------------------------------------------------------------------------------------------------------
+
+ROW = "0,81000,0,0,520\n"                                                # draw 80000 of 0/0
+
+
+@pytest.mark.parametrize("old, new, match", [
+    (ROW + "0,81001,0,0,520\n", "0,81000,0,1,81001,0,0,520\n", "the row '0,81000,0,1,81001,0,0,520'"),  # cut off, then joined
+    (ROW, "0,81000,0,1,81001\n", "steps 81001"), (ROW, "0,81000,0,0,521\n", "steps 521"), (ROW, "0,81000,0,0,0\n", "steps 0"),
+    (ROW, "0,81000,0,2,520\n", "success 2"), (ROW, "0,81000,0,0,\n", "the row"), (ROW, "0,81000,0,0\n", "the row"),
+    (ROW, "1,81000,0,0,520\n", r"another task's rows \(1\)"), (ROW, "\n" + ROW, "the row ''"),
+    ("0,81007,0,0,520\n", "0,81007,0,0,520", "empty or cut off"), ("0,81007,0,0,520\n", "0,81007,0,0,52", "empty or cut off"),
+    ("task_id,", "", "empty or cut off"), (None, "", "empty or cut off")])
+def test_a_damaged_draw_file_stops_every_gate_and_is_named(tmp_path, old, new, match):
+    make(tmp_path, 10)
+    f = a.screen_dir(tmp_path, 0, 0, 1) / "per_episode_sampled_state0.csv"
+    good = f.read_text()
+    assert old is None or good.count(old) == 1
+    f.write_text("" if old is None else good.replace(old, new))
+    for which in ("harness", "second"):                                  # already before the resumed job could append
+        with pytest.raises(ValueError, match=match) as e:
+            c.gate(tmp_path, which)
+        assert str(f) in str(e.value) and "delete its folder" in str(e.value)
+    with pytest.raises(ValueError, match=match):
+        c.analyse(tmp_path)
+
+
+def test_whole_files_at_the_limits_pass(tmp_path):
+    make(tmp_path, 10, slow={(4, 0): (1, 800)})
+    f = a.screen_dir(tmp_path, 0, 0, 1) / "per_episode_sampled_state0.csv"
+    f.write_text(f.read_text().replace(ROW, "0,81000,0,0,1\n"))
+    c.gate(tmp_path, "second")
+    f.write_text("".join(f.read_text().splitlines(keepends=True)[:4]))   # an unfinished file with whole rows can be resumed
+    assert c.gate(tmp_path, "harness")[1]
+    with pytest.raises(ValueError, match="finish the run"):
+        c.gate(tmp_path, "second")
+
+
+@pytest.mark.parametrize("folder", ["p2/task_5/screen1/state0", "p2/task_5/screen2/state0", "slow/task_5/state0", "harness/session0/a"])
+@pytest.mark.parametrize("damage", ["missing", "empty", "cut", "stray"])
+def test_results_without_whole_provenance_are_refused(tmp_path, folder, damage):
+    make(tmp_path, 10)
+    f = tmp_path / folder / "provenance.jsonl"
+    if damage == "missing":
+        f.unlink()
+    else:
+        f.write_text({"cut": f.read_text()[:40], "empty": "", "stray": f.read_text() + "1\n"}[damage])
+    with pytest.raises(ValueError, match="no provenance" if damage == "missing" else "empty or cut-off provenance") as e:
+        c.gate(tmp_path, "harness")
+    assert str(tmp_path / folder) in str(e.value)
+
+
+def test_a_set_aside_harness_may_be_cut_off(tmp_path):
+    make(tmp_path, 10)
+    d = tmp_path / "harness/_aborted_session1/a"
+    shutil.copytree(tmp_path / "harness/session0/a", d)
+    (d / "per_episode_base.csv").write_text("task_id,se")
+    assert c.gate(tmp_path, "harness")[1]
+
+
+def test_a_cut_off_replay_is_refused(rescued):
+    root, again = rescued
+    f = c.replay_dir(again, 6, 0, "draw", 1) / "per_episode_sampled_state0.csv"
+    f.write_text(f.read_text().rstrip("\r\n"))
+    with pytest.raises(ValueError, match="empty or cut off"):
+        c.analyse(root, again)
+
 
 def test_an_unfinished_screen_is_refused(tmp_path):
     make(tmp_path, 10)

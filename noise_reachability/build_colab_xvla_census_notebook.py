@@ -24,9 +24,10 @@ REF = sys.argv[1] if len(sys.argv) > 1 else "SET_AFTER_COMMIT"
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else REPO / "noise_reachability" / "colab_xvla_census.ipynb"
 RUN_NAME = "run1"
 MIN_NOISE_CHANGE = "0.0001"                      # the README's value for X-VLA
-# Python files that may differ from run 1's commit: none of them runs a census episode. Anything else stops the notebook.
-MAY_DIFFER = ("noise_reachability/analyze_", "noise_reachability/build_", "noise_reachability/full_paper_",
-              "noise_reachability/replay_trace.py", "tests/", "week6/")
+# Python files that may differ from run 1's commit: none of them runs a census episode. Anything else, and any requirements
+# file, stops the notebook.
+MAY_DIFFER = ("noise_reachability/analyze_", "noise_reachability/build_", "noise_reachability/replay_trace.py", "tests/",
+              "week6/xvla_third_vla/repeat_reference.py")
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable, "noise_reachability/build_colab_xvla_p1_notebook.py", REF, f"{tmp}/p1.ipynb"],
                    check=True, capture_output=True)
@@ -98,12 +99,24 @@ code(p1_cell("RESUMING",
              ('''assert all(c == REPO_REF for c in earlier), f"{OUT_ROOT} was run at {set(earlier)}: a new run needs a new folder"
 ''', f'''assert earlier, f"{{OUT_ROOT}} has no earlier session: this notebook continues run 1 and must not start a new one"
 own = [c for c in earlier if c != RUN1_COMMIT]
+assert earlier[0] == RUN1_COMMIT, f"{{OUT_ROOT}} does not start with run 1: {{earlier}}"
 assert set(own) <= {{REPO_REF}} and earlier[len(earlier) - len(own):] == own, f"{{OUT_ROOT}} was run at {{earlier}}"
 MAY_DIFFER = {MAY_DIFFER!r}      # none of these runs a census episode
-changed = sh(f"git -C {{REPO}} diff --name-only {{RUN1_COMMIT}} HEAD -- '*.py'").stdout.split()
+changed = sh(f"git -C {{REPO}} diff --name-only {{RUN1_COMMIT}} HEAD -- '*.py' '*requirements*'").stdout.split()
 changed = [q for q in changed if not q.startswith(MAY_DIFFER)]
-assert not changed, f"code that may run episodes changed since run 1: {{changed}}"
-''')))
+assert not changed, f"code or requirements that episodes use changed since run 1: {{changed}}"
+'''),
+             # a third row cut off in the middle is not a finished harness
+             ('''    return all(len(read_csv(Path(d, j, "per_episode_base.csv"))) >= 3 for j in jobs)
+''', '''    files = [Path(d, j, "per_episode_base.csv") for j in jobs]
+    return all(len(read_csv(f)) >= 3 and f.read_text().endswith("\\n") for f in files)
+''')) + '''
+for k in kept:                                 # a second try is 3 episodes in one process: an unfinished one starts again
+    d = Path(OUT_ROOT, "harness", f"session{k}")
+    if Path(d, "retry").exists() and not harness_complete(d, ["retry"]):
+        print("removed an unfinished second harness try:", Path(d, "retry"), flush=True)
+        shutil.rmtree(Path(d, "retry"))
+''')
 md("## 7. Helpers: parallel jobs with resume and a deadline")
 code(p1_cell("def run_jobs(jobs",
              ("check_step5a.py --task_id 0 {COMMON}", "check_step5a.py --task_id 0 --min_noise_change {MIN_NOISE_CHANGE} {COMMON}"),

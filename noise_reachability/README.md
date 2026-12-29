@@ -3565,9 +3565,13 @@ hypothesis, the primary test, its limits, the census draws and their ids are unc
 
 *Code for the amendment (2026-12-28, before any draw).* The new notebook continues run 1 in its Drive folder and refuses to start
 without it. P1 and the reruns stay at `a36b4fb` and must equal the committed copies in `week6/xvla_census/run1_base/`; the draws
-and replays run at the new notebook's commit. The notebook stops if a Python file outside the analyses, notebook builders and
-tests differs from `a36b4fb`. The replays go to `efficient_vla_runs/xvla_census/run1_replays`. They must have the draws' commit and
+and replays run at the new notebook's commit. The notebook stops if a requirements file, or a Python file outside the analyses,
+notebook builders, tests and the repeatability test's own two files, differs from `a36b4fb`. The replays go to `efficient_vla_runs/xvla_census/run1_replays`. They must have the draws' commit and
 package versions. With run 1's 11 failed states on tasks 0, 1, 4, 6 and 7 there are at most 66 of them.
+
+*After the independent review (2026-12-29, before any draw).* No rule changes. Every gate now refuses a results file that is
+empty or cut off, has a row with another task or an impossible step count, or has no provenance beside it, and names the file.
+If a session ends inside a second harness try, the next one deletes that part and runs its 3 episodes again in one process.
 
 ## Diagnostic: does X-VLA repeat an episode on the L4? (DRAFT 2026-12-27; fixed at the commit its notebook is pinned to, before any episode)
 
