@@ -3594,6 +3594,83 @@ episodes succeed. So a one-chunk spread near zero does not rule a policy out, an
 How the difference grows over an episode was not measured; growth through contact is a guess. The census does not
 show that one fixed noise would raise X-VLA's success rate: no constant-noise test was run, as planned.
 
+## Third VLA: X-VLA, does constant noise solve its resistant states? (DRAFT 2026-12-29; fixed at the commit its notebook is pinned to, before any episode)
+
+*Why, and what changed.* The census section says that no constant-noise test (P3) follows on X-VLA, whatever the census gives,
+because one chunk's noise moves its hand a median 0.033 mm. The census then showed that the noise does decide some
+of X-VLA's episodes (8 of 8 rescues confirmed by replays), which removes that reason. The user decided on 2026-12-29, **after seeing the
+census**, to run the test. The paper must say so.
+
+*Known when this was written:* the census: four states at 0 of 32 (1/18, 6/14, 6/20, 9/13), all four also failing at 800 steps; P3 on
+SmolVLA (passed, 36/320 against 3/320) and on pi0 (failed, 0/200 against 10/200). No X-VLA episode has run on states
+30-49 or with constant noise in the simulator beyond the adapter checks and the one-chunk sensitivity run.
+
+**Hypothesis.** On X-VLA's resistant states, a noise held for the whole episode (`repeat`) succeeds more often than fresh noise in
+every chunk (`sampled`). *Expectation, stated now:* it will probably not be shown. On SmolVLA the noise's push on the hand is
+large and predicts success on ordinary states; X-VLA's push is far smaller, and that the noise matters over an episode does not
+mean that holding it constant helps.
+
+**Policy.** The census's: `lerobot/xvla-libero` at `8e6aeef01f634f5d3b5be4340328f19cc2c25a65`, `--rename_map '{}'`, absolute control,
+`n_action_steps=10`, 520 steps, hard resets, lerobot `b6ec006`, Colab NVIDIA L4 only, two processes at once. Package versions
+must equal the census's, since four states come from there.
+
+**Step 1, more resistant states: tasks 0-9 x init states 30-49.**
+- *P1:* one `sampled` episode per state (200), seed 71000 + t as on states 0-29. *Gate:* at least 162 of 200 (81%, the census's
+  share), else the stack is checked first (FAIL-006).
+- *Screen:* every failed state, no cap, in rounds over the tasks, lowest state first. The i-th (i from 0) gets `sampled` ids
+  81200 + 40i + j: j = 0-7, then j = 8-31 if none of the 8 succeeds. At most 38 states can fail, so the last id is 82711.
+  The ids of the census (80000-81191) are not used again.
+- *Resistant:* 0 of 32. Each new resistant state gets one rerun with its P1 seed and 800 steps, reported only: a slow
+  state stays eligible, as both arms have the same 520 steps.
+
+**Step 2, selection.** The census's four states and step 1's resistant states together, in rounds over the tasks, lowest state first, up
+to 8 that pass `check_scene.py` (its rule: only the fixtures that LIBERO moves may move). The selection uses no
+constant-noise episode. If step 1 finds none, the test runs on the census's states. Fewer than 4 selected states: no test, "not read".
+
+**Step 3, the test (P3 of the other VLAs, unchanged).** 40 `repeat` and 40 `sampled` episodes per selected state, the same new ids in
+both arms: 90000 + 100e + j (e = place in the selection, j = 0-39), episode seed 1000 + id, blocks of 10 ids per process, the
+arms interleaved. Earlier episodes do not count.
+
+**Reading (one primary test).** `repeat` above `sampled`, exact stratified by state, one-sided, 0.05.
+- *Passes:* "constant noise also solves resistant states of X-VLA better than fresh noise".
+- *Fails:* "not shown for X-VLA", never "absent".
+
+The test runs once. Its size is not raised after a look at the results, and no state is added or dropped then. It is the third such
+test (SmolVLA, pi0, X-VLA; pi0.5 had no resistant state). Each is read at 0.05 for its own policy, and the paper lists all three.
+
+**Reported beside it (descriptive).** Successes per state and arm; pooled rates with exact 95% intervals; coverage (states solved by each
+arm); the largest p with any one state left out; the test on tasks 0, 1, 4, 6 and 7 alone, where only the noise changes between
+ids; the p-value of the opposite direction, because pi0's went that way; the census's four and the new states apart. For
+step 1: P1's rate, states at 0 of 8 and 0 of 32 with exact intervals, and the slow reruns. **The census's result stays the
+4 of 30 on states 0-29**, the states of the other VLAs; states 30-49 are reported apart from it.
+
+**Harness, every session, first.** `check_step5a.py` as in the census (`--min_noise_change 0.0001`). Then 3 `sampled` episodes (task 5
+state 0, seeds 1000-1002, P1's program), which must equal the census's in success and steps, and 3 `repeat` episodes (same task and
+state, ids 0-2, `deep_noise_search.py`), run twice in the first session, which must agree, and compared with the first
+session's later. Because the L4's rendering can change an episode, a job that does not match runs once more; a second
+mismatch stops the run. Both tries are kept and reported.
+
+**Rendering differences.** The same seed does not always repeat an episode on the L4. That needs no replays here: the test compares two
+arms over many ids, and such differences meet both arms alike.
+
+**Power (`week6/pi0_second_vla/power.txt`, an estimate; equal rates assumed, `sampled` at 0.4%).** At a `repeat` rate of 5.5%: 0.81 with 4
+states, 0.96 with 6, 0.99 with 8. At 3%: 0.34, 0.59 and 0.77. If `sampled` succeeds in 1%, 6 states give 0.86 and 0.33. SmolVLA's
+`repeat` rate was 11.2%. A fail with few states or a small effect says little.
+
+**Expected number of states (an estimate).** At the census's rates (10% fail, 13% of those are resistant) step 1 adds about 3, so
+about 7 in all. The census's interval for the second rate, 4% to 31%, makes it about 1 to 6.
+
+**Cost (an estimate from the census's times on the L4: 0.086 s per step per process with two at once, about 85 s to start a
+process).** Step 1 about 2.5 h, step 3 about 4 h with 7 states and every episode at 520 steps: about 6.5 h in all, and about 10 h if
+P1 only just passes its gate with a third of its failures resistant. Setup adds about 25 min per session. Resumable from Google
+Drive, in a new folder (`efficient_vla_runs/xvla_p3/run1`).
+
+**What it cannot show.** Whether one fixed noise raises X-VLA's overall success rate; why a held noise helps or does not; anything about
+X-VLA checkpoints other than this one. Training on the successes is not part of this protocol; it would need a pass and its own protocol.
+
+**Before the run.** The analysis with tests and a mutation check; the notebook builder with its cells run against the fake episode
+program; one real X-VLA `repeat` episode and one scene check on the local GPU; an independent review; then the pinned notebook.
+
 ## Diagnostic: does X-VLA repeat an episode on the L4? (DRAFT 2026-12-27; fixed at the commit its notebook is pinned to, before any episode)
 
 *Why.* Run 1 of the X-VLA census stopped at its 800-step reruns, as the protocol says: task 2 state 5 failed in P1 and
