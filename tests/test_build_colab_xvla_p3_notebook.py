@@ -57,7 +57,8 @@ if mode == "scene":
     if env("FAKE_NO_SCENE"):
         sys.exit(0)
     moved = {"plate_1_main": 0.1} if f"{t}/{a.init_state}" in env("FAKE_MOVED", "").split(",") else {}
-    path.write_text(json.dumps({"task_id": t, "init_state": a.init_state, "same": not moved, "moved": moved}))
+    path.write_text(json.dumps({"task_id": t, "init_state": a.init_state, "same": not moved, "moved": moved,
+                                "noise_id": 3000, "seeds": [7000, 7001]})[:int(env("FAKE_CUT", "9999"))])
     sys.exit(0)
 rows = []
 if mode == "eval":
@@ -260,6 +261,9 @@ def test_the_census_states_scenes_come_before_the_long_part(tmp_path, built, cap
         root = tmp_path / match[:6].strip()
         ns = session(cells, root, tmp_path, ref, **env)
         assert match in ns["FAILURE"] and ns["P1"] is None and not (root / "p1").exists()
+    ns = session(cells, tmp_path / "cut", tmp_path, ref, FAKE_CUT="20")  # written, but not whole
+    assert ns["FAILURE"].startswith("the scenes gate failed") and not (tmp_path / "cut/p1").exists()
+    assert "is empty or cut off: delete it on Drive" in capsys.readouterr().out
 
 
 @pytest.mark.slow

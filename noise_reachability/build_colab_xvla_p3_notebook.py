@@ -143,9 +143,9 @@ code(census_cell("CHECK_DONE = False\n"))
 md(f"""
 ## 9. Harness, every session (task {p5.HARNESS_TASK} state {p5.HARNESS_STATE}); stops the run if it fails
 
-3 `sampled` episodes must equal the census's in success and steps; 3 `repeat` episodes must equal the first session's. A job that does
-not match runs once more (the L4's rendering can change an episode); a second mismatch stops the run: do not run the
-notebook again before the cause is known.
+3 `sampled` episodes must equal the census's in success and steps. Each of 3 `repeat` episodes must equal one of the first session's
+two runs. A job with a mismatch runs once more (the L4's rendering can change an episode); of `repeat`, an episode passes if either
+try matches. If the run still stops here, do not run the notebook again before the cause is known.
 """)
 code('''
 HARNESS_DONE = False
@@ -185,7 +185,7 @@ if CHECK_DONE and not FAILURE:
             r = sh(f"{ANALYZE} --gate harness --out {OUT_ROOT}/gate_harness.json", check=False, env=RUN_ENV)
             print(r.stdout[-3000:], r.stderr[-2000:])
             if r.returncode != 0:
-                fail("the harness gate failed: the episodes did not repeat (or a record is wrong); investigate")
+                fail("the harness gate failed: the episodes did not repeat, or a file is damaged (then the last line above says what to delete)")
             else:
                 HARNESS_DONE = True
 ''')
@@ -208,7 +208,7 @@ if HARNESS_DONE and not FAILURE:
         if missing:
             fail(f"the scene checks of {{missing}} wrote no result: investigate")
         else:
-            SCENES_DONE = True
+            SCENES_DONE = gate("scenes") is not None        # reads them: a cut-off file stops the run here
 ''')
 md(f"## 10. P1: one sampled episode on states 30-49 of every task; gate >= {q.P1_MIN} of 200")
 code(census_cell("P1 = None\n", ("if HARNESS_DONE and not FAILURE:", "if SCENES_DONE and not FAILURE:")))

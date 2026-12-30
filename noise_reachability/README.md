@@ -3650,6 +3650,12 @@ state, ids 0-2, `deep_noise_search.py`), run twice in the first session, which m
 session's later. Because the L4's rendering can change an episode, a job that does not match runs once more; a second
 mismatch stops the run. Both tries are kept and reported.
 
+*Changed on 2026-12-30, after the independent review and before any episode of this test:* the `repeat` part is judged episode by
+episode. In a later session an episode passes if either try equals either of the first session's two runs; in the first
+session, if its second run equals its first, or the second try equals one of the two. Before, all three episodes of one try had to
+equal the first session's first run. The diagnostic below found 8 of 72 repeats different on the L4, so the old rule could have
+stopped a sound run for good. Another machine or stack would change most episodes in every try and still fail. The `sampled` part keeps its rule.
+
 **Rendering differences.** The same seed does not always repeat an episode on the L4. That needs no replays here: the test compares two
 arms over many ids, and such differences meet both arms alike.
 

@@ -14,7 +14,7 @@ import analyze_xvla_census as c  # noqa: E402
 import analyze_xvla_p3 as q  # noqa: E402
 import test_analyze_pi0_main as tpm  # noqa: E402
 import test_analyze_xvla_p1 as tx  # noqa: E402
-from test_analyze_pi0_main import eval_settings, write_arms, write_csv, write_prov, write_scene, write_search  # noqa: E402
+from test_analyze_pi0_main import eval_settings, write_arms, write_csv, write_prov, write_search  # noqa: E402
 
 PACKAGES = json.loads(q.census_stamp()[0])
 CENSUS_HARNESS = {1000: (0, 520), 1001: (1, 206), 1002: (1, 206)}
@@ -62,6 +62,12 @@ def write_p1(root, failed=()):
 def write_part(root, order, t, s, part, successes):
     ids = q.screen_ids(order, t, s, part)
     write_search(a.screen_dir(root, t, s, part), t, s, "sampled", {k: int(i < successes) for i, k in enumerate(ids)})
+
+
+def write_scene(root, t, s, moved=None):
+    tpm.write_scene(root, t, s, moved=moved)
+    f = root / f"p2/task_{t}/scene/scene_state{s}.json"
+    f.write_text(json.dumps({**json.loads(f.read_text()), "noise_id": 3000, "seeds": [7000, 7001]}))
 
 
 def write_slow(root, t, s, y=0, steps=800):
@@ -136,7 +142,17 @@ def test_known_run(tmp_path):
     assert g["new states (30-49)"]["pooled"] == {"repeat": [10, 80], "sampled": [0, 80]}
     assert g["only the noise changes (tasks 0, 1, 4, 6, 7)"]["states"] == 4
     assert g["only the noise changes (tasks 0, 1, 4, 6, 7)"]["pooled"] == {"repeat": [15, 160], "sampled": [1, 160]}
+    from scipy.stats import fisher_exact
+    one = {"6/14": (9, 0), "8/49": (4, 0), "9/13": (1, 2), "0/40": (6, 0), "1/18": (0, 1)}
+    p = {k: q.st.exact_stratified_greater([(*one[s], 0, 0)[:1] + (40, one[s][1], 40) for s in one if s != k]) for k in one}
+    worst = max(p, key=p.get)
+    assert worst == "6/14" and r["rule"]["leave_one_out"][worst] == pytest.approx(p[worst])
+    single = q.rule({"1/18": {"repeat": (5, 40), "sampled": (1, 40)}, **{f"6/{s}": {"repeat": (0, 40), "sampled": (0, 40)} for s in range(4)}})
+    want = fisher_exact([[5, 35], [1, 39]], alternative="greater")[1]    # one state with successes: Fisher's test
+    assert single["groups"]["the census's states"]["p"] == pytest.approx(want)
+    assert single["groups"]["only the noise changes (tasks 0, 1, 4, 6, 7)"]["p"] == pytest.approx(want)
     text = q.format_report(r)
+    assert f"largest p with one state left out: {p[worst]:.3g} (without 6/14)" in text
     assert "P1, states 30-49: 195 of 200 (97.5%" in text and "READING: passes: constant noise also solves" in text
     assert "8/49 slow, 0/40 failed" in text and "decided after X-VLA's census was seen" in text
     assert "coverage (states with a success): repeat 4, sampled 2" in text
@@ -181,6 +197,9 @@ def test_at_most_eight_states_and_a_moved_one_is_passed_over(tmp_path):
     assert chosen == [(1, 18), (2, 30), (3, 30), (4, 30), (5, 30), (6, 14), (7, 30), (8, 30)]
     r, _ = q.analyse(tmp_path)
     assert r["selected"] == [list(k) for k in chosen] and r["scene_failed"] == [[0, 30]] and len(r["eligible"]) == 13
+    assert (6, 20) not in chosen
+    write_scene(tmp_path, 6, 20, moved={"plate_1_main": 0.1})            # checked early, never reached by the selection
+    assert q.analyse(tmp_path)[0]["scene_failed"] == [[0, 30]]
 
 
 @pytest.mark.parametrize("n, ok", [(38, True), (39, False)])
@@ -208,7 +227,7 @@ def test_gates_give_the_jobs(tmp_path):
     res, _ = q.gate(tmp_path / "x", "select")
     assert res["pending_scene"] is None and res["blocks"]["1/18"] == ["90100-90109", "90110-90119", "90120-90129", "90130-90139"]
     assert res["slow_seed"] == {"0/40": 71000, "8/49": 71008}
-    for which in ("harness", "p1", "second", "select"):                  # every gate of a sound run lets it go on
+    for which in ("harness", "scenes", "p1", "second", "select"):                  # every gate of a sound run lets it go on
         assert q.main(["--root", str(tmp_path / "x"), "--gate", which, "--out", str(tmp_path / "g.json")]) == 0
         assert json.loads((tmp_path / "g.json").read_text())
     f.unlink()
@@ -250,9 +269,79 @@ def test_a_job_that_differs_gets_one_second_try(tmp_path, session, job):
     h, ok = q.gate(tmp_path, "harness")
     assert ok and h["retry_needed"] == [] and h["first_try"] == {key: 2} and h["same"][key] == 3
     again(False)
+    if job == "repeat":                                                  # episode 2 equal to neither run of the first session
+        f = tmp_path / f"harness/session{session}/repeat_retry/per_episode_repeat_state0.csv"
+        *rows, last = f.read_text().splitlines()
+        f.write_text("\n".join([*rows, last.rsplit(",", 1)[0] + ",77"]) + "\n")
     h, ok = q.gate(tmp_path, "harness")
     assert not ok and h["retry_needed"] == [] and h["same"][key] == 2
     assert q.analyse(tmp_path)[0]["reading"].startswith("not read: the harness repeated")
+
+
+def test_repeat_is_judged_episode_by_episode(tmp_path):
+    """Either try may match either run of the first session; `base` still needs all three in one try."""
+    write_harness(tmp_path)
+    repeat_job(tmp_path, 0, "b", wins=(0, 1, 1))                         # the first session: episode 2 differs
+    assert q.harness(tmp_path)["retry_needed"] == [["session0", "repeat"]]
+    repeat_job(tmp_path, 0, "retry", wins=(1, 0, 1))                     # equals b in episode 2, and neither in 0 and 1
+    h = q.harness(tmp_path)
+    assert h["passes"] and h["same"]["session0/repeat"] == 3 and h["first_try"] == {"session0/repeat": 2}
+    write_harness(tmp_path, 1)
+    repeat_job(tmp_path, 1, wins=(0, 1, 1))                              # equals b: no second try
+    assert q.harness(tmp_path)["passes"] and q.harness(tmp_path)["retry_needed"] == []
+    repeat_job(tmp_path, 1, wins=(1, 1, 0))
+    assert q.harness(tmp_path)["retry_needed"] == [["session1", "repeat"]]
+    repeat_job(tmp_path, 1, "retry", wins=(0, 0, 0))                     # 0 from the second try, 1 from the first
+    assert q.harness(tmp_path)["passes"]
+    repeat_job(tmp_path, 1, "retry", wins=(1, 0, 0))                     # episode 0 differs in both
+    h = q.harness(tmp_path)
+    assert not h["passes"] and h["same"]["session1/repeat"] == 2 and h["retry_needed"] == []
+    repeat_job(tmp_path, 1)
+    shutil.rmtree(tmp_path / "harness/session1/repeat_retry")
+    base_job(tmp_path, 1, rows={**CENSUS_HARNESS, 1000: (1, 300)})
+    base_job(tmp_path, 1, "retry", ODD)                                  # each episode matched once, no try whole
+    assert not q.harness(tmp_path)["passes"] and q.harness(tmp_path)["same"]["session1/base"] == 2
+
+
+def test_the_early_scenes_gate(tmp_path):
+    write_harness(tmp_path)
+    for k in OLD[:3]:
+        write_scene(tmp_path, *k)
+    with pytest.raises(ValueError, match="without a result: .'9/13'"):
+        q.gate(tmp_path, "scenes")
+    write_scene(tmp_path, 9, 13, moved={"plate_1_main": 0.1, "robot0_base": 0.1})
+    res, ok = q.gate(tmp_path, "scenes")                                 # a moved scene is a result, not an error
+    assert ok and res == {"scenes": {"1/18": True, "6/14": True, "6/20": True, "9/13": False}}
+    f = tmp_path / "p2/task_1/scene/scene_state18.json"
+    good = f.read_text()
+    for change in ({"noise_id": 3001}, {"seeds": [7000, 7002]}):
+        f.write_text(json.dumps({**json.loads(good), **change}))
+        with pytest.raises(ValueError, match="noise and seeds"):
+            q.gate(tmp_path, "scenes")
+    for bad in ("", good[:-20]):
+        f.write_text(bad)
+        with pytest.raises(ValueError, match="empty or cut off"):
+            q.gate(tmp_path, "scenes")
+    f.write_text(good)
+    log = tmp_path / "p2/task_6/scene/provenance.jsonl"                  # 6/14's record stays, 6/20's goes
+    log.write_text(log.read_text().splitlines(keepends=True)[0])
+    with pytest.raises(ValueError, match="scene_state20.json: no provenance record"):
+        q.gate(tmp_path, "scenes")
+    log.unlink()
+    with pytest.raises(ValueError, match="scene_state14.json: no provenance record"):
+        q.gate(tmp_path, "scenes")
+
+
+def test_a_cut_off_file_names_the_folder_to_delete(tmp_path):
+    write_harness(tmp_path)
+    write_p1(tmp_path)
+    f = tmp_path / "p1/task_4/per_episode_base.csv"
+    f.write_text(f.read_text()[:-5])
+    with pytest.raises(ValueError, match="delete its folder .*p1/task_4 on Drive and Run all") as e:
+        q.gate(tmp_path, "harness")
+    assert "never do this" not in str(e.value) and "run 1" not in str(e.value)
+    with pytest.raises(ValueError, match="never do this in p1/ or slow/, restore run 1's files"):
+        c.check_files(tmp_path, c._limit)                                # the census's own advice is unchanged
 
 
 def test_harness_refusals(tmp_path):

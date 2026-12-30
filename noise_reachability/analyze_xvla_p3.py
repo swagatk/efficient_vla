@@ -3,7 +3,7 @@
 the selection of up to 8 resistant states (these and the census's four), and `repeat` against `sampled` on them. Standard
 library only.
 
-    python3 -S noise_reachability/analyze_xvla_p3.py --root <run folder> --gate harness|p1|second|select --out gate.json
+    python3 -S noise_reachability/analyze_xvla_p3.py --root <run folder> --gate harness|scenes|p1|second|select --out gate.json
     python3 -S noise_reachability/analyze_xvla_p3.py --root <run folder> --out xvla_p3_report.txt [--table t.csv]
 
 <run folder> holds
@@ -29,6 +29,7 @@ import analyze_pi05_p1 as p5  # noqa: E402
 import analyze_pi0_main as a  # noqa: E402
 import analyze_xvla_census as c  # noqa: E402
 import analyze_xvla_p1 as x  # noqa: E402
+import check_scene as cs  # noqa: E402
 import stratified_tests as st  # noqa: E402
 from analyze_pi0_main import _base_eval, _plain, _require  # noqa: E402
 from analyze_step7 import clopper_pearson  # noqa: E402
@@ -116,7 +117,7 @@ def check_settings(root, f: Path, r: dict) -> None:
 def check_provenance(root) -> dict:
     """The census's file checks; X-VLA P1's checks on every record (800 steps in slow/, 520 elsewhere), one commit, and the
     census's package versions."""
-    c.check_files(root, c._limit)
+    c.check_files(root, c._limit, but="")                     # nothing here comes from an earlier run
     out = x.check_provenance(root, check=check_settings, max_steps=c._limit)
     first = next(Path(root).rglob("provenance.jsonl"))       # all records have one package set by now
     if json.dumps(json.loads(first.read_text().splitlines()[0])["packages"], sort_keys=True) != census_stamp()[0]:
@@ -136,14 +137,19 @@ def _harness_rows(d: Path, job: str, part: str) -> dict | None:
 
 
 def harness(root) -> dict:
-    """Every session's `base_a` against the census's harness and `repeat_a` against the first session's (whose own check is
-    `repeat_b`). A job that does not match counts by its second try. ``retry_needed``: [session, job] still to run."""
+    """Every session's `base_a` against the census's harness; `repeat_a`, episode by episode, against the first session's two
+    runs (that session's own check is `repeat_b` against `repeat_a`). A job with an episode that does not match runs once
+    more: the second `base` try counts alone; of `repeat`, an episode matches if either try does. ``same``: episodes
+    matched; ``retry_needed``: [session, job] still to run."""
     sessions = sorted((d for d in Path(root, "harness").glob("session*") if p5._session_no(d.name) is not None),
                       key=lambda d: p5._session_no(d.name))
     if not sessions:
         raise ValueError("harness: no session has run")
     first = sessions[0]
-    ref = {BASE: census_stamp()[1], REPEAT: _harness_rows(first, REPEAT, "a")}
+    census = census_stamp()[1]
+    one, two = (_harness_rows(first, REPEAT, part) for part in "ab")
+    if one is None or two is None:
+        raise ValueError(f"harness {first.name}/{REPEAT}_{'a' if one is None else 'b'}: unfinished; finish the run")
     same, tries, needed = {}, {}, []
     for d in sessions:
         if d != first and (d / f"{REPEAT}_b").exists():
@@ -151,9 +157,11 @@ def harness(root) -> dict:
         for job in JOBS:
             part = "b" if job == REPEAT and d == first else "a"
             new = _harness_rows(d, job, part)
-            if new is None or ref[job] is None:
+            if new is None:
                 raise ValueError(f"harness {d.name}/{job}_{part}: unfinished; finish the run")
-            n = sum(new[k] == ref[job][k] for k in ref[job])
+            refs = [census] if job == BASE else [one] if d == first else [one, two]
+            hit = {k for k in new if new[k] in [r[k] for r in refs]}
+            n = len(hit)
             again = d / f"{job}_{RETRY}"
             if n == len(p5.HARNESS_KEYS):
                 if again.exists():
@@ -163,7 +171,9 @@ def harness(root) -> dict:
                 if second is None:
                     needed.append([d.name, job])
                 else:
-                    tries[f"{d.name}/{job}"], n = n, sum(second[k] == ref[job][k] for k in ref[job])
+                    refs = [census] if job == BASE else [one, two]
+                    again_hit = {k for k in second if second[k] in [r[k] for r in refs]}
+                    tries[f"{d.name}/{job}"], n = n, len(again_hit if job == BASE else hit | again_hit)
             same[f"{d.name}/{job}"] = n
     return {"same": same, "episodes": len(p5.HARNESS_KEYS), "passes": all(n == len(p5.HARNESS_KEYS) for n in same.values()),
             "retry_needed": needed, "first_try": tries,
@@ -232,10 +242,29 @@ def new_resistant(root, order: list) -> list[tuple[int, int]]:
 # ---- step 2: the selection ----------------------------------------------------------------------------------------
 
 def scene_of(root, task: int, state: int) -> bool | None:
+    """Whether the state passes; None if not checked. Refuses a cut-off file, other noise or seeds, and one without its record."""
+    path = Path(root, "p2", f"task_{task}", "scene", f"scene_state{state}.json")
     try:
-        return a.scene_of(root, task, state)
+        same = a.scene_of(root, task, state)
+        if same is None:
+            return None
+        r = json.loads(path.read_text())
+        _require((r["noise_id"], r["seeds"]) == (cs.SCENE_NOISE_ID, list(cs.SCENE_SEEDS)), path, "the scene check's noise and seeds")
     except (json.JSONDecodeError, KeyError) as e:
         raise ValueError(f"p2/task_{task}/scene/scene_state{state}.json is empty or cut off: delete it on Drive and Run all") from e
+    log = path.with_name("provenance.jsonl")
+    states = [json.loads(q)["settings"]["init_state"] for q in log.read_text().splitlines()] if log.exists() else []
+    if state not in states:
+        raise ValueError(f"{path}: no provenance record of this check beside it")
+    return same
+
+
+def scenes_gate(root) -> dict:
+    """The scene checks of the census's four states, read before the long part; refuses a missing or damaged one."""
+    out = {f"{t}/{s}": scene_of(root, t, s) for t, s in census_resistant()}
+    if None in out.values():
+        raise ValueError(f"scene checks without a result: {[k for k, v in out.items() if v is None]}")
+    return {"scenes": out}
 
 
 def selection(root, eligible: list) -> tuple[list[tuple[int, int]], tuple[int, int] | None]:
@@ -304,12 +333,13 @@ def analyse(root) -> tuple[dict, dict]:
         raise ValueError(f"the scene check of {pending} is missing; finish the run")
     check_no_extra(root, order, new, chosen)
     n = len(order)
+    reached = eligible[:eligible.index(chosen[-1]) + 1] if len(chosen) == a.MAX_SELECTED else eligible
     out["screen"] = {"failed": n, "at_0_of_8": len(z8), "at_0_of_32": len(new),
                      "interval_0_of_8": list(clopper_pearson(len(z8), n)) if n else None,
                      "interval_0_of_32": list(clopper_pearson(len(new), n)) if n else None}
     out["slow"] = {f"{t}/{s}": c.slow_status(root, t, s) for t, s in new}
     out.update({"eligible": [list(k) for k in eligible], "selected": [list(k) for k in chosen],
-                "scene_failed": [list(k) for k in eligible if scene_of(root, *k) is False], "per_state": {}})
+                "scene_failed": [list(k) for k in reached if scene_of(root, *k) is False], "per_state": {}})
     if len(chosen) < a.MIN_SELECTED:
         out["rule"] = a.rule({f"{t}/{s}": None for t, s in chosen})
         out["reading"] = out["rule"]["reading"]
@@ -339,7 +369,7 @@ def format_report(r: dict) -> str:
     lines = ["X-VLA: constant noise on its resistant states (README \"Third VLA: X-VLA, does constant noise solve its resistant states?\")",
              "decided after X-VLA's census was seen (README)",
              f"provenance: {r['provenance']['records']} records, commit {r['provenance']['commit']}",
-             f"harness: {h['same']} of {h['episodes']} equal (base: the census's, repeat: the first session's); set aside: "
+             f"harness: {h['same']} of {h['episodes']} equal (base: the census's, repeat: either run of the first session's); set aside: "
              f"{h['aborted'] or 'none'}; second tries (equal in the first): {h['first_try'] or 'none'}"]
     if "p1" in r:
         g = r["p1"]
@@ -378,6 +408,8 @@ def gate(root, which: str) -> tuple[dict, bool]:
     if which == "harness":
         h = harness(root)
         return h, h["passes"]
+    if which == "scenes":
+        return scenes_gate(root), True
     g = p1_gate(root)
     if which == "p1":
         order = screen_order(root) if g["passes"] else []
@@ -400,7 +432,7 @@ def gate(root, which: str) -> tuple[dict, bool]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", required=True)
-    ap.add_argument("--gate", choices=("harness", "p1", "second", "select"), default=None)
+    ap.add_argument("--gate", choices=("harness", "scenes", "p1", "second", "select"), default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--table", default=None)
     args = ap.parse_args(argv)

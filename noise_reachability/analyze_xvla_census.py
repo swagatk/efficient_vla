@@ -127,14 +127,18 @@ def check_run1_files(root) -> None:
                          + ", ".join(sorted(k for k in {*have, *want} if have.get(k) != want.get(k)))[:500])
 
 
-def check_files(root, max_steps) -> None:
+NEVER_IN_RUN1 = "; never do this in p1/ or slow/, restore run 1's files"
+
+
+def check_files(root, max_steps, but: str = NEVER_IN_RUN1) -> None:
     """Every results file under ``root`` is whole: provenance beside it, the header, five values per row, its folder's task,
     success 0 or 1, steps in 1..``max_steps(root, file)``, a line end after the last row. A row cut off by a dead session
     can join the next one and turn a failure into a success, so this runs before every gate, thus before a resumed job
-    appends. Set-aside harness sessions are only checked for readable provenance. Names the file in every refusal."""
+    appends. Set-aside harness sessions are only checked for readable provenance. Names the file in every refusal;
+    ``but`` ends its advice."""
     def refuse(f, what):
         raise ValueError(f"{f}: {what}. If a session ended while writing it, delete its folder {f.parent} on Drive and Run all "
-                         "(its episodes run again: say so in the write-up); never do this in p1/ or slow/, restore run 1's files")
+                         f"(its episodes run again: say so in the write-up){but}")
 
     for f in sorted(Path(root).rglob("provenance.jsonl")):
         lines = f.read_text().splitlines()
