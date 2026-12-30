@@ -3668,8 +3668,15 @@ Drive, in a new folder (`efficient_vla_runs/xvla_p3/run1`).
 **What it cannot show.** Whether one fixed noise raises X-VLA's overall success rate; why a held noise helps or does not; anything about
 X-VLA checkpoints other than this one. Training on the successes is not part of this protocol; it would need a pass and its own protocol.
 
+**Code.** `analyze_xvla_p3.py` (the census's four states recomputed from its committed episodes, the harness, step 1, the selection, the
+test and the tables beside it) and `build_colab_xvla_p3_notebook.py`, which writes `colab_xvla_p3.ipynb`, with tests for each. The
+episode programs run unchanged: the notebook stops if they or a requirements file differ from `113eed6`, the commit of the
+census's draws.
+
 **Before the run.** The analysis with tests and a mutation check; the notebook builder with its cells run against the fake episode
-program; one real X-VLA `repeat` episode and one scene check on the local GPU; an independent review; then the pinned notebook.
+program; an independent review; then the pinned notebook. The local GPU is in use, so the first real X-VLA `repeat` episodes and
+scene checks are the notebook's own: the harness and the scene checks of the census's four states run before P1, and an error there
+stops the run.
 
 ## Diagnostic: does X-VLA repeat an episode on the L4? (DRAFT 2026-12-27; fixed at the commit its notebook is pinned to, before any episode)
 
