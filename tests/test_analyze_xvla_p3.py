@@ -461,3 +461,10 @@ def test_main_writes_the_report_and_the_table(tmp_path, capsys):
     assert json.loads((tmp_path / "r.txt.json").read_text())["rule"]["passes"] is True
     rows = (tmp_path / "t.csv").read_text().splitlines()
     assert rows[0] == "arm,task_id,init_state,noise_id,success,steps" and len(rows) == 481
+
+
+def test_the_committed_result_reproduces():
+    root = q.CENSUS_ROOT.parents[1] / "xvla_p3/run1"
+    r, eps = q.analyse(root)
+    assert q.format_report(r) + "\n" == (root / "xvla_p3_report.txt").read_text() and len(eps) == 400
+    assert r["rule"]["pooled"] == {"repeat": [8, 200], "sampled": [4, 200]} and r["rule"]["passes"] is False

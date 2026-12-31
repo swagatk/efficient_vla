@@ -1,0 +1,235 @@
+{
+ "provenance": {
+  "records": 84,
+  "commit": "047b8a0913657a4be9796ea5bd313f02bf970194"
+ },
+ "harness": {
+  "same": {
+   "session0/base": 3,
+   "session0/repeat": 3
+  },
+  "episodes": 3,
+  "passes": true,
+  "retry_needed": [],
+  "first_try": {},
+  "aborted": []
+ },
+ "p1": {
+  "successes": 188,
+  "episodes": 200,
+  "passes": true,
+  "interval": [
+   0.8975381686916755,
+   0.9686160461065165
+  ],
+  "per_task": {
+   "0": 20,
+   "1": 18,
+   "2": 20,
+   "3": 15,
+   "4": 20,
+   "5": 18,
+   "6": 19,
+   "7": 20,
+   "8": 18,
+   "9": 20
+  }
+ },
+ "screen": {
+  "failed": 12,
+  "at_0_of_8": 1,
+  "at_0_of_32": 1,
+  "interval_0_of_8": [
+   0.002107593231860227,
+   0.3847961651509439
+  ],
+  "interval_0_of_32": [
+   0.002107593231860227,
+   0.3847961651509439
+  ]
+ },
+ "slow": {
+  "1/49": "failed"
+ },
+ "eligible": [
+  [
+   1,
+   18
+  ],
+  [
+   6,
+   14
+  ],
+  [
+   9,
+   13
+  ],
+  [
+   1,
+   49
+  ],
+  [
+   6,
+   20
+  ]
+ ],
+ "selected": [
+  [
+   1,
+   18
+  ],
+  [
+   6,
+   14
+  ],
+  [
+   9,
+   13
+  ],
+  [
+   1,
+   49
+  ],
+  [
+   6,
+   20
+  ]
+ ],
+ "scene_failed": [],
+ "per_state": {
+  "1/18": {
+   "repeat": [
+    7,
+    40
+   ],
+   "sampled": [
+    3,
+    40
+   ]
+  },
+  "6/14": {
+   "repeat": [
+    0,
+    40
+   ],
+   "sampled": [
+    0,
+    40
+   ]
+  },
+  "9/13": {
+   "repeat": [
+    0,
+    40
+   ],
+   "sampled": [
+    0,
+    40
+   ]
+  },
+  "1/49": {
+   "repeat": [
+    1,
+    40
+   ],
+   "sampled": [
+    1,
+    40
+   ]
+  },
+  "6/20": {
+   "repeat": [
+    0,
+    40
+   ],
+   "sampled": [
+    0,
+    40
+   ]
+  }
+ },
+ "rule": {
+  "read": true,
+  "p": 0.18043806440859494,
+  "passes": false,
+  "reading": "fails: not shown for X-VLA (not 'absent')",
+  "pooled": {
+   "repeat": [
+    8,
+    200
+   ],
+   "sampled": [
+    4,
+    200
+   ]
+  },
+  "leave_one_out": {
+   "1/18": 0.7531645569620253,
+   "6/14": 0.18043806440859494,
+   "9/13": 0.18043806440859494,
+   "1/49": 0.15546338865197745,
+   "6/20": 0.18043806440859494
+  },
+  "intervals": {
+   "repeat": [
+    0.017424808994480605,
+    0.07729196822601603
+   ],
+   "sampled": [
+    0.005475565879556448,
+    0.05041360908989633
+   ]
+  },
+  "coverage": {
+   "repeat": 2,
+   "sampled": 2
+  },
+  "mantel_haenszel_or": 2.1594202898550723,
+  "p_opposite": 0.9377883618146015,
+  "groups": {
+   "only the noise changes (tasks 0, 1, 4, 6, 7)": {
+    "states": 4,
+    "pooled": {
+     "repeat": [
+      8,
+      160
+     ],
+     "sampled": [
+      4,
+      160
+     ]
+    },
+    "p": 0.18043806440859494
+   },
+   "the census's states": {
+    "states": 4,
+    "pooled": {
+     "repeat": [
+      7,
+      160
+     ],
+     "sampled": [
+      3,
+      160
+     ]
+    },
+    "p": 0.15546338865197745
+   },
+   "new states (30-49)": {
+    "states": 1,
+    "pooled": {
+     "repeat": [
+      1,
+      40
+     ],
+     "sampled": [
+      1,
+      40
+     ]
+    },
+    "p": 0.7531645569620253
+   }
+  }
+ },
+ "reading": "fails: not shown for X-VLA (not 'absent')"
+}

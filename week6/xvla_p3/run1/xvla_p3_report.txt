@@ -1,0 +1,21 @@
+X-VLA: constant noise on its resistant states (README "Third VLA: X-VLA, does constant noise solve its resistant states?")
+decided after X-VLA's census was seen (README)
+provenance: 84 records, commit 047b8a0913657a4be9796ea5bd313f02bf970194
+harness: {'session0/base': 3, 'session0/repeat': 3} of 3 equal (base: the census's, repeat: either run of the first session's); set aside: none; second tries (equal in the first): none
+P1, states 30-49: 188 of 200 (94.0%, exact 95% 89.8-96.9%), gate >= 162: passes; per task 0: 20, 1: 18, 2: 20, 3: 15, 4: 20, 5: 18, 6: 19, 7: 20, 8: 18, 9: 20
+screen, states 30-49 (apart from the census's 4 of 30): 12 failed states; at 0 of 8: 1/12 (0.2-38.5%); at 0 of 32: 1/12 (0.2-38.5%)
+800-step reruns of the new resistant states: 1/49 failed
+eligible: 1/18, 6/14, 9/13, 1/49, 6/20; scene check failed: none; selected: 1/18, 6/14, 9/13, 1/49, 6/20
+  1/18: repeat 7/40, sampled 3/40
+  6/14: repeat 0/40, sampled 0/40
+  9/13: repeat 0/40, sampled 0/40
+  1/49: repeat 1/40, sampled 1/40
+  6/20: repeat 0/40, sampled 0/40
+pooled: repeat 8/200 (1.7-7.7%), sampled 4/200 (0.5-5.0%)
+PRIMARY: repeat above sampled, exact stratified one-sided p = 0.18 -> fails (at 0.05)
+largest p with one state left out: 0.753 (without 1/18); opposite direction: p = 0.938 (descriptive)
+coverage (states with a success): repeat 2, sampled 2
+  only the noise changes (tasks 0, 1, 4, 6, 7): 4 states, repeat 8/160, sampled 4/160, p = 0.18 (descriptive)
+  the census's states: 4 states, repeat 7/160, sampled 3/160, p = 0.155 (descriptive)
+  new states (30-49): 1 states, repeat 1/40, sampled 1/40, p = 0.753 (descriptive)
+READING: fails: not shown for X-VLA (not 'absent')

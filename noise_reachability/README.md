@@ -3684,6 +3684,24 @@ program; an independent review; then the pinned notebook. The local GPU is in us
 scene checks are the notebook's own: the harness and the scene checks of the census's four states run before P1, and an error there
 stops the run.
 
+**Result (2026-12-31; notebook pinned to `047b8a0`, one Colab L4 session; `week6/xvla_p3/`).** *Reading: fails. Not shown for X-VLA
+(not "absent").* This is the outcome the protocol expected.
+- *The primary test:* `repeat` 8 of 200 (4.0%, 95% 1.7-7.7%), `sampled` 4 of 200 (2.0%, 95% 0.5-5.0%), exact stratified one-sided
+  p = 0.18. Opposite direction: p = 0.94.
+- *Per state (`repeat` / `sampled`, of 40):* 1/18: 7/3, 6/14: 0/0, 9/13: 0/0, 1/49: 1/1, 6/20: 0/0. Each arm solves the same 2 of 5
+  states. Without 1/18 the arms are equal (1 and 1, p = 0.75).
+- *Step 1:* P1 188 of 200 (94.0%, 95% 89.8-96.9%; gate 162). Of the 12 failed states, 11 succeed within the first 8 draws (59 of
+  96 draws succeed) and one, 1/49, is at 0 of 32 (8.3%, 95% 0.2-38.5%); it also fails at 800 steps. This is apart from the census's 4 of 30.
+- *Selection:* the census's four states and 1/49; all five passed the scene check (on 9/13 the microwave, a fixture, moved 4.6 mm).
+- *Descriptive:* tasks 0, 1, 4, 6 and 7 alone: 8 against 4 of 160, p = 0.18; the census's four states: 7 against 3 of 160, p = 0.16.
+- *Harness:* all episodes equal in the first try, so the change of 2026-12-30 was not used.
+
+*What it means.* A benefit of constant noise on resistant states is shown for SmolVLA only (36 against 3 of 320); it is not shown for pi0 (0
+against 10 of 200) or X-VLA. The test had five states, not the seven expected, and it could miss a small effect: at a true `repeat`
+rate of 3% the estimates made beforehand (above) give a power of 0.34 with 4 states and 0.59 with 6. Two states at 0 of 32 (1/18 and 1/49) were solved by further `sampled`
+draws, so "resistant" means a low success rate under fresh noise, not that no draw can succeed. The test is not
+extended, as the protocol says.
+
 ## Diagnostic: does X-VLA repeat an episode on the L4? (DRAFT 2026-12-27; fixed at the commit its notebook is pinned to, before any episode)
 
 *Why.* Run 1 of the X-VLA census stopped at its 800-step reruns, as the protocol says: task 2 state 5 failed in P1 and

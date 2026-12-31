@@ -1,0 +1,26 @@
+P1 188/200 (94.0%, 89.8-96.9%) failed [(1, 45), (1, 49), (3, 38), (3, 41), (3, 43), (3, 48), (3, 49), (5, 36), (5, 48), (6, 45), (8, 34), (8, 39)] at 520 steps 12
+screen [((1, 45), 6, 8), ((3, 38), 5, 8), ((5, 36), 6, 8), ((6, 45), 7, 8), ((8, 34), 7, 8), ((1, 49), 0, 32), ((3, 41), 6, 8), ((5, 48), 8, 8), ((8, 39), 5, 8), ((3, 43), 3, 8), ((3, 48), 3, 8), ((3, 49), 3, 8)]
+resistant [(1, 49)] 1/12 (8.3%, 0.2-38.5%)
+scenes {(1, 18): (True, {}, 0.0, [[0, 120], [0, 120]]), (6, 14): (True, {}, 0.0, [[0, 120], [0, 120]]), (9, 13): (False, {'microwave_1_main': 0.004642735975547947}, 2.0, [[0, 120], [0, 120]]), (1, 49): (True, {}, 0.0, [[0, 120], [0, 120]]), (6, 20): (True, {}, 0.0, [[0, 120], [0, 120]])}
+test [repeat, sampled] of 40 {(1, 18): [7, 3], (6, 14): [0, 0], (9, 13): [0, 0], (1, 49): [1, 1], (6, 20): [0, 0]}
+successes (state, arm, id, steps) [('1/18', 'repeat', 90001, 321), ('1/18', 'repeat', 90013, 400), ('1/18', 'repeat', 90015, 267), ('1/18', 'repeat', 90030, 271), ('1/18', 'repeat', 90031, 265), ('1/18', 'repeat', 90033, 270), ('1/18', 'repeat', 90039, 270), ('1/18', 'sampled', 90011, 419), ('1/18', 'sampled', 90012, 363), ('1/18', 'sampled', 90023, 432), ('1/49', 'repeat', 90319, 349), ('1/49', 'sampled', 90330, 395)]
+pooled repeat 8/200 (4.0%, 1.7-7.7%) sampled 4/200 (2.0%, 0.5-5.0%)
+p 0.1804 opposite 0.9378
+without (1, 18) 0.7532
+without (6, 14) 0.1804
+without (9, 13) 0.1804
+without (1, 49) 0.1555
+without (6, 20) 0.1804
+only noise changes 0.1804 census states 0.1555
+reruns [('slow/task_1/state49', [(0, 800)])]
+harness base equal to census True repeat a==b True [(1000, 0, 520), (1001, 1, 206), (1002, 1, 207)]
+packages equal to census True 1
+logs 72 bad []
+2 ('harness', '047b8a0', "['NVIDIA L4']", 'absolute', False, 520, 10, 'repeat')
+1 ('harness', '047b8a0', "['NVIDIA L4']", 'absolute', False, 520, 10, None)
+20 ('p1', '047b8a0', "['NVIDIA L4']", 'absolute', False, 520, 10, None)
+15 ('p2', '047b8a0', "['NVIDIA L4']", 'absolute', False, 520, 10, 'sampled')
+5 ('p2', '047b8a0', "['NVIDIA L4']", 'absolute', False, 520, 10, None)
+20 ('p3', '047b8a0', "['NVIDIA L4']", 'absolute', False, 520, 10, 'repeat')
+20 ('p3', '047b8a0', "['NVIDIA L4']", 'absolute', False, 520, 10, 'sampled')
+1 ('slow', '047b8a0', "['NVIDIA L4']", 'absolute', False, 800, 10, None)

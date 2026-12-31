@@ -1,0 +1,7 @@
+xvla_p3_results.zip, sha256 13a01c6f4fb491880ce3a09f19d1715c66a4a492e11ed9e5b5c7e7893cc8abca (run1; copied here without the logs and the
+tokenizer note).
+- analyze_xvla_p3.py at 81c15d6 on this machine gives the notebook's report, JSON and table byte for byte.
+- independent_recount.py (no code from the repo) gives the same counts and p-values: independent_recount.txt.
+- Provenance: 84 records, all 047b8a0, NVIDIA L4, clean trees, absolute control, one package set, the census's.
+- 72 logs: no traceback, no key or size mismatch, no out-of-memory error.
+- tools/validate_run.py, folder by folder (each with its own task, seeds, states, n_action_steps 10 and step limit): 67 of 67 OK.
