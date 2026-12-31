@@ -1,0 +1,3 @@
+pass probability at 0.05, computed exactly (post hoc: `sampled` reached 0.02 in the run; assumed, equal rates)
+5 states x 40, sampled 0.004: repeat 0.020: 0.21, 0.030: 0.49, 0.040: 0.73, 0.060: 0.95, 0.080: 0.99
+5 states x 40, sampled 0.020: repeat 0.020: 0.02, 0.030: 0.08, 0.040: 0.21, 0.060: 0.57, 0.080: 0.84

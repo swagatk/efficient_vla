@@ -3068,7 +3068,9 @@ smaller reference median, but its maximum is not under 1 mm). The one X-VLA obse
 the next largest 0.195 mm, 28 of 30 under 0.05 mm): the 32 noises' commanded targets differ by at most 0.067 mm and
 the hand paths by at most 0.05 mm over the first 6 steps; all 32 command the gripper closed from step 6, and the paths
 then separate by up to 5.1 mm, so the simulator's contact amplified a difference the noise hardly made in the
-commands. Aside: pi0.5's and SmolVLA's *commanded* spreads (medians 4.2 and 5.6 mm) are 4-5 times their measured
+commands. *(Correction, 2026-12-31: "at most 0.067 mm" does not reproduce. From `xvla/actions.jsonl`, the commanded targets of
+two noises differ by up to 0.12 mm at the last step and 0.18 mm at any step (3D distance); their spread per axis at the last step is
+0.023 mm. The reading is unchanged.)* Aside: pi0.5's and SmolVLA's *commanded* spreads (medians 4.2 and 5.6 mm) are 4-5 times their measured
 ones, the size of the overstatement the review found in the first metric.
 
 **Decision (the user's, 2026-12-20): X-VLA is closed for constant-noise reachability; no P1.** Under the rule this is
@@ -3698,7 +3700,9 @@ stops the run.
 
 *What it means.* A benefit of constant noise on resistant states is shown for SmolVLA only (36 against 3 of 320); it is not shown for pi0 (0
 against 10 of 200) or X-VLA. The test had five states, not the seven expected, and it could miss a small effect: at a true `repeat`
-rate of 3% the estimates made beforehand (above) give a power of 0.34 with 4 states and 0.59 with 6. Two states at 0 of 32 (1/18 and 1/49) were solved by further `sampled`
+rate of 3% the estimates made beforehand (above) give a power of 0.34 with 4 states and 0.59 with 6. *(Added 2026-12-31, post hoc:*
+at the 2% that `sampled` reached, the power with these 5 states is 0.21 at a `repeat` rate of 4%, the observed one, and 0.84 at 8%:
+`calibration/xvla_p3_power.py`, `week6/xvla_p3/posthoc_power.txt`, computed exactly, equal rates assumed.) Two states at 0 of 32 (1/18 and 1/49) were solved by further `sampled`
 draws, so "resistant" means a low success rate under fresh noise, not that no draw can succeed. The test is not
 extended, as the protocol says.
 
