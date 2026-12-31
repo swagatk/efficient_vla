@@ -1,0 +1,43 @@
+{
+ "command": "python -S noise_reachability/full_paper_tables.py --out_dir noise_reachability/full_paper_tables",
+ "git_commit": "809482d30581a9d6942e9e7daa969b87ff09d9d4",
+ "inputs_dirty": false,
+ "tables": [
+  "T1_policies.md",
+  "T2_census.md",
+  "T2b_census_by_task.md",
+  "T3_smolvla_tests.md",
+  "T3b_what_varies.md",
+  "T4_constant_noise.md",
+  "T5_push.md",
+  "T6_distilled.md",
+  "T6b_teachers.md",
+  "T6c_unseen.md",
+  "T6d_perturbed.md"
+ ],
+ "reports": {
+  "week6/pi0_second_vla/noise_sensitivity_run1/pi0_sensitivity_report.txt.json": "f76baa295e68e3d4631316dbb907d885ba921cf03bf9de0089db6fc46bb26fc2",
+  "week6/noise_persistence/persistence_report_with_pi0.txt.json": "e29f598e29ce93221243a554ce91bf4333e97cb9eb0215dfc99bd886d825c5f3",
+  "week6/smolvla_census/run1/smolvla_census_report.txt.json": "45d862f174c89d6fd5e1fead8fb4acdd9af5ac5ba5a88f8a88814b7053de1b69",
+  "week6/pi0_second_vla/rest_run1/pi0_rest_report.txt.json": "b48e4c5526d754994d3205a073a10c788624648d460a9794248afb0521771b4e",
+  "week6/xvla_third_vla/noise_sensitivity_run1/noise_sensitivity_report.txt.json": "72f6485867b866694701c8c8e0aeca3a98032899352a903cd9dfb98fcb47e8e9",
+  "week6/noise_reachability_step5a_colab/run/step5a_report.txt.json": "72fa0c2e888d41613c7c1a992d545e1887c4cf152f1fa699c80e2b7bebaad8d8",
+  "week6/noise_reachability_step7_kaggle/run/step7_report.txt.json": "9e22c9284d0d56e0b41e3735bf4b66582178a6020ad377bdb1dac1b7724fd9ad",
+  "week6/noise_reachability_step8_kaggle/run/step8_report.txt.json": "6dab6a0866e533f97254749ca2c9fe63fd31fb4b1da1a6e1f2343a621e278afd",
+  "week6/noise_reachability_step11_kaggle/run/step11_report.txt.json": "cd2b9b6446bf0726c4cb0c4d061d7eb87d69231ab7cf3ae5102e9bb2d0bd35b1",
+  "week6/noise_reachability_step18_kaggle/run/step18_report.txt.json": "3bbe95d59c7e868e67dc84ecf14b52c2b47944bac9ab626acef3cf6d6e977ae0",
+  "week6/noise_reachability_step19_kaggle/run/step19_report.txt.json": "c75a79de77418da6bab6875d7e2926ce992fb7f75dafd5a164df3826406db6de",
+  "week6/noise_reachability_step20_kaggle/run/step20_report.txt.json": "ebfdac4efa1d24f547c0b19b19d9530dc5a0ea8f07534cae798627ea41d46b8b",
+  "week6/shift_success/run1/shift_success_report.txt.json": "45ac9e390cf5a75439455a0890a9d7404e0d2ca2bd06105c59189868124b877d",
+  "week6/noise_reachability_stage2_s2_kaggle/run/s2_report.txt.json": "9d14e0f80b345bc9563f681f8bc8ecc530ff9012ed9fa8cd60be7ee61434100e",
+  "week6/noise_reachability_stage2_s3_kaggle/run/s3_report.txt.json": "0ff2435bd579c9cf9b34740ab2e770febb49e35a001d5f97d7f59e35bcdea79c",
+  "week6/noise_reachability_step10_kaggle/run/step10_report.txt.json": "de11396b1b5af57f28c23fdab7b0c87b6dbefd54df75ac80e6ed825e158ee6dd",
+  "week6/noise_reachability_step12_kaggle/run/step12_report.txt.json": "09164e7267b262e40ef8bdb0afe64c4d1d44199f163aae91b82c36fb89070888",
+  "week6/noise_reachability_step13_colab/run/step13_report.txt.json": "dd9c9e0a207052f9618051263ed34f21a3f5643646da32e4f8ee6346853a61da",
+  "week6/noise_reachability_stage2_s4_kaggle/run/s4_report.txt.json": "f7ca08fa65bd08f4c53f0c410b39fb942dafff6e5901e15839bc3acfd2b23b1c",
+  "week6/xvla_census/run1/xvla_census_report.txt.json": "b45490d4c841f1f26b3b6dc3e40382e2d95d5c1cb0a9e95367ceff67451a3a79",
+  "week6/xvla_p3/run1/xvla_p3_report.txt.json": "8ab39c7853ed5fc6c2f7850ce753490110e5c1ca4a903ef003ca88d6a3b1118f"
+ },
+ "input_files": 2705,
+ "input_files_sha256": "7e668d45d94d00e7636b602ca7c06ada167a93315d06b4a4b81014303fde203e"
+}
