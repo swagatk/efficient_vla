@@ -48,6 +48,7 @@ MMAP_DIR = "/tmp/broad_pilot_images"   # training images, memory-mapped; not sav
 OUT_NAME = "broad_pilot"
 OUT_ROOT = f"/kaggle/working/{{OUT_NAME}}"
 STOP_AT_H = 11.0                   # no new work after this many hours of the session; running jobs are stopped
+TMP_GB = 30                        # free space in /tmp for the training images: about 21 GB expected, and a margin
 GB_PER_JOB = 6                     # base policy + one episode in RAM per simulator process
 
 ''' + SETTINGS[SETTINGS.index("# Commits of the editable installs"):]
@@ -102,6 +103,10 @@ md("## 6. Resume from an earlier version's output")
 code(step8_cell("repo_commit.txt"))
 md("## 7. Helpers: parallel jobs with resume and a deadline")
 code(JOBS + r'''
+free_gb = shutil.disk_usage("/tmp").free / 1e9            # now, not after the collection
+print(f"/tmp has {free_gb:.0f} GB free, {TMP_GB} needed for the training images", flush=True)
+assert free_gb >= TMP_GB, "too little space in /tmp for the training images"
+
 LAYOUTS = f"cd {REPO} && {PY} -u noise_reachability/layout_search.py --policy_path {POLICY_PATH} --n_action_steps {N_ACTION_STEPS}"
 SEARCH = f"cd {REPO} && {PY} -u noise_reachability/deep_noise_search.py --policy_path {POLICY_PATH} --n_action_steps {N_ACTION_STEPS}"
 ANALYZE = f"cd {REPO} && {PY} -S noise_reachability/analyze_broad_pilot.py --root {OUT_ROOT}"

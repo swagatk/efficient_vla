@@ -10,11 +10,11 @@ base, on LIBERO's official initial states, which no training episode uses. Stand
 Layout of a run folder:
   harness/session<k>/                          step 16's 12 committed 7/38 episodes, every session k
   collect/<stage>/task_<t>/part<j>/            layout_search.py: per_episode.csv (init_state = the layout), record/episodes/
-  train_data/<S|O>/episodes/                   the matched recordings (copied by the notebook from gate_match.json)
   runs/<S|O><i>/                               self_filtered_bc.py --stage train
   eval/<policy>/task_<t>/part<j>/              self_filtered_bc.py --stage eval on the official states
   trained/<policy>/task_<t>/                   layout_search.py --stage trained on 20 of S's training layouts per task
   guard/<policy>/task_<t>/                     self_filtered_bc.py --stage eval on the other six tasks, if test 1 passes
+The training folders are links to the matched recordings, made by the notebook in /tmp from gate_match.json.
 Each stage's work follows from the results of the one before; the analysis derives it again from the raw files.
 """
 from __future__ import annotations
@@ -194,6 +194,19 @@ def match(c: dict) -> dict:
             "passes": all(v["matched"] >= MIN_MATCHED for v in per_task.values())}
 
 
+def train_steps_per_arm(root, m: dict) -> dict:
+    """{arm: {task: environment steps of its training episodes}}: the arms have as many episodes, not as many steps."""
+    out = {arm: {str(t): 0 for t in TASKS} for arm in ARMS}
+    for arm, episodes in m["train"].items():
+        for x in episodes:
+            src = Path(root, x["src"])
+            layout, seed = src.stem.split("_l")[1].split("_seed")
+            with open(src.parents[2] / "per_episode.csv") as f:
+                steps = [int(r["steps"]) for r in csv.DictReader(f) if (int(r["init_state"]), int(r["seed"])) == (int(layout), int(seed))]
+            out[arm][x["name"][1:].split("_")[0]] += steps[0]
+    return out
+
+
 def first_gate(c: dict) -> dict:
     k, n = sum(len(v) for v in c["solved"]["first"].values()), len(TASKS) * len(SHARED)
     return {"successes": k, "episodes": n, "per_task": {str(t): len(v) for t, v in c["solved"]["first"].items()},
@@ -274,19 +287,27 @@ def check_settings(root, f: Path, r: dict, c: dict, m: dict | None) -> None:
         raise ValueError(f"provenance: a record in an unexpected folder {f}")
 
 
-def check_provenance(root, c: dict, m: dict | None = None) -> dict:
-    """One commit, clean trees, T4s, one checkpoint and one package set in every record; each with its folder's settings."""
+def read_records(root) -> list[tuple[Path, dict]]:
+    return [(f, json.loads(line)) for f in sorted(Path(root).rglob("provenance.jsonl")) for line in open(f)]
+
+
+def check_provenance(root, c: dict, m: dict) -> dict:
+    """``check_stack``, and every record has its folder's settings."""
+    for f, r in read_records(root):
+        check_settings(root, f, r, c, m)
+    return check_stack(root)
+
+
+def check_stack(root) -> dict:
+    """One commit, clean trees, T4s, one checkpoint and one package set in every record of the sessions so far."""
     records = []
-    for f in sorted(Path(root).rglob("provenance.jsonl")):
-        for line in open(f):
-            r = json.loads(line)
-            check_settings(root, f, r, c, m)
-            flags = [r[k] for k in DIRTY_KEYS if k in r]
-            _require(r.get("git_dirty") is False and flags and all(v is False for v in flags), f, "a run on a dirty tree")
-            _require(r["settings"]["n_action_steps"] == N_ACTION_STEPS and r["settings"]["max_steps"] == MAX_STEPS, f,
-                     "n_action_steps or max_steps")
-            _require(bool(r.get("gpus")) and all("T4" in g for g in r["gpus"]), f, f"GPUs {r.get('gpus')}")
-            records.append(r)
+    for f, r in read_records(root):
+        flags = [r[k] for k in DIRTY_KEYS if k in r]
+        _require(r.get("git_dirty") is False and flags and all(v is False for v in flags), f, "a run on a dirty tree")
+        _require(r["settings"]["n_action_steps"] == N_ACTION_STEPS and r["settings"]["max_steps"] == MAX_STEPS, f,
+                 "n_action_steps or max_steps")
+        _require(bool(r.get("gpus")) and all("T4" in g for g in r["gpus"]), f, f"GPUs {r.get('gpus')}")
+        records.append(r)
     if not records:
         raise ValueError("provenance: no records")
     for what, values in (("commits", {r.get("git_commit") for r in records}),
@@ -425,6 +446,7 @@ def analyse(root) -> dict:
     res = rule(evals, guard)
     hard = [k for k, v in evals["base"].items() if v == 0]
     return {"provenance": prov, "harness": h, "first_draws": f, "collection": m["per_task"],
+            "train_steps": train_steps_per_arm(root, m),
             "totals": {p: [sum(v.values()), 2 * len(v)] for p, v in evals.items()},
             "per_task": {str(t): {p: sum(y for (tt, _), y in evals[p].items() if tt == t) for p in POLICIES} for t in TASKS},
             "base_failed_twice": {"states": len(hard), **{p: sum(evals[p][k] for k in hard) for p in POLICIES}},
@@ -441,6 +463,8 @@ def format_report(r: dict) -> str:
              "further layouts; episodes per arm, of which in both):"]
     lines += [f"  task {t}: {v['first']}, {v['retry']}, {v['constant']}, {v['unsolved']}; {v['ordinary']}; {v['matched']}, {v['in_both']}"
               for t, v in r["collection"].items()]
+    lines.append("environment steps in the training episodes: " + "; ".join(
+        f"{arm} {sum(v.values())} (" + ", ".join(f"{t}: {n}" for t, n in v.items()) + ")" for arm, v in r["train_steps"].items()))
     lines.append("successes on the 200 official states, 2 episodes each (exact 95%, episodes taken as independent):")
     for p, (k, n) in r["totals"].items():
         lo, hi = clopper_pearson(k, n)
@@ -476,7 +500,8 @@ def main(argv=None) -> int:
             Path(a.out).write_text(format_report(r) + "\n")
             Path(a.out + ".json").write_text(json.dumps(r, indent=1) + "\n")
         return 0
-    if a.gate == "harness":
+    if a.gate == "harness":                     # every session: a session on another stack stops before it adds episodes
+        check_stack(a.root)
         h = s2.harness(a.root)
         print(f"harness: {h['same']} of {h['episodes']}: {'passes' if h['passes'] else 'FAILS'}")
         return 0 if h["passes"] else 1
@@ -486,6 +511,7 @@ def main(argv=None) -> int:
         g = {"first": first_gate(c)} | next_work(c, a.gate)
     else:
         g = match(c)
+        check_provenance(a.root, c, g)          # before training and before the guard, not only at the end
         ok = ok and g["passes"]
         if a.gate == "main":
             res = rule({p: load_eval(a.root, p) for p in POLICIES}, None)

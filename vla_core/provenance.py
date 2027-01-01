@@ -2,6 +2,7 @@
 import json
 import os
 import subprocess
+import time
 from datetime import datetime, timezone
 from importlib import metadata
 
@@ -35,12 +36,19 @@ def package_version(name: str) -> dict:
     return {"version": dist.version, "commit": commit}
 
 
-def gpu_names() -> list:
-    try:
-        out = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], capture_output=True, text=True)
-    except FileNotFoundError:
-        return []
-    return [line.strip() for line in out.stdout.splitlines() if line.strip()] if out.returncode == 0 else []
+def gpu_names(attempts: int = 4, wait_s: float = 5) -> list:
+    """The GPUs' names, [] without nvidia-smi. A failed call is repeated: an empty list makes a finished run unreadable."""
+    for k in range(attempts):
+        try:
+            out = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], capture_output=True, text=True)
+        except FileNotFoundError:
+            return []
+        names = [line.strip() for line in out.stdout.splitlines() if line.strip()]
+        if out.returncode == 0 and names:
+            return names
+        if k + 1 < attempts:
+            time.sleep(wait_s)
+    return []
 
 
 def collect(repo_root: str, settings: dict, packages=("lerobot", "torch", "mujoco", "robosuite"),

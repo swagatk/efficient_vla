@@ -475,6 +475,62 @@ def test_broken_runs_are_refused(run, edit, match):
         a.analyse(run)
 
 
+def test_a_session_on_another_stack_stops_at_its_harness(run):
+    gate = ["--root", str(run), "--gate", "harness"]
+    assert a.main(gate) == 0
+    f = run / "harness" / "session1" / "provenance.jsonl"
+    good = f.read_text()
+    for settings, match in (({"packages": {"torch": "other"}}, "2 package sets"), ({"git_commit": "d"}, "2 commits"), ({"gpus": []}, "GPUs"),
+                            ({"git_dirty": True}, "dirty"), ({"policy_path": "x"}, "2 policy paths")):
+        change(f, **settings)
+        with pytest.raises(ValueError, match=match):
+            a.main(gate)
+        f.write_text(good)
+
+
+def test_wrong_settings_stop_the_run_before_training_and_before_the_guard(run):
+    change(run / "collect/first/task_0/part0/provenance.jsonl", record=0)
+    for gate in ("match", "main"):
+        with pytest.raises(ValueError, match="recording"):
+            a.main(["--root", str(run), "--gate", gate])
+    a.main(["--root", str(run), "--gate", "harness"])                    # a setting is not the session's stack
+
+
+def test_training_steps_are_those_of_the_listed_episodes(run):
+    m = json.loads((run / "gate_match.json").read_text())
+    got = a.train_steps_per_arm(run, m)
+    assert got == {arm: {str(t): 9 * m["per_task"][str(t)]["matched"] for t in a.TASKS} for arm in a.ARMS}
+    x = next(x for x in m["train"]["S"] if "_repeat_" in x["name"])                # a longer searched episode counts in S only
+    layout, seed = x["name"].split("_l")[1].removesuffix(".npz").split("_seed")
+    f = (run / x["src"]).parents[2] / "per_episode.csv"
+    t = x["name"][1:].split("_")[0]
+    old = f"{t},{seed},{int(layout)},1,9"
+    assert f.read_text().count(old) == 1
+    f.write_text(f.read_text().replace(old, f"{t},{seed},{int(layout)},1,109"))
+    new = a.train_steps_per_arm(run, m)
+    assert new["S"][t] == got["S"][t] + 100 and new["O"] == got["O"]
+
+
+def test_a_failed_nvidia_smi_call_is_repeated(monkeypatch):
+    from types import SimpleNamespace
+
+    from vla_core import provenance as prov
+    bad, good = SimpleNamespace(returncode=9, stdout=""), SimpleNamespace(returncode=0, stdout="Tesla T4\nTesla T4\n")
+    answers = [bad, bad, good]
+    monkeypatch.setattr(prov.subprocess, "run", lambda *_, **__: answers.pop(0))
+    assert prov.gpu_names(wait_s=0) == ["Tesla T4", "Tesla T4"] and not answers
+    answers += [bad] * 5
+    assert prov.gpu_names(attempts=4, wait_s=0) == [] and len(answers) == 1
+
+
+def test_too_little_space_for_the_images_stops_the_run_before_the_collection(tmp_path, monkeypatch):
+    import shutil
+    from types import SimpleNamespace
+    monkeypatch.setattr(shutil, "disk_usage", lambda _: SimpleNamespace(free=29e9))
+    with pytest.raises(AssertionError, match="/tmp"):
+        session(build(tmp_path), tmp_path, Kaggle(tmp_path / "broad_pilot"))
+
+
 def test_every_folder_that_ran_needs_a_record_and_one_that_had_no_work_does_not(tmp_path):
     def folders(c, m, guard):
         """The folders asked for, found by adding each one that check_complete misses."""

@@ -3837,7 +3837,8 @@ census's base run: 47 of 120, 39%). Otherwise the run stops: the layouts would n
 - *O, ordinary:* one `sampled` episode on layouts 60, 61, ... (at most 300 layouts per task) until the arm has as many
   successful layouts as S. Like self-imitation, it sees only layouts that the base solves at the first attempt.
 - *Matching:* per task, both arms keep the same number of episodes, n = min(S, O), one per layout: O the first n in layout order, S
-  a shuffle seeded with the task if it has more. So the arms differ in which layouts they cover and not in the amount of data. The successful
+  a shuffle seeded with the task if it has more. So the arms differ in which layouts they cover and not in the number of
+  episodes; searched episodes may be longer, so the report gives each arm's environment steps. The successful
   first draws are in both arms (an estimated 94 of about 225), which makes the contrast smaller and not biased.
 
 `repeat` is the last resort and not an arm offset because on unsearched states it solved 13 of 200 episodes and the offset 5.
@@ -3854,6 +3855,8 @@ adapter for all four tasks per arm and training seed 0-2: S0-S2, O0-O2. 4,000 st
 
 **Rule.**
 - *Gate:* the harness of S4 in every session, the layout gate, and at least 30 matched episodes per task and arm. Otherwise not read.
+  Every session also stops at its harness if its commit, packages, checkpoint or GPUs differ from the earlier sessions'; its output is then not
+  attached to the next one. Before training and before the guard, every record's settings are checked as in the final analysis.
 - *Test 1, S above the base.* Per state, the mean success rate of S0-S2 minus the base's; one-sided sign-flip test over the 200 states
   at 0.05, *and* each of the three adapters is above the base in total.
 - *Test 2, only if test 1 passes, S above O.* The same test between the arms; the three differences are S_i - O_i.
@@ -3875,7 +3878,8 @@ points, 0.97 at 8 and 0.99 at 10; with an assumed SD of 0.3 (logit) between whol
 difference of 5 points with 0.76 and 0.49, of 10 points with 1.00 and 0.86. With that SD a true null passes in 9% to 10% of runs, not 5%: three
 adapters are few, so a pass near the limit should be replicated. A third or fourth episode per state adds little in that case (0.64 and 0.66 at 5 points).
 
-**What it cannot show.** One checkpoint, one benchmark, one round, one amount of data. Official states come from the same small regions
+**What it cannot show.** One checkpoint, one benchmark, one round, one amount of data. On task 8 a seed does not always give the same state, so
+after a session cut a few of its episodes may be paired less exactly between policies: more noise, no bias. Official states come from the same small regions
 as the training layouts, so a gain is on new positions of the same objects, not new scenes. S mixes more draws and constant noise;
 the pilot does not separate them. The comparison is with SmolVLA itself: X-VLA (270 of 300) and pi0.5 (285) are far above it on this benchmark.
 
