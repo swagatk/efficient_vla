@@ -98,7 +98,17 @@ The package versions of the local `lerobot_env` (as the earlier Kaggle notebooks
 """)
 code(step8_cell("uv venv"))
 md("## 5. Sanity checks, tests and the base checkpoint")
-code(step8_cell("RUN_ENV = dict(os.environ"))
+SANITY = step8_cell("RUN_ENV = dict(os.environ")
+WHOLE_SUITE = 'sh(f"cd {REPO} && {PY} -m pytest tests/ -q -p no:cacheprovider", env=RUN_ENV)'
+assert SANITY.count(WHOLE_SUITE) == 1
+# every test file, in four processes: one process takes 22 minutes of every session
+code(SANITY.replace(WHOLE_SUITE, '''PARTS = [sorted(glob.glob(f"{REPO}/tests/test_*.py"), key=os.path.getsize)[k::4] for k in range(4)]
+tests = [subprocess.Popen([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", *part], cwd=REPO, env=RUN_ENV, text=True,
+                          stdout=open(f"/tmp/tests{k}.log", "w"), stderr=subprocess.STDOUT) for k, part in enumerate(PARTS)]
+codes = [p.wait() for p in tests]
+for k, c in enumerate(codes):
+    print(f"tests, part {k}: exit {c}:", Path(f"/tmp/tests{k}.log").read_text()[-3000 if c else -200:], flush=True)
+assert codes == [0] * 4, f"tests failed: exit codes {codes}"'''))
 md("## 6. Resume from an earlier version's output")
 code(step8_cell("repo_commit.txt"))
 md("## 7. Helpers: parallel jobs with resume and a deadline")
@@ -170,7 +180,10 @@ def two_gpus(commands):
     return {name: (cmd, k % 2) for k, (name, cmd) in enumerate(commands.items())}
 ''')
 md("## 8. Fixed-noise wrapper checks on each task's real model (a few minutes); stop the run if they fail")
-code(step8_cell("CHECK_DONE = True"))
+WRAPPER = step8_cell("CHECK_DONE = True")
+assert WRAPPER.count("--n_action_steps {N_ACTION_STEPS}\",") == 1
+# task 8: the init state does not fix the stove's pose, so the check on the environment seed is reported, not required (step 7)
+code(WRAPPER.replace("--n_action_steps {N_ACTION_STEPS}\",", "--n_action_steps {N_ACTION_STEPS}\" + (\" --scene_varies\" if t == 8 else \"\"),"))
 md(f"""
 ## 9. Harness, every session: step 16's 12 committed 7/38 episodes; stops the run if it fails
 

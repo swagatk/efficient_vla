@@ -575,6 +575,38 @@ def test_collection_needs_its_arguments_and_defaults_are_the_protocol():
             ls.parse_args([x for k, v in full.items() if k != missing for x in (k, v)])
 
 
+def test_the_wrapper_check_knows_that_task_8s_scene_varies(tmp_path):
+    from types import SimpleNamespace
+    cell = next(c for c in build(tmp_path) if "CHECK_DONE = True" in c)
+    for bad in (None, 4):
+        commands, failures = {}, []
+
+        def sh(cmd, **_):
+            t = int(cmd.split("--task_id ")[1].split()[0])
+            commands[t] = cmd
+            return SimpleNamespace(returncode=int(t == bad))
+        ns = {"sh": sh, "fail": failures.append, "TASKS": a.TASKS, "REPO": "r", "PY": "p", "POLICY_PATH": POLICY, "N_ACTION_STEPS": 10, "RUN_ENV": {}}
+        exec(cell, ns)
+        assert set(commands) == set(a.TASKS) and {t for t, c in commands.items() if c.endswith(" --n_action_steps 10 --scene_varies")} == {8}
+        assert ns["CHECK_DONE"] == (bad is None) and len(failures) == (bad is not None)
+
+
+def test_the_notebook_runs_every_test_file_once_and_stops_if_a_part_fails(tmp_path):
+    cell = next(c for c in build(tmp_path) if "RUN_ENV = dict(os.environ" in c)
+    part = cell[cell.index("PARTS = ["):cell.index("r = sh(")].replace("/tmp/tests", f"{tmp_path}/tests")
+    (tmp_path / "repo" / "tests").mkdir(parents=True)
+    for i in range(9):
+        (tmp_path / "repo" / "tests" / f"test_{i}.py").write_text("def test_a():\n    assert True\n" + "#" * i)
+    import glob
+    import os
+    ns = {"glob": glob, "os": os, "subprocess": subprocess, "Path": Path, "REPO": str(tmp_path / "repo"), "PY": sys.executable, "RUN_ENV": dict(os.environ)}
+    exec(part, ns)
+    assert sorted(x for p in ns["PARTS"] for x in p) == sorted(map(str, (tmp_path / "repo" / "tests").glob("*.py")))
+    (tmp_path / "repo" / "tests" / "test_5.py").write_text("def test_a():\n    assert False\n")
+    with pytest.raises(AssertionError, match="tests failed"):
+        exec(part, ns)
+
+
 def test_an_unpinned_notebook_refuses_to_run(tmp_path):
     assert 'assert REPO_REF != "SET_AFTER_COMMIT"' in build(tmp_path, "SET_AFTER_COMMIT")[0]
 

@@ -3901,3 +3901,8 @@ The yield and cost of the constant noises are guesses from the census's test on 
 `self_filtered_bc.py` with two new options, both off by default: `--mmap_dir` keeps the training images on disk, because two runs with about 225
 episodes each do not fit in Kaggle's RAM, and `--lora_other_tasks 1` lets the guard run an adapter on tasks it was not trained on. Retry draws use
 seeds 96000-96007 and constant noises ids 300000 + 10000 x task + 24 x layout + 0 to 23, so no two layouts share a noise.
+
+**Version 1 (2027-01-01, commit `1002093`) stopped after 27 minutes, before any episode.** The fixed-noise check on the real model failed on task 8
+in "the environment seed does not change a fixed-noise chunk". The init state does not fix the stove's pose there (step 7), and the notebook
+did not pass `--scene_varies`, which reports that difference instead of requiring zero. The notebook now passes it for task 8 and runs the test
+suite, 22 minutes of each session in one process, in four. Nothing else in the protocol changed. The next version starts afresh.
