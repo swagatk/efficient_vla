@@ -3794,3 +3794,98 @@ the raw arrays gave the same groups.
 the same simulator and may have the same variation; this was not tested. The local RTX 4090 showed none in the few runs of 2/5.
 
 *What follows.* The amendment of 2026-12-28 at the end of the census section.
+
+## Broad distillation pilot: does training on searched successes from many layouts raise SmolVLA on unseen ones? (DRAFT 2027-01-01; fixed at the commit its notebook is pinned to, before any episode)
+
+**Why.** Steps 10 and S4 trained constant-noise successes into the weights, and the policy then solved 37% to 43% of episodes on the
+trained states. Step 13 found no overall change on unseen states: 253, 260 and 286 of 472 against the base's 253. On task 0 alone every
+adapter was above the base (87 to 99 of 160 against 58; seen after the fact), on tasks 6 and 7 most were below. Those adapters were trained on
+a handful of states per task. LIBERO-10 success as a whole is this project's goal, and the resistant states alone cannot move it much: in the
+census 23 of 300 states were at 0 of 32, while 79 more failed once and were solved by a later draw. This pilot changes two things: the
+training covers many layouts, and it covers hard ones that resampling or, failing that, constant noise can solve.
+
+**Question.** On official initial states that no training episode used, does such an adapter succeed more often than the base, and more
+often than an adapter trained on as many ordinary successes?
+
+**Hypothesis (written before any episode).** Averaged over tasks 0, 4, 6 and 8, the adapters trained on searched successes (S) succeed at
+least 5 points more often than the base on the 50 official states per task, and more often than the control (O). *What speaks against it:*
+step 13 above; step 4, where cloning task 0's own successes solved 1 to 3 of 80 episodes on its systematic states; and continued training
+on the demonstrations (174 against 171 of 300). It is a hope with one favourable, unplanned observation (task 0), not an expectation.
+
+**Tasks.** 0, 4, 6 and 8: 73 of the 102 failures of the census's base run, and its lowest success rates (8, 11, 15 and 13 of 30). They
+were chosen on that run; the base is run again here on new seeds, so the choice does not favour an adapter. Task 8's stove moves at
+every reset, in training and in evaluation.
+
+**Training layouts are generated, not official.** A reset without an official state draws the objects from the task's own placement
+regions. On 12 new layouts per task the objects cover the same ranges as in the 50 official states, and a new layout is about as far from
+its nearest official one (median of the largest object displacement 27, 25, 24 and 10 mm) as official ones are from each other (28, 23, 19
+and 10 mm; `calibration/layout_check.py`, `week6/broad_pilot/layout_task*.txt`). Layout i of a task is the reset under seed 910000 + 1000 x
+task + i, saved as a full simulator state and used through the existing init-state override. No official state is used in training or
+in any choice before the evaluation. *Layout gate:* no generated layout within 2 mm of an official one (largest object
+displacement), and the base's first draws on layouts 0-59 succeed in 25% to 55% of the 240 episodes (the census's base run: 47 of 120, 39%).
+Otherwise the run stops: the layouts would not stand for the official ones.
+
+**Data.** Every episode is recorded when it is run; one success per layout is kept, the first.
+- *First draws:* one `sampled` episode on each of layouts 0-59 of every task (240), shared by both arms.
+- *S, searched:* each layout that failed gets up to 7 more `sampled` draws, stopping at the first success. Each still unsolved gets
+  up to 24 constant noises (`repeat`), stopping at the first success. Layouts unsolved after that are dropped and counted.
+- *O, ordinary:* one `sampled` episode on layouts 60, 61, ... (at most 300 layouts per task) until the arm has as many
+  successful layouts as S. Like self-imitation, it sees only layouts that the base solves at the first attempt.
+- *Matching:* per task, both arms keep the same number of episodes, n = min(S, O), one per layout: O the first n in layout order, S
+  a shuffle seeded with the task if it has more. So the arms differ in which layouts they cover and not in the amount of data. The successful
+  first draws are in both arms (an estimated 94 of about 225), which makes the contrast smaller and not biased.
+
+`repeat` is the last resort and not an arm offset because on unsearched states it solved 13 of 200 episodes and the offset 5.
+
+**Training.** `self_filtered_bc.py --stage train` with S4's settings (LoRA r16/alpha32 on the action expert, batch 16, lr 1e-4), one
+adapter for all four tasks per arm and training seed 0-2: S0-S2, O0-O2. 4,000 steps, because there are about twice as many frames as in S4
+(an estimate: 225 episodes at S4's 155 frames), so each frame is seen about 1.8 times (S4: 1.9). The last checkpoint is used; none is selected.
+
+**Evaluation.** `sampled` noise, hard resets, `n_action_steps=10`, 520 steps, the same seeds for every policy.
+- *Main:* the base and the six adapters on all 50 official states of the four tasks, 2 episodes per state (seeds 95000, 95001): 400 per policy.
+- *Learned or not (reported):* the base and S0-S2, one episode on each of 20 trained layouts per task that the first draw had failed,
+  chosen by a seeded shuffle (seed 95100): 80 per policy. It tells "did not learn" from "learned and did not generalise".
+- *Guard, only if test 1 passes:* the base and S0-S2 on the 50 official states of the other six tasks, one episode (seed 95200): 300 per policy.
+
+**Rule.**
+- *Gate:* the harness of S4 in every session, the layout gate, and at least 30 matched episodes per task and arm. Otherwise not read.
+- *Test 1, S above the base.* Per state, the mean success rate of S0-S2 minus the base's; one-sided sign-flip test over the 200 states
+  at 0.05, *and* each of the three adapters is above the base in total.
+- *Test 2, only if test 1 passes, S above O.* The same test between the arms; the three differences are S_i - O_i.
+- *Reported, not tested:* the gain with a 95% bootstrap interval over states (within tasks); every policy per task; O against the base by test 1's
+  rule; states that the base failed twice against the rest; how many layouts each search stage solved.
+- *Reading.* Test 1 fails: "not shown that broad distillation raises SmolVLA on unseen states", and no ten-task run follows. Test 1
+  passes and test 2 does not: "distilling successes from many layouts helps; not shown that the search matters". Both pass: "the searched successes help
+  more than ordinary ones".
+- *Go to ten tasks* only if test 1 passes, the gain is at least 5 points, and S is not more than 5 points below the base on the other six
+  tasks. These are decisions on point estimates, not claims. If test 2 fails, the ten-task run uses the cheaper kind of data, O, provided O passes test 1's rule.
+
+**What a gain would be worth.** The four tasks are 4 of 10: a gain of 10 points on them is 4 points on LIBERO-10 if the other tasks stay
+where they are. With 198 of 300 in the census, 10 points overall would take about 25 points on these four.
+
+**Power** (`calibration/broad_pilot_power.py`, `week6/broad_pilot/power.txt`; a simulation with assumed effects, with the spread between states
+measured on step 13's base). Without differences between adapters beyond their states, test 1 passes with probability 0.69 at a gain of 5
+points, 0.97 at 8 and 0.99 at 10; with an assumed SD of 0.3 (logit) between whole adapters 0.59, 0.87 and 0.95. Test 2 finds a
+difference of 5 points with 0.76 and 0.49, of 10 points with 1.00 and 0.86. With that SD a true null passes in 9% to 10% of runs, not 5%: three
+adapters are few, so a pass near the limit should be replicated. A third or fourth episode per state adds little in that case (0.64 and 0.66 at 5 points).
+
+**What it cannot show.** One checkpoint, one benchmark, one round, one amount of data. Official states come from the same small regions
+as the training layouts, so a gain is on new positions of the same objects, not new scenes. S mixes more draws and constant noise;
+the pilot does not separate them. The comparison is with SmolVLA itself: X-VLA (270 of 300) and pi0.5 (285) are far above it on this benchmark.
+
+**Compute (estimate, Kaggle 2 x T4 at about 200 episodes per hour).**
+
+| Stage | Episodes | Hours |
+|---|---|---|
+| Collection: 240 first draws, about 660 more draws, about 750 constant noises, about 360 for O | about 2,000 | about 10 |
+| Training: 6 adapters x 4,000 steps at step 10's 5.17 s, two at a time | | about 17 |
+| Evaluation: 2,800 main, 320 on trained layouts | 3,120 | about 16 |
+| Guard, if test 1 passes | 1,200 | about 6 |
+
+About 49 h with the guard, without installs and harness: five or six sessions, a little over one week of the 45 h quota. The
+660 draws come from the census (on 30 states per task its failed states would have taken 329 draws with this stopping rule, and 44 of 73 were solved within 8).
+The yield and cost of the constant noises are guesses from the census's test on eight states at 0 of 32.
+
+**To write before the run.** A layout generator with its gate, and a flag that lets `deep_noise_search.py` start from a saved layout and stop
+at the first success; the analysis with gates, matching and the two tests; the notebook builder. Recording, training and evaluation exist.
+Then the usual gates: tests, mutation check, smoke run, independent review, notebook pinned to a clean commit.

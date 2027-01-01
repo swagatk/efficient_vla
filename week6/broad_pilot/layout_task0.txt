@@ -1,0 +1,10 @@
+task 0: 50 official and 12 new layouts; horizontal positions in mm
+  alphabet_soup_1_joint0: official mean [ -99. -150.] sd [14.1 13.9] range [-124. -175.]..[ -76. -125.] | new mean [ -96. -156.] sd [16.3 13.9] range [-123. -174.]..[ -77. -125.]
+  cream_cheese_1_joint0: official mean [ 100. -201.] sd [12.3 13.9] range [  76. -225.]..[ 122. -175.] | new mean [  89. -207.] sd [10.  14.9] range [  75. -225.]..[ 110. -176.]
+  tomato_sauce_1_joint0: official mean [-102.   49.] sd [15.  14.4] range [-124.   26.]..[-76.  74.] | new mean [-101.   47.] sd [11.7 17.1] range [-121.   25.]..[-86.  74.]
+  ketchup_1_joint0: official mean [-250. -152.] sd [14.8 15.8] range [-274. -175.]..[-227. -125.] | new mean [-254. -154.] sd [17.4  9.3] range [-272. -168.]..[-225. -137.]
+  orange_juice_1_joint0: official mean [   1. -250.] sd [14.9 13.9] range [ -24. -274.]..[  25. -225.] | new mean [  -1. -250.] sd [13.2 13.9] range [ -21. -274.]..[  20. -225.]
+  milk_1_joint0: official mean [  49. -100.] sd [15.6 12.9] range [  25. -124.]..[ 75. -78.] | new mean [  58. -108.] sd [13.4 13.7] range [  33. -123.]..[ 75. -79.]
+  butter_1_joint0: official mean [51. 46.] sd [15.2 16.1] range [25. 25.]..[75. 75.] | new mean [51. 45.] sd [14.7 13.8] range [31. 29.]..[75. 67.]
+  basket_1_joint0: official mean [  0. 260.] sd [5.9 5.4] range [-10. 250.]..[ 10. 270.] | new mean [ -0. 261.] sd [5.4 4.7] range [ -9. 251.]..[  8. 267.]
+  distance to the nearest official layout: new, min 21.1 median 27.3; official, min 20.0 median 28.2

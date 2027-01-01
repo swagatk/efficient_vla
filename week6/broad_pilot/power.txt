@@ -1,0 +1,14 @@
+simulated probability of passing (an estimate; 1500 runs per cell, seed 0)
+spread between states from step 13's 472 base episodes on 59 states: a + b = 1.26
+test 1, arm against base, k = 2, adapter sd 0.0: gain +0.00: 0.05, +0.03: 0.38, +0.05: 0.69, +0.08: 0.97, +0.10: 0.99, +0.15: 1.00
+test 1, arm against base, k = 2, adapter sd 0.3: gain +0.00: 0.09, +0.03: 0.36, +0.05: 0.59, +0.08: 0.87, +0.10: 0.95, +0.15: 1.00
+test 1, arm against base, k = 3, adapter sd 0.0: gain +0.00: 0.05, +0.03: 0.47, +0.05: 0.81, +0.08: 0.99, +0.10: 1.00, +0.15: 1.00
+test 1, arm against base, k = 3, adapter sd 0.3: gain +0.00: 0.10, +0.03: 0.40, +0.05: 0.64, +0.08: 0.90, +0.10: 0.96, +0.15: 1.00
+test 1, arm against base, k = 4, adapter sd 0.0: gain +0.00: 0.05, +0.03: 0.53, +0.05: 0.88, +0.08: 1.00, +0.10: 1.00, +0.15: 1.00
+test 1, arm against base, k = 4, adapter sd 0.3: gain +0.00: 0.10, +0.03: 0.44, +0.05: 0.66, +0.08: 0.92, +0.10: 0.97, +0.15: 1.00
+test 2, S against O (O at +0.05 over base), k = 2, adapter sd 0.0: S minus O +0.00: 0.05, +0.03: 0.41, +0.05: 0.76, +0.08: 0.98, +0.10: 1.00
+test 2, S against O (O at +0.05 over base), k = 2, adapter sd 0.3: S minus O +0.00: 0.10, +0.03: 0.30, +0.05: 0.49, +0.08: 0.75, +0.10: 0.86
+test 2, S against O (O at +0.05 over base), k = 3, adapter sd 0.0: S minus O +0.00: 0.05, +0.03: 0.47, +0.05: 0.83, +0.08: 1.00, +0.10: 1.00
+test 2, S against O (O at +0.05 over base), k = 3, adapter sd 0.3: S minus O +0.00: 0.10, +0.03: 0.33, +0.05: 0.51, +0.08: 0.76, +0.10: 0.88
+test 2, S against O (O at +0.05 over base), k = 4, adapter sd 0.0: S minus O +0.00: 0.05, +0.03: 0.51, +0.05: 0.86, +0.08: 1.00, +0.10: 1.00
+test 2, S against O (O at +0.05 over base), k = 4, adapter sd 0.3: S minus O +0.00: 0.11, +0.03: 0.34, +0.05: 0.52, +0.08: 0.78, +0.10: 0.88

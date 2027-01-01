@@ -1,0 +1,7 @@
+task 4: 50 official and 12 new layouts; horizontal positions in mm
+  porcelain_mug_1_joint0: official mean [-101. -148.] sd [13.9 14.4] range [-125. -173.]..[ -75. -126.] | new mean [-106. -142.] sd [12.7 13.4] range [-125. -167.]..[ -78. -125.]
+  red_coffee_mug_1_joint0: official mean [-198.    2.] sd [15.  12.9] range [-222.  -23.]..[-175.   24.] | new mean [-201.   -3.] sd [11.7 17.1] range [-221.  -25.]..[-186.   24.]
+  white_yellow_mug_1_joint0: official mean [-51. 100.] sd [14.5 15.1] range [-74.  75.]..[-28. 124.] | new mean [-54.  96.] sd [17.4  9.3] range [-72.  82.]..[-25. 113.]
+  plate_1_joint0: official mean [  -2. -299.] sd [14. 14.] range [ -25. -324.]..[  24. -275.] | new mean [   4. -306.] sd [16.3 13.9] range [ -23. -324.]..[  23. -275.]
+  plate_2_joint0: official mean [  3. 298.] sd [14.4 14.8] range [-24. 275.]..[ 25. 325.] | new mean [-11. 293.] sd [10.  14.9] range [-25. 275.]..[ 10. 324.]
+  distance to the nearest official layout: new, min 18.2 median 24.6; official, min 17.4 median 23.4

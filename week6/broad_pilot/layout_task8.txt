@@ -1,0 +1,4 @@
+task 8: 50 official and 12 new layouts; horizontal positions in mm
+  moka_pot_1_joint0: official mean [-49. 247.] sd [13.9 14.4] range [-74. 225.]..[-26. 273.] | new mean [-52. 250.] sd [12.7 14. ] range [-71. 233.]..[-33. 274.]
+  moka_pot_2_joint0: official mean [47. 53.] sd [13.8 15.8] range [25. 25.]..[73. 75.] | new mean [44. 46.] sd [10.3 14.2] range [28. 29.]..[63. 71.]
+  distance to the nearest official layout: new, min 4.5 median 10.2; official, min 5.7 median 9.6
