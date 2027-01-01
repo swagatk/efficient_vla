@@ -1,0 +1,2 @@
+task 6 official: 50 layouts, largest move median 0.0 mm, max 84 mm; over 50 mm in 2 {'plate_1_joint0': 2}
+task 6 generated: 120 layouts, largest move median 0.0 mm, max 123 mm; over 50 mm in 2 {'plate_1_joint0': 2}

@@ -3819,11 +3819,16 @@ every reset, in training and in evaluation.
 **Training layouts are generated, not official.** A reset without an official state draws the objects from the task's own placement
 regions. On 12 new layouts per task the objects cover the same ranges as in the 50 official states, and a new layout is about as far from
 its nearest official one (median of the largest object displacement 27, 25, 24 and 10 mm) as official ones are from each other (28, 23, 19
-and 10 mm; `calibration/layout_check.py`, `week6/broad_pilot/layout_task*.txt`). Layout i of a task is the reset under seed 910000 + 1000 x
-task + i, saved as a full simulator state and used through the existing init-state override. No official state is used in training or
-in any choice before the evaluation. *Layout gate:* no generated layout within 2 mm of an official one (largest object
-displacement), and the base's first draws on layouts 0-59 succeed in 25% to 55% of the 240 episodes (the census's base run: 47 of 120, 39%).
-Otherwise the run stops: the layouts would not stand for the official ones.
+and 10 mm; `calibration/layout_check.py`, `week6/broad_pilot/layout_task*.txt`). Candidate c of a task is the
+reset under seed 910000 + 1000 x task + c; a candidate within 2 mm of an official state (largest object displacement) is skipped, and layout i
+is the i-th one kept. The 360 layouts per task are saved as full simulator states (`make_layouts.py`, `week6/broad_pilot/layouts/`), and the run
+uses those files: on task 8 one seed did not give the same state at two points of a process, so the seeds alone would not reproduce them. One
+candidate was skipped (task 8); the nearest layout left is 16.9, 11.1, 10.0 and 3.1 mm from an official state. The generator refuses
+layouts whose mean, spread or range differs from the official states' in any state dimension. They also settle alike: on task 0 the cream cheese is
+thrown more than 50 mm while settling in 3 of 50 official states and 1 of 120 generated ones, on task 6 a plate in 2 of 50 and 2 of 120
+(`calibration/layout_settle.py`, `week6/broad_pilot/settle_task*.txt`). No official state is used in training or in any
+choice before the evaluation. *Layout gate:* the base's first draws on layouts 0-59 succeed in 25% to 55% of the 240 episodes (the
+census's base run: 47 of 120, 39%). Otherwise the run stops: the layouts would not stand for the official ones.
 
 **Data.** Every episode is recorded when it is run; one success per layout is kept, the first.
 - *First draws:* one `sampled` episode on each of layouts 0-59 of every task (240), shared by both arms.
@@ -3858,7 +3863,8 @@ adapter for all four tasks per arm and training seed 0-2: S0-S2, O0-O2. 4,000 st
   passes and test 2 does not: "distilling successes from many layouts helps; not shown that the search matters". Both pass: "the searched successes help
   more than ordinary ones".
 - *Go to ten tasks* only if test 1 passes, the gain is at least 5 points, and S is not more than 5 points below the base on the other six
-  tasks. These are decisions on point estimates, not claims. If test 2 fails, the ten-task run uses the cheaper kind of data, O, provided O passes test 1's rule.
+  tasks. These are decisions on point estimates, not claims. If test 2 fails, the ten-task run uses the cheaper kind of data, O, provided O passes test 1's rule
+  (else S), and only after the guard of the other six tasks has been run for O too.
 
 **What a gain would be worth.** The four tasks are 4 of 10: a gain of 10 points on them is 4 points on LIBERO-10 if the other tasks stay
 where they are. With 198 of 300 in the census, 10 points overall would take about 25 points on these four.
@@ -3886,6 +3892,8 @@ About 49 h with the guard, without installs and harness: five or six sessions, a
 660 draws come from the census (on 30 states per task its failed states would have taken 329 draws with this stopping rule, and 44 of 73 were solved within 8).
 The yield and cost of the constant noises are guesses from the census's test on eight states at 0 of 32.
 
-**To write before the run.** A layout generator with its gate, and a flag that lets `deep_noise_search.py` start from a saved layout and stop
-at the first success; the analysis with gates, matching and the two tests; the notebook builder. Recording, training and evaluation exist.
-Then the usual gates: tests, mutation check, smoke run, independent review, notebook pinned to a clean commit.
+**Code.** `make_layouts.py` (the layouts), `layout_search.py` (one collection stage on them; which episode comes next is `walk` in the analysis),
+`analyze_broad_pilot.py` (design, gates, matching, tests), `build_broad_pilot_notebook.py` (the notebook). Training and evaluation are
+`self_filtered_bc.py` with two new options, both off by default: `--mmap_dir` keeps the training images on disk, because two runs with about 225
+episodes each do not fit in Kaggle's RAM, and `--lora_other_tasks 1` lets the guard run an adapter on tasks it was not trained on. Retry draws use
+seeds 96000-96007 and constant noises ids 300000 + 10000 x task + 24 x layout + 0 to 23, so no two layouts share a noise.

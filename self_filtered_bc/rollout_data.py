@@ -11,6 +11,7 @@ LeRobot, LIBERO or MuJoCo.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -129,11 +130,31 @@ def action_chunk(actions: np.ndarray, t: int, chunk_size: int) -> tuple[np.ndarr
     return actions[idx].astype(np.float32), np.arange(t, t + chunk_size) >= n
 
 
+def load_episode_mmap(path: str | os.PathLike, mmap_dir: str | os.PathLike) -> dict:
+    """``load_episode`` with the images memory-mapped from uncompressed copies in ``mmap_dir``, so a training set larger
+    than the RAM works and two runs on one machine share the pages. A copy is named by the sha256 of the recording and
+    written atomically, so it never stands for another file and runs started together do not disturb each other."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    files = {k: Path(mmap_dir) / f"{h.hexdigest()}_{k}.npy" for k in ("image", "image2")}
+    ep = load_episode(path)
+    for k, file in files.items():
+        if not file.exists():
+            file.parent.mkdir(parents=True, exist_ok=True)
+            tmp = file.with_name(f"{file.stem}.{os.getpid()}.tmp.npy")
+            np.save(tmp, ep[k])
+            os.replace(tmp, file)
+        ep[k] = np.load(file, mmap_mode="r")
+    return ep
+
+
 class RolloutDataset(Dataset):
     """Training samples from saved episodes: (images, state, task) -> next ``chunk_size`` executed actions."""
 
-    def __init__(self, paths: list[str | os.PathLike], chunk_size: int = 50):
-        self.episodes = [load_episode(p) for p in paths]
+    def __init__(self, paths: list[str | os.PathLike], chunk_size: int = 50, mmap_dir: str | os.PathLike | None = None):
+        self.episodes = [load_episode_mmap(p, mmap_dir) if mmap_dir else load_episode(p) for p in paths]
         self.chunk_size = chunk_size
         self.index = [(e, f) for e, ep in enumerate(self.episodes) for f in range(len(ep["frame_steps"]))]
 
@@ -145,8 +166,8 @@ class RolloutDataset(Dataset):
         ep = self.episodes[e]
         actions, pad = action_chunk(ep["actions"], int(ep["frame_steps"][f]), self.chunk_size)
         return {
-            IMAGE_KEYS[0]: torch.from_numpy(ep["image"][f]).float() / 255.0,
-            IMAGE_KEYS[1]: torch.from_numpy(ep["image2"][f]).float() / 255.0,
+            IMAGE_KEYS[0]: torch.from_numpy(np.array(ep["image"][f])).float() / 255.0,
+            IMAGE_KEYS[1]: torch.from_numpy(np.array(ep["image2"][f])).float() / 255.0,
             STATE_KEY: torch.from_numpy(ep["state"][f]),
             ACTION_KEY: torch.from_numpy(actions),
             PAD_KEY: torch.from_numpy(pad),

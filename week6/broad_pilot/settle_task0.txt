@@ -1,0 +1,2 @@
+task 0 official: 50 layouts, largest move median 8.4 mm, max 441 mm; over 50 mm in 3 {'cream_cheese_1_joint0': 3}
+task 0 generated: 120 layouts, largest move median 8.4 mm, max 403 mm; over 50 mm in 1 {'cream_cheese_1_joint0': 1}

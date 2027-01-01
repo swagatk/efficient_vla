@@ -290,12 +290,16 @@ def test_another_commits_folder_is_refused(tmp_path, built):
 
 
 def test_what_really_changed_since_the_census_is_allowed(built):
-    r = subprocess.run(["git", "-C", str(REPO), "diff", "--name-only", "113eed6d02241a398a35fa16c441a17d538e0628", "HEAD", "--", "*.py",
+    # the commit the run's notebook is pinned to, not HEAD: work after the run does not bear on it
+    ran = json.loads((REPO / "noise_reachability" / "colab_xvla_p3.ipynb").read_text())
+    pin = re.search(r'^REPO_REF = "([0-9a-f]{40})"', "\n".join("".join(c["source"]) for c in ran["cells"]), re.M).group(1)
+    r = subprocess.run(["git", "-C", str(REPO), "diff", "--name-only", "113eed6d02241a398a35fa16c441a17d538e0628", pin, "--", "*.py",
                         "*requirements*"], capture_output=True, text=True)
     if r.returncode != 0:
         pytest.skip("no git history here")
     may = ast.literal_eval(re.search(r"^MAY_DIFFER = (\(.*?\))", cell(built[0], "RESUMING"), re.M).group(1))
-    assert [f for f in r.stdout.split() if not f.startswith(may)] == []
+    changed = r.stdout.split()
+    assert changed and [f for f in changed if not f.startswith(may)] == []
 
 
 def test_settings_and_no_census_leftovers(tmp_path):

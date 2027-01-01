@@ -84,6 +84,8 @@ def parse_args(argv=None):
     p.add_argument("--train_action_heads", type=int, default=0, help="1 = also fine-tune the action in/out heads")
     p.add_argument("--bf16", type=int, default=1, help="bfloat16 autocast on CUDA")
     p.add_argument("--num_workers", type=int, default=2)
+    p.add_argument("--mmap_dir", type=str, default=None,
+                   help="keep the training images on disk there, memory-mapped, instead of in RAM (same samples)")
     p.add_argument("--log_every", type=int, default=50)
     p.add_argument("--val_every", type=int, default=500)
     p.add_argument("--task_ids", type=str, default="",
@@ -93,6 +95,8 @@ def parse_args(argv=None):
     # eval
     p.add_argument("--eval_policies", type=str, default="base,lora", help="Comma-separated: base, lora")
     p.add_argument("--lora_dir", type=str, default=None, help="Default: <output_dir>/adapter")
+    p.add_argument("--lora_other_tasks", type=int, default=0,
+                   help="1 = evaluate an adapter also on a task it was not trained on (does it harm the other tasks?)")
     p.add_argument("--eval_init_states", type=str, default="0-9")
     p.add_argument("--eval_seeds", type=str, default="0,1,2")
     p.add_argument("--eval_output_dir", type=str, default=None, help="Default: <output_dir>/eval")
@@ -326,7 +330,7 @@ def train(args) -> int:
     log(f"[train] {len(train_paths)} training episodes ({args.selection}), {len(val_paths)} validation episodes, "
         f"{sum(p.numel() for p in params):,} trainable parameters")
 
-    train_ds = RolloutDataset(train_paths, chunk_size=policy.config.chunk_size)
+    train_ds = RolloutDataset(train_paths, chunk_size=policy.config.chunk_size, mmap_dir=args.mmap_dir)
     val_ds = RolloutDataset(val_paths, chunk_size=policy.config.chunk_size) if val_paths else None
     gen = torch.Generator().manual_seed(args.seed)
     loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, drop_last=True, generator=gen,
@@ -392,7 +396,7 @@ def attach_lora(base, lora_dir, args):
     run_config = json.loads((Path(lora_dir) / "run_config.json").read_text())
     for key in BASE_KEYS:
         if key == "task_id" and "task_ids" in run_config:     # a multi-task adapter (Stage 2 S4)
-            if args.task_id not in run_config["task_ids"]:
+            if args.task_id not in run_config["task_ids"] and not getattr(args, "lora_other_tasks", 0):
                 raise SystemExit(f"adapter was trained on tasks {run_config['task_ids']}, evaluation has "
                                  f"task_id={args.task_id}")
             continue

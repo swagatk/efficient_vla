@@ -1,0 +1,2 @@
+task 8 official: 50 layouts, largest move median 0.0 mm, max 0 mm; over 50 mm in 0
+task 8 generated: 120 layouts, largest move median 0.0 mm, max 0 mm; over 50 mm in 0

@@ -117,6 +117,18 @@ def override_init_state(env, init_state: int, vector) -> None:
     env._init_states = states
 
 
+def use_init_states(env, states) -> None:
+    """Start episodes from ``states`` (n x dim flattened simulator states) instead of the benchmark's: init state i is
+    then ``states[i]``, and i may exceed the benchmark's 50. Undo with ``restore_init_states``."""
+    if not hasattr(env, "_benchmark_init_states"):
+        env._benchmark_init_states = env._init_states
+    states = np.array(states, dtype=np.float64, copy=True)
+    dim = np.asarray(env._benchmark_init_states).shape[1]
+    if states.ndim != 2 or not len(states) or states.shape[1] != dim:
+        raise ValueError(f"states have shape {states.shape}, expected (n, {dim})")
+    env._init_states = states
+
+
 def restore_init_states(env) -> None:
     if hasattr(env, "_benchmark_init_states"):
         env._init_states = env._benchmark_init_states
